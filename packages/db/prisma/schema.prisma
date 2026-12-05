@@ -1,0 +1,409 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ===== Hisob va profillar =====
+enum Role {
+  USER
+  ADMIN
+  EDITOR
+}
+
+enum CefrLevel {
+  A0
+  A1
+  A2
+  B1
+  B2
+  C1
+}
+
+enum ContentStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  phone     String?  @unique
+  email     String?  @unique
+  googleId  String?  @unique
+  role      Role     @default(USER)
+  uiLocale  String   @default("uz-Latn")
+  createdAt DateTime @default(now())
+  profiles  Profile[]
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  avatar      String?
+  pinHash     String?
+  settings    Json // kunlik maqsad, yangi so'z limiti, avtotalaffuz
+  createdAt   DateTime @default(now())
+  learners    LanguageLearner[]
+  enrollments BookEnrollment[]
+}
+
+// Profil + til: daraja, XP, streak, kartochkalar shu yerda
+model LanguageLearner {
+  id           String    @id @default(cuid())
+  profileId    String
+  profile      Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  languageCode String
+  language     Language  @relation(fields: [languageCode], references: [code])
+  level        CefrLevel @default(A0)
+  placementAt  DateTime?
+  xpTotal      Int       @default(0)
+  streakDays   Int       @default(0)
+  streakFreeze Int       @default(0)
+  lastActiveOn DateTime?
+  cards        UserCard[]
+  dailyStats   DailyStat[]
+  achievements UserAchievement[]
+
+  @@unique([profileId, languageCode])
+}
+
+// ===== Katalog va huquq egalari =====
+model Language {
+  code               String  @id // "en", "ru"
+  name               String
+  ttsVoice           String?
+  isActive           Boolean @default(false)
+  books              Book[]
+  words              Word[]
+  learners           LanguageLearner[]
+  placementQuestions PlacementQuestion[]
+}
+
+model Book {
+  id           String        @id @default(cuid())
+  languageCode String
+  language     Language      @relation(fields: [languageCode], references: [code])
+  slug         String        @unique
+  title        String
+  subtitle     String?
+  description  String // o'zbekcha tavsif
+  coverUrl     String?
+  levelFrom    CefrLevel
+  levelTo      CefrLevel
+  status       ContentStatus @default(DRAFT)
+  order        Int           @default(0)
+  editions     BookEdition[]
+  contributors BookContributor[]
+}
+
+enum HolderType {
+  AUTHOR
+  PUBLISHER
+  ORGANIZATION
+}
+
+enum ContributorRole {
+  AUTHOR
+  CO_AUTHOR
+  PUBLISHER
+  RIGHTS_HOLDER
+  ILLUSTRATOR
+  NARRATOR
+}
+
+// Kitob egasi: katalog va kitob sahifasida ko'rinadi
+model RightsHolder {
+  id         String     @id @default(cuid())
+  name       String
+  type       HolderType
+  bio        String? // qisqa tavsif (o'zbekcha)
+  websiteUrl String?
+  logoUrl    String?
+  country    String?
+  books      BookContributor[]
+  licenses   ContentLicense[]
+}
+
+model BookContributor {
+  bookId   String
+  book     Book            @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  holderId String
+  holder   RightsHolder    @relation(fields: [holderId], references: [id])
+  role     ContributorRole
+  order    Int             @default(0)
+
+  @@id([bookId, holderId, role])
+}
+
+model BookEdition {
+  id          String        @id @default(cuid())
+  bookId      String
+  book        Book          @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  name        String // "4th edition", "2-nashr"
+  year        Int?
+  isbn        String?
+  version     Int           @default(1)
+  status      ContentStatus @default(DRAFT)
+  chapters    Chapter[]
+  aiEvalScore Float? // oxirgi AI sinovi natijasi (0..1)
+  publishedAt DateTime? // faqat nashr shartlari bajarilganda qo'yiladi
+  licenses    ContentLicense[]
+  enrollments BookEnrollment[]
+}
+
+// Ruxsat ma'lumoti: faqat admin ko'radi
+model ContentLicense {
+  id          String       @id @default(cuid())
+  editionId   String
+  edition     BookEdition  @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  holderId    String
+  holder      RightsHolder @relation(fields: [holderId], references: [id])
+  scope       String // matn, audio, rasm, AI uchun foydalanish...
+  grantedAt   DateTime
+  expiresAt   DateTime?
+  documentUrl String? // imzolangan ruxsat (yopiq saqlash)
+  notes       String?
+}
+
+// ===== Dars kontenti =====
+model Chapter {
+  id        String      @id @default(cuid())
+  editionId String
+  edition   BookEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  order     Int
+  title     String
+  lessons   Lesson[]
+}
+
+model Lesson {
+  id        String        @id @default(cuid())
+  chapterId String
+  chapter   Chapter       @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  order     Int
+  slug      String
+  title     String
+  pageRef   String? // darslikdagi sahifa (masalan "12-15")
+  passScore Float         @default(0.7)
+  xpReward  Int           @default(20)
+  status    ContentStatus @default(DRAFT)
+  steps     LessonStep[]
+  aiGuide   LessonAiGuide?
+  evalCases AiEvalCase[]
+  words     LessonWord[]
+  updatedAt DateTime      @updatedAt
+
+  @@unique([chapterId, slug])
+}
+
+model LessonStep {
+  id       String @id @default(cuid())
+  lessonId String
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  order    Int
+  type     String // material | explain | vocab | grammar | listen | speak | exercise | quiz
+  payload  Json // Zod sxemasi; quiz javob kalitlari klientga yuborilmaydi
+}
+
+// AI qo'llanma: har dars uchun AI'ga yo'riqnoma (fine-tuning o'rniga)
+model LessonAiGuide {
+  lessonId       String   @id
+  lesson         Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  goals          String // dars maqsadi va asosiy nuqtalar
+  grammarNotes   String // qoidalar o'zbekcha, darslik atamalari bilan
+  commonMistakes Json // [{ mistake, explanation }]
+  answerKeys     Json // mashq/test kalitlari va muqobil javoblar
+  scopeLimits    String // shu darsgacha o'tilgan so'z va grammatika chegarasi
+  updatedAt      DateTime @updatedAt
+}
+
+// AI sinovi uchun oltin savollar
+model AiEvalCase {
+  id         String    @id @default(cuid())
+  lessonId   String
+  lesson     Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  question   String
+  expected   String // kutilgan javob yoki baholash mezoni
+  lastPassed Boolean?
+  lastRunAt  DateTime?
+}
+
+model Word {
+  id           String   @id @default(cuid())
+  languageCode String
+  language     Language @relation(fields: [languageCode], references: [code])
+  lemma        String
+  translation  String
+  pos          String?
+  forms        Json?
+  example      String?
+  audioUrl     String?
+  lessons      LessonWord[]
+  userCards    UserCard[]
+
+  @@unique([languageCode, lemma, pos])
+}
+
+model LessonWord {
+  lessonId String
+  wordId   String
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  word     Word   @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@id([lessonId, wordId])
+}
+
+model PlacementQuestion {
+  id           String    @id @default(cuid())
+  languageCode String
+  language     Language  @relation(fields: [languageCode], references: [code])
+  level        CefrLevel
+  skill        String // grammar | vocab | listening
+  payload      Json
+}
+
+// ===== Progress (sinxronlanadi) =====
+model BookEnrollment {
+  id          String      @id @default(cuid())
+  profileId   String
+  profile     Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  editionId   String
+  edition     BookEdition @relation(fields: [editionId], references: [id])
+  startedAt   DateTime    @default(now())
+  completedAt DateTime?
+  progress    LessonProgress[]
+  attempts    AttemptLog[]
+  aiSessions  AiSession[]
+
+  @@unique([profileId, editionId])
+}
+
+model LessonProgress {
+  id           String         @id @default(cuid())
+  enrollmentId String
+  enrollment   BookEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lessonId     String
+  stepIndex    Int            @default(0)
+  unlockedAt   DateTime? // faqat server qo'yadi
+  completedAt  DateTime? // faqat server qo'yadi (quiz o'tilgach)
+  bestScore    Float?
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([enrollmentId, lessonId])
+}
+
+model AttemptLog {
+  id           String         @id // klient UUID
+  enrollmentId String
+  enrollment   BookEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lessonId     String
+  stepId       String
+  answer       Json
+  isCorrect    Boolean? // server baholaydi
+  mistakeTags  String[] // "genitive", "past_simple"...
+  createdAt    DateTime
+}
+
+model UserCard {
+  id          String          @id @default(cuid())
+  learnerId   String
+  learner     LanguageLearner @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  wordId      String?
+  word        Word?           @relation(fields: [wordId], references: [id])
+  customFront String?
+  customBack  String?
+  source      String // lesson | ai | manual
+  state       Int             @default(0)
+  stability   Float           @default(0)
+  difficulty  Float           @default(0)
+  due         DateTime        @default(now())
+  reps        Int             @default(0)
+  lapses      Int             @default(0)
+  lastReview  DateTime?
+  updatedAt   DateTime        @updatedAt
+  reviews     ReviewLog[]
+
+  @@index([learnerId, due])
+}
+
+model ReviewLog {
+  id         String   @id // klient UUID
+  cardId     String
+  card       UserCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  rating     Int // 1 Bilmadim, 2 Qiyin, 3 Yaxshi, 4 Oson
+  reviewedAt DateTime
+}
+
+model DailyStat {
+  learnerId     String
+  learner       LanguageLearner @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  day           DateTime        @db.Date
+  xp            Int             @default(0)
+  cardsReviewed Int             @default(0)
+  minutes       Int             @default(0)
+
+  @@id([learnerId, day])
+}
+
+model Achievement {
+  code        String @id
+  title       String
+  description String
+  rule        Json
+  users       UserAchievement[]
+}
+
+model UserAchievement {
+  learnerId   String
+  learner     LanguageLearner @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  code        String
+  achievement Achievement     @relation(fields: [code], references: [code])
+  unlockedAt  DateTime        @default(now())
+
+  @@id([learnerId, code])
+}
+
+// ===== AI =====
+model AiSession {
+  id           String         @id @default(cuid())
+  enrollmentId String
+  enrollment   BookEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lessonId     String?
+  mode         String // assistant | teacher | conversation
+  createdAt    DateTime       @default(now())
+  messages     AiMessage[]
+}
+
+model AiMessage {
+  id        String    @id @default(cuid())
+  sessionId String
+  session   AiSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String // user | assistant
+  content   String
+  tokens    Int?
+  createdAt DateTime  @default(now())
+}
+
+// ===== Sinxron va analitika =====
+model SyncOp {
+  id         String   @id // klient UUID
+  profileId  String
+  type       String
+  receivedAt DateTime @default(now())
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  profileId String?
+  name      String // lesson_started, lesson_completed, ai_message...
+  props     Json?
+  createdAt DateTime @default(now())
+
+  @@index([name, createdAt])
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@tilchi/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate": "prisma migrate dev",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"no tests yet\""
+  },
+  "dependencies": { "@prisma/client": "^6.2.0" },
+  "devDependencies": { "prisma": "^6.2.0" }
+}
