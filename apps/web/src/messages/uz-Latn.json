@@ -1,0 +1,36 @@
+{
+  "app": {
+    "name": "Tilchi",
+    "tagline": "Darslik asosida AI bilan til o'rganing"
+  },
+  "home": {
+    "title": "Bugun nima qilaman?",
+    "empty": "Hali kitob tanlanmagan"
+  },
+  "nav": {
+    "home": "Bosh sahifa",
+    "books": "Kitoblar",
+    "review": "Takrorlash",
+    "profile": "Profil"
+  },
+  "auth": {
+    "title": "Kirish",
+    "phone": "Telefon raqam",
+    "badPhone": "Raqam 9 ta raqamdan iborat bo‘lishi kerak",
+    "sendCode": "Kod yuborish",
+    "sendFailed": "Kodni yuborib bo‘lmadi, keyinroq urinib ko‘ring",
+    "codeSent": "{phone} raqamiga 6 xonali kod yuborildi",
+    "verify": "Tasdiqlash",
+    "badCode": "Kod noto‘g‘ri yoki muddati tugagan",
+    "changePhone": "Raqamni o‘zgartirish",
+    "google": "Google orqali kirish"
+  },
+  "profiles": {
+    "title": "Kim o‘rganmoqda?",
+    "namePlaceholder": "Yangi profil nomi",
+    "add": "Qo‘shish",
+    "signOut": "Chiqish",
+    "limit": "Profillar soni chegaraga yetdi",
+    "error": "Xatolik yuz berdi"
+  }
+}
