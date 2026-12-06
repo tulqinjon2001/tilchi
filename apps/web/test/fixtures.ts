@@ -25,7 +25,7 @@ export async function makeWorld() {
   const fill = { kind: "fill", prompt: "Hello ___", answers: ["world"] };
   const lesson1 = await prisma.lesson.create({
     data: {
-      chapterId: chapter.id, order: 1, slug: "l1", title: "L1",
+      chapterId: chapter.id, order: 1, slug: "l1", title: "L1", status: "PUBLISHED",
       steps: {
         create: [
           { order: 0, type: "material", payload: { text: "hi", images: [] } },
@@ -38,7 +38,7 @@ export async function makeWorld() {
   });
   const lesson2 = await prisma.lesson.create({
     data: {
-      chapterId: chapter.id, order: 2, slug: "l2", title: "L2",
+      chapterId: chapter.id, order: 2, slug: "l2", title: "L2", status: "PUBLISHED",
       steps: { create: [{ order: 0, type: "exercise", payload: { item: choice } }] },
     },
     include: { steps: true },

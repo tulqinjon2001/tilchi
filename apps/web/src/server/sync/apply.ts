@@ -2,6 +2,10 @@ import { prisma, type Prisma } from "@tilchi/db";
 import { gradeItem, privatePayload, type ItemPrivate, type StepType } from "@tilchi/content-schema";
 import { replayCard } from "@tilchi/srs";
 import { syncOp, type OpResult, type SyncOp } from "@/lib/sync/ops";
+import { dayBounds, dayDate, dayOf } from "@/lib/day";
+import { addActivity } from "../learning/activity";
+import { awardAchievements } from "../learning/achievements";
+import { evaluateLesson, quizRunResult } from "../learning/quiz";
 
 type Tx = Prisma.TransactionClient;
 type Op<T extends SyncOp["type"]> = Extract<SyncOp, { type: T }>;
@@ -34,9 +38,9 @@ async function unlockedProgress(tx: Tx, enrollmentId: string, lessonId: string) 
   return p;
 }
 
-async function applyAttempt(tx: Tx, profileId: string, op: Op<"attempt">, now: Date) {
+async function applyAttempt(tx: Tx, profileId: string, op: Op<"attempt">, now: Date, touched: Set<string>) {
   const enrollment = await ownedEnrollment(tx, profileId, op.enrollmentId);
-  await unlockedProgress(tx, enrollment.id, op.lessonId);
+  const progress = await unlockedProgress(tx, enrollment.id, op.lessonId);
   const step = await tx.lessonStep.findFirst({
     where: { id: op.stepId, lessonId: op.lessonId, lesson: { chapter: { editionId: enrollment.editionId } } },
   });
@@ -51,18 +55,46 @@ async function applyAttempt(tx: Tx, profileId: string, op: Op<"attempt">, now: D
   const item = items[op.itemIndex];
   if (!item) throw new Reject("item_not_found");
 
+  const inRun = type === "quiz" && op.runId;
+  if (inRun) {
+    // Serialize one lesson's quiz, so two devices cannot answer the same item of a run twice
+    // and the last two answers of a run still see each other.
+    await tx.$queryRaw`SELECT id FROM "LessonProgress" WHERE id = ${progress.id} FOR UPDATE`;
+    const before = await tx.attemptLog.findMany({ where: { enrollmentId: enrollment.id, stepId: op.stepId }, select: { answer: true } });
+    const taken = before.some((a) => {
+      const m = a.answer as { runId?: string; itemIndex: number };
+      return m.runId === op.runId && m.itemIndex === op.itemIndex;
+    });
+    if (taken) throw new Reject("already_answered"); // a run's answers are final
+  }
+
+  const at = clampPast(op.createdAt, now);
   await tx.attemptLog.create({
     data: {
       id: op.id,
       enrollmentId: enrollment.id,
       lessonId: op.lessonId,
       stepId: op.stepId,
-      answer: { itemIndex: op.itemIndex, ...op.answer },
+      answer: { itemIndex: op.itemIndex, ...(inRun ? { runId: op.runId } : {}), ...op.answer },
       isCorrect: gradeItem(item, op.answer), // server grades; the client has no say
       mistakeTags: [],
-      createdAt: clampPast(op.createdAt, now),
+      createdAt: at,
     },
   });
+  if (inRun) await evaluateLesson(tx, { profileId, enrollmentId: enrollment.id, lessonId: op.lessonId, at, now, touched });
+}
+
+/** What the learner may be told about an attempt (also for a resent, already applied op). */
+async function attemptFeedback(profileId: string, opId: string): Promise<Pick<OpResult, "correct" | "quiz">> {
+  const a = await prisma.attemptLog.findFirst({ where: { id: opId, enrollment: { profileId } } });
+  if (!a) return {};
+  const step = await prisma.lessonStep.findUnique({ where: { id: a.stepId }, select: { type: true } });
+  // Quiz answers are only revealed for a whole finished run, never one by one.
+  if (step?.type !== "quiz") return { correct: a.isCorrect === true };
+  const { runId } = a.answer as { runId?: string };
+  if (!runId) return {};
+  const quiz = await quizRunResult(prisma, a.enrollmentId, a.lessonId, a.stepId, runId);
+  return quiz ? { quiz } : {};
 }
 
 async function applyStep(tx: Tx, profileId: string, op: Op<"step">) {
@@ -81,18 +113,26 @@ async function applyStep(tx: Tx, profileId: string, op: Op<"step">) {
   });
 }
 
-async function applyReview(tx: Tx, profileId: string, op: Op<"review">, now: Date) {
-  const card = await tx.userCard.findFirst({ where: { id: op.cardId, learner: { profileId } }, select: { id: true } });
+async function applyReview(tx: Tx, profileId: string, op: Op<"review">, now: Date, touched: Set<string>) {
+  const card = await tx.userCard.findFirst({ where: { id: op.cardId, learner: { profileId } }, select: { id: true, learnerId: true } });
   if (!card) throw new Reject("card_not_found");
   const reviewedAt = new Date(op.reviewedAt);
   if (reviewedAt.getTime() > now.getTime() + FUTURE_SKEW_MS) throw new Reject("future");
 
   // Serialize concurrent syncs touching the same card, so each replay sees every committed log.
   await tx.$queryRaw`SELECT id FROM "UserCard" WHERE id = ${card.id} FOR UPDATE`;
-  await tx.reviewLog.createMany({
+  const day = dayOf(reviewedAt);
+  const { from, to } = dayBounds(day);
+  const seenToday = await tx.reviewLog.count({ where: { cardId: card.id, reviewedAt: { gte: from, lt: to } } });
+  const added = await tx.reviewLog.createMany({
     data: [{ id: op.id, cardId: card.id, rating: op.rating, reviewedAt }],
     skipDuplicates: true,
   });
+  if (added.count) {
+    // 1 XP per card per day: repeating one card cannot farm XP.
+    await addActivity(tx, card.learnerId, day, { xp: seenToday ? 0 : 1, cardsReviewed: 1 });
+    touched.add(card.learnerId);
+  }
 
   // ReviewLog is append-only; card state is always derived from it.
   const logs = await tx.reviewLog.findMany({ where: { cardId: card.id }, select: { rating: true, reviewedAt: true } });
@@ -111,18 +151,10 @@ async function applyReview(tx: Tx, profileId: string, op: Op<"review">, now: Dat
 async function applyDaily(tx: Tx, profileId: string, op: Op<"daily">, now: Date) {
   const learner = await tx.languageLearner.findFirst({ where: { id: op.learnerId, profileId }, select: { id: true } });
   if (!learner) throw new Reject("learner_not_found");
-  const day = new Date(`${op.day}T00:00:00.000Z`);
+  const day = dayDate(op.day);
   if (Number.isNaN(day.getTime()) || Math.abs(day.getTime() - now.getTime()) > DAY_WINDOW_MS + 864e5)
     throw new Reject("bad_day");
-  await tx.dailyStat.upsert({
-    where: { learnerId_day: { learnerId: learner.id, day } },
-    create: { learnerId: learner.id, day, xp: op.xp, cardsReviewed: op.cardsReviewed, minutes: op.minutes },
-    update: {
-      xp: { increment: op.xp },
-      cardsReviewed: { increment: op.cardsReviewed },
-      minutes: { increment: op.minutes },
-    },
-  });
+  await addActivity(tx, learner.id, op.day, { minutes: op.minutes }); // XP is never taken from the client
 }
 
 /**
@@ -132,6 +164,7 @@ async function applyDaily(tx: Tx, profileId: string, op: Op<"daily">, now: Date)
  */
 export async function applyOps(profileId: string, rawOps: unknown[], now = new Date()): Promise<OpResult[]> {
   const results: OpResult[] = [];
+  const touched = new Set<string>(); // learners whose achievements may have changed
   for (const raw of rawOps) {
     const parsed = syncOp.safeParse(raw);
     if (!parsed.success) {
@@ -146,20 +179,21 @@ export async function applyOps(profileId: string, rawOps: unknown[], now = new D
           const claim = await tx.syncOp.createMany({ data: [{ id: op.id, profileId, type: op.type }], skipDuplicates: true });
           if (claim.count === 0) return "duplicate" as const;
           switch (op.type) {
-            case "attempt": await applyAttempt(tx, profileId, op, now); break;
+            case "attempt": await applyAttempt(tx, profileId, op, now, touched); break;
             case "step": await applyStep(tx, profileId, op); break;
-            case "review": await applyReview(tx, profileId, op, now); break;
+            case "review": await applyReview(tx, profileId, op, now, touched); break;
             case "daily": await applyDaily(tx, profileId, op, now); break;
           }
           return "applied" as const;
         },
         { timeout: 15_000 },
       );
-      results.push({ id: op.id, status });
+      results.push({ id: op.id, status, ...(op.type === "attempt" ? await attemptFeedback(profileId, op.id) : {}) });
     } catch (e) {
       if (e instanceof Reject) results.push({ id: op.id, status: "rejected", reason: e.reason });
       else throw e;
     }
   }
+  for (const learnerId of touched) await awardAchievements(learnerId);
   return results;
 }

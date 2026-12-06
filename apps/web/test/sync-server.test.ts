@@ -35,7 +35,7 @@ describe("idempotency", () => {
     const again = await applyOps(w.profile.id, ops, now);
     expect(again.map((r) => r.status)).toEqual(["duplicate", "duplicate"]);
     const after = await prisma.dailyStat.findFirst({ where: { learnerId: w.learner.id } });
-    expect(after!.xp).toBe(before!.xp);
+    expect(after!.minutes).toBe(before!.minutes);
   });
 });
 
@@ -135,14 +135,14 @@ describe("reviews", () => {
 });
 
 describe("daily stats", () => {
-  it("adds deltas once, and rejects made-up days", async () => {
+  it("adds minutes once, ignores client XP, and rejects made-up days", async () => {
     const mk = (over: object = {}) => ({ id: id(), type: "daily", createdAt: t(0), learnerId: w.learner.id, day: "2026-03-11", xp: 10, cardsReviewed: 1, minutes: 2, ...over });
     const a = mk(), b = mk();
     await applyOps(w.profile.id, [a, b, a], now);
     const row = await prisma.dailyStat.findFirst({ where: { learnerId: w.learner.id, day: new Date("2026-03-11T00:00:00Z") } });
-    expect(row).toMatchObject({ xp: 20, cardsReviewed: 2, minutes: 4 });
+    expect(row).toMatchObject({ xp: 0, cardsReviewed: 0, minutes: 4 });
     expect((await applyOps(w.profile.id, [mk({ day: "2020-01-01" })], now))[0]!.reason).toBe("bad_day");
-    expect((await applyOps(w.profile.id, [mk({ xp: 99999 })], now))[0]!.reason).toBe("invalid");
+    expect((await applyOps(w.profile.id, [mk({ minutes: 99999 })], now))[0]!.reason).toBe("invalid");
   });
 });
 

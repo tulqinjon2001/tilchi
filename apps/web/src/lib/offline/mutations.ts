@@ -1,6 +1,7 @@
 import { nextCardState, type RatingValue } from "@tilchi/srs";
 import type { ItemAnswer } from "@tilchi/content-schema";
 import type { SyncOpInput } from "@/lib/sync/ops";
+import { dayOf } from "@/lib/day";
 import type { TilchiDb, OutboxRow } from "./db";
 
 /**
@@ -17,12 +18,13 @@ function outboxRow(op: SyncOpInput, now: Date): OutboxRow {
 
 export async function recordAttempt(
   db: TilchiDb,
-  a: { enrollmentId: string; lessonId: string; stepId: string; itemIndex?: number; answer: ItemAnswer },
+  a: { enrollmentId: string; lessonId: string; stepId: string; itemIndex?: number; runId?: string; answer: ItemAnswer },
   now = new Date(),
 ) {
   const op: SyncOpInput = { id: uuid(), type: "attempt", createdAt: nowIso(now), itemIndex: a.itemIndex ?? 0, ...a };
   await db.transaction("rw", db.attempts, db.outbox, async () => {
-    await db.attempts.add({ id: op.id, enrollmentId: a.enrollmentId, lessonId: a.lessonId, stepId: a.stepId, itemIndex: a.itemIndex ?? 0, answer: a.answer, createdAt: nowIso(now) });
+    await db.attempts.add({ id: op.id, enrollmentId: a.enrollmentId, lessonId: a.lessonId, stepId: a.stepId, itemIndex: a.itemIndex ?? 0, runId: a.runId, answer: a.answer, createdAt: nowIso(now) });
+
     await db.outbox.add(outboxRow(op, now));
   });
 }
@@ -41,7 +43,7 @@ export async function recordStep(db: TilchiDb, enrollmentId: string, lessonId: s
 }
 
 export async function recordReview(db: TilchiDb, cardId: string, rating: RatingValue, now = new Date()) {
-  await db.transaction("rw", db.cards, db.reviewLogs, db.outbox, async () => {
+  await db.transaction("rw", db.cards, db.reviewLogs, db.dailyStats, db.outbox, async () => {
     const card = await db.cards.get(cardId);
     if (!card) throw new Error("unknown card");
     // Instant local scheduling; the server recomputes the same state from the log.
@@ -52,23 +54,22 @@ export async function recordReview(db: TilchiDb, cardId: string, rating: RatingV
     );
     await db.cards.update(cardId, { ...next, due: next.due.toISOString(), lastReview: next.lastReview?.toISOString() ?? null });
     const op: SyncOpInput = { id: uuid(), type: "review", createdAt: nowIso(now), cardId, rating, reviewedAt: nowIso(now) };
+    const day = dayOf(now);
+    const seenToday = await db.reviewLogs.where("cardId").equals(cardId).filter((r) => dayOf(new Date(r.reviewedAt)) === day).count();
     await db.reviewLogs.add({ id: op.id, cardId, rating, reviewedAt: nowIso(now) });
+    const stat = (await db.dailyStats.get([card.learnerId, day])) ?? { learnerId: card.learnerId, day, xp: 0, cardsReviewed: 0, minutes: 0 };
+    await db.dailyStats.put({ ...stat, xp: stat.xp + (seenToday ? 0 : 1), cardsReviewed: stat.cardsReviewed + 1 });
     await db.outbox.add(outboxRow(op, now));
   });
 }
 
-export async function recordDaily(
-  db: TilchiDb,
-  learnerId: string,
-  delta: { xp?: number; cardsReviewed?: number; minutes?: number },
-  now = new Date(),
-) {
-  const day = nowIso(now).slice(0, 10);
-  const d = { xp: delta.xp ?? 0, cardsReviewed: delta.cardsReviewed ?? 0, minutes: delta.minutes ?? 0 };
+/** Study time only: XP and review counters come from the server (and recordReview's prediction). */
+export async function recordDaily(db: TilchiDb, learnerId: string, minutes: number, now = new Date()) {
+  const day = dayOf(now);
   await db.transaction("rw", db.dailyStats, db.outbox, async () => {
     const cur = (await db.dailyStats.get([learnerId, day])) ?? { learnerId, day, xp: 0, cardsReviewed: 0, minutes: 0 };
-    await db.dailyStats.put({ ...cur, xp: cur.xp + d.xp, cardsReviewed: cur.cardsReviewed + d.cardsReviewed, minutes: cur.minutes + d.minutes });
-    const op: SyncOpInput = { id: uuid(), type: "daily", createdAt: nowIso(now), learnerId, day, ...d };
+    await db.dailyStats.put({ ...cur, minutes: cur.minutes + minutes });
+    const op: SyncOpInput = { id: uuid(), type: "daily", createdAt: nowIso(now), learnerId, day, minutes };
     await db.outbox.add(outboxRow(op, now));
   });
 }

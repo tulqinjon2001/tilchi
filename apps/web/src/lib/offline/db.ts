@@ -21,6 +21,8 @@ export interface OutboxRow {
 
 export interface AttemptRow {
   id: string; enrollmentId: string; lessonId: string; stepId: string; itemIndex: number; answer: unknown; createdAt: string;
+  runId?: string;
+  isCorrect?: boolean; // filled in from the server's reply
 }
 export interface ReviewRow { id: string; cardId: string; rating: number; reviewedAt: string }
 /** A downloaded edition: public content plus which audio files are known/failed. */

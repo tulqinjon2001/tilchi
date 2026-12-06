@@ -5,6 +5,7 @@ import { TilchiDb } from "@/lib/offline/db";
 import { recordAttempt, recordDaily, recordReview, recordStep } from "@/lib/offline/mutations";
 import { applyPull, syncOnce, AuthError, NetworkError } from "@/lib/offline/sync";
 import { runSync } from "@/server/sync";
+import { dayOf } from "@/lib/day";
 import { makeWorld, type World } from "./fixtures";
 
 let w: World;
@@ -39,7 +40,7 @@ describe("offline queueing", () => {
   it("mutations update the mirror and queue ops in one go", async () => {
     expect(await recordStep(db, w.enrollment.id, w.lesson1.id, 2)).toBe(true);
     await recordReview(db, w.card.id, 3);
-    await recordDaily(db, w.learner.id, { xp: 10, cardsReviewed: 1 });
+    await recordDaily(db, w.learner.id, 5);
     expect((await db.outbox.toArray()).map((o) => o.type).sort()).toEqual(["daily", "review", "step"]);
     expect((await db.lessonProgress.where("[enrollmentId+lessonId]").equals([w.enrollment.id, w.lesson1.id]).first())!.stepIndex).toBe(2);
     expect((await db.cards.get(w.card.id))!.reps).toBe(1);
@@ -70,7 +71,7 @@ describe("syncOnce", () => {
   });
 
   it("a lost response is safe: the resend is 'duplicate' and nothing double-counts", async () => {
-    await recordDaily(db, w.learner.id, { xp: 10, minutes: 4 });
+    await recordDaily(db, w.learner.id, 4);
     await recordReview(db, w.card.id, 3);
     await expect(syncOnce(db, w.profile.id, { fetch: serverFetch(w.profile.id, { dropResponse: true }).f })).rejects.toBeInstanceOf(NetworkError);
     expect(await db.outbox.count()).toBe(2); // client doesn't know the server applied them
@@ -78,7 +79,7 @@ describe("syncOnce", () => {
     await syncOnce(db, w.profile.id, { fetch: serverFetch(w.profile.id).f });
     expect(await db.outbox.count()).toBe(0);
     const stat = await prisma.dailyStat.findFirst({ where: { learnerId: w.learner.id } });
-    expect(stat).toMatchObject({ xp: 10, minutes: 4 });
+    expect(stat).toMatchObject({ xp: 1, cardsReviewed: 1, minutes: 4 });
     expect(await prisma.reviewLog.count({ where: { cardId: w.card.id } })).toBe(1);
   });
 
@@ -99,7 +100,7 @@ describe("syncOnce", () => {
 
   it("sends oldest ops first, in batches of at most 100", async () => {
     const t0 = Date.now() - 200_000; // real recent times: the server rejects made-up days
-    for (let i = 0; i < 120; i++) await recordDaily(db, w.learner.id, { minutes: 1 }, new Date(t0 + i * 1000));
+    for (let i = 0; i < 120; i++) await recordDaily(db, w.learner.id, 1, new Date(t0 + i * 1000));
     const { f, calls } = serverFetch(w.profile.id);
     await syncOnce(db, w.profile.id, { fetch: f });
     expect(calls.map((c) => (c as { ops: unknown[] }).ops.length)).toEqual([100, 20]);
@@ -142,14 +143,35 @@ describe("applyPull merge rules", () => {
   });
 
   it("daily stats: server total plus unsent deltas, so numbers never dip offline", async () => {
-    const day = new Date().toISOString().slice(0, 10);
-    await recordDaily(db, w.learner.id, { xp: 10 });
+    const day = dayOf(new Date());
+    await recordReview(db, w.card.id, 3);
+    await recordDaily(db, w.learner.id, 2);
     await syncOnce(db, w.profile.id, { fetch: serverFetch(w.profile.id).f });
-    await recordDaily(db, w.learner.id, { xp: 5 }); // offline, unsent
+    await recordReview(db, w.card2.id, 3); // offline, unsent
+    await recordReview(db, w.card2.id, 3); // same card, same day: no second XP
+    await recordDaily(db, w.learner.id, 5);
+    const expected = { xp: 2, cardsReviewed: 3, minutes: 7 };
+    expect(await db.dailyStats.get([w.learner.id, day])).toMatchObject(expected);
     await applyPull(db, (await runSync(w.profile.id, { ops: [] })).pull);
-    expect((await db.dailyStats.get([w.learner.id, day]))!.xp).toBe(15);
+    expect(await db.dailyStats.get([w.learner.id, day])).toMatchObject(expected);
     await syncOnce(db, w.profile.id, { fetch: serverFetch(w.profile.id).f });
-    expect((await db.dailyStats.get([w.learner.id, day]))!.xp).toBe(15);
+    expect(await db.dailyStats.get([w.learner.id, day])).toMatchObject(expected);
+  });
+
+  it("stores the server's grade and quiz result on the device", async () => {
+    const base = { enrollmentId: w.enrollment.id, lessonId: w.lesson1.id };
+    await recordAttempt(db, { ...base, stepId: w.lesson1.steps[1]!.id, answer: { kind: "choice", selected: [0] } });
+    const runId = crypto.randomUUID();
+    const quiz = { ...base, stepId: w.lesson1.steps[2]!.id, runId };
+    await recordAttempt(db, { ...quiz, itemIndex: 0, answer: { kind: "choice", selected: [1] } });
+    await recordAttempt(db, { ...quiz, itemIndex: 1, answer: { kind: "fill", text: "world" } });
+    await syncOnce(db, w.profile.id, { fetch: serverFetch(w.profile.id).f });
+    const rows = await db.attempts.toArray();
+    expect(rows.find((r) => !r.runId)!.isCorrect).toBe(false);
+    expect(rows.filter((r) => r.runId).map((r) => r.isCorrect)).toEqual([undefined, undefined]);
+    expect((await db.meta.get(`quiz:${runId}`))!.value).toMatchObject({ score: 1, passed: true });
+    // The unlock arrives with the same sync.
+    expect((await db.lessonProgress.where("[enrollmentId+lessonId]").equals([w.enrollment.id, w.lesson2.id]).first())!.unlockedAt).not.toBeNull();
   });
 });
 
@@ -159,10 +181,10 @@ describe("two devices of one profile", () => {
     await syncOnce(dbB, w.profile.id, { fetch: serverFetch(w.profile.id).f });
     await recordStep(db, w.enrollment.id, w.lesson1.id, 2);
     await recordStep(dbB, w.enrollment.id, w.lesson1.id, 1);
-    await recordDaily(db, w.learner.id, { minutes: 3 });
-    await recordDaily(dbB, w.learner.id, { minutes: 4 });
+    await recordDaily(db, w.learner.id, 3);
+    await recordDaily(dbB, w.learner.id, 4);
     for (const d of [dbB, db, dbB, db]) await syncOnce(d, w.profile.id, { fetch: serverFetch(w.profile.id).f });
-    const day = new Date().toISOString().slice(0, 10);
+    const day = dayOf(new Date());
     for (const d of [db, dbB]) {
       expect((await d.lessonProgress.where("[enrollmentId+lessonId]").equals([w.enrollment.id, w.lesson1.id]).first())!.stepIndex).toBe(2);
       expect((await d.dailyStats.get([w.learner.id, day]))!.minutes).toBe(7);

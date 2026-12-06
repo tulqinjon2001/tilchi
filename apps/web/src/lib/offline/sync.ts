@@ -1,5 +1,6 @@
 import type { TilchiDb, OutboxRow } from "./db";
 import { MAX_OPS_PER_REQUEST, type PullPayload, type SyncResponse } from "@/lib/sync/ops";
+import { dayOf } from "@/lib/day";
 
 export class AuthError extends Error {}
 export class NetworkError extends Error {}
@@ -24,13 +25,23 @@ export async function applyPull(db: TilchiDb, pull: PullPayload) {
     const pending = await db.outbox.where("status").equals("pending").toArray();
     const protectedCards = new Set(pending.filter((o) => o.op.type === "review").map((o) => (o.op as { cardId: string }).cardId));
     const unsentDaily = new Map<string, { xp: number; cardsReviewed: number; minutes: number }>();
-    for (const o of pending) {
-      if (o.op.type !== "daily") continue;
-      const k = `${o.op.learnerId}|${o.op.day}`;
+    const bump = (learnerId: string, day: string, d: { xp?: number; cardsReviewed?: number; minutes?: number }) => {
+      const k = `${learnerId}|${day}`;
       const cur = unsentDaily.get(k) ?? { xp: 0, cardsReviewed: 0, minutes: 0 };
       unsentDaily.set(k, {
-        xp: cur.xp + (o.op.xp ?? 0), cardsReviewed: cur.cardsReviewed + (o.op.cardsReviewed ?? 0), minutes: cur.minutes + (o.op.minutes ?? 0),
+        xp: cur.xp + (d.xp ?? 0), cardsReviewed: cur.cardsReviewed + (d.cardsReviewed ?? 0), minutes: cur.minutes + (d.minutes ?? 0),
       });
+    };
+    const rewarded = new Set<string>(); // card|day already predicted (1 XP per card per day)
+    for (const o of pending) {
+      if (o.op.type === "daily") bump(o.op.learnerId, o.op.day, { minutes: o.op.minutes });
+      if (o.op.type !== "review") continue;
+      const card = await db.cards.get(o.op.cardId);
+      if (!card) continue;
+      const day = dayOf(new Date(o.op.reviewedAt));
+      const key = `${card.id}|${day}`;
+      bump(card.learnerId, day, { cardsReviewed: 1, xp: rewarded.has(key) ? 0 : 1 });
+      rewarded.add(key);
     }
 
     await db.enrollments.bulkPut(pull.enrollments);
@@ -89,8 +100,10 @@ export async function syncOnce(db: TilchiDb, profileId: string, deps: SyncDeps =
       if (e instanceof NetworkError) await db.outbox.bulkPut(slice.map((o) => ({ ...o, tries: o.tries + 1 })));
       throw e;
     }
-    await db.transaction("rw", db.outbox, async () => {
+    await db.transaction("rw", db.outbox, db.attempts, db.meta, async () => {
       for (const r of data.results) {
+        if (r.correct !== undefined) await db.attempts.update(r.id, { isCorrect: r.correct });
+        if (r.quiz) await db.meta.put({ key: `quiz:${r.quiz.runId}`, value: r.quiz });
         if (r.status === "rejected") await db.outbox.update(r.id, { status: "rejected", reason: r.reason });
         else await db.outbox.delete(r.id); // applied or duplicate: the server has it
       }

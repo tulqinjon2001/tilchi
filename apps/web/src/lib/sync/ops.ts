@@ -15,6 +15,8 @@ export const attemptOp = z.object({
   lessonId: z.string().min(1),
   stepId: z.string().min(1),
   itemIndex: z.number().int().min(0).max(200).default(0),
+  /** Groups the answers of one quiz run; the quiz is scored when every item of a run is in. */
+  runId: z.string().uuid().optional(),
   answer: itemAnswer,
 });
 
@@ -34,14 +36,12 @@ export const reviewOp = z.object({
   reviewedAt: z.string().datetime(),
 });
 
-/** Additive deltas, applied once per op id. */
+/** Study time, applied once per op id. XP and review counts are computed by the server. */
 export const dailyOp = z.object({
   ...base,
   type: z.literal("daily"),
   learnerId: z.string().min(1),
   day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  xp: z.number().int().min(0).max(2000).default(0),
-  cardsReviewed: z.number().int().min(0).max(1000).default(0),
   minutes: z.number().int().min(0).max(1440).default(0),
 });
 
@@ -61,6 +61,10 @@ export interface OpResult {
   id: string;
   status: "applied" | "duplicate" | "rejected";
   reason?: string;
+  /** Attempt on an exercise or listening item. */
+  correct?: boolean;
+  /** Present once every item of a quiz run has been answered. */
+  quiz?: { runId: string; score: number; passed: boolean; correct: boolean[] };
 }
 
 /** Server -> client snapshot. Dates are ISO strings. */
