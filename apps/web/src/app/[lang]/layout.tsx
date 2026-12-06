@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
 import { LEARN_LANGS, type LearnLang } from "@/i18n/routing";
-import { requireProfile } from "@/server/auth/session";
+import { AppShell } from "@/components/app-shell";
+import { RootDocument } from "@/components/root-document";
+import { ensureLearner, loadShellData } from "@/server/app-context";
 import { siteMetadata, siteViewport } from "../site-metadata";
 import "../globals.css";
 
@@ -19,15 +19,13 @@ export default async function LangLayout({
 }) {
   const { lang } = await params;
   if (!LEARN_LANGS.includes(lang as LearnLang)) notFound();
-  await requireProfile(); // signed in + a profile selected, else redirect
-  const messages = await getMessages();
+  const { profile, profiles } = await loadShellData(); // signed in + profile selected, else redirect
+  await ensureLearner(profile.id, lang);
   return (
-    <html lang="uz">
-      <body className="min-h-dvh bg-white text-neutral-900">
-        <NextIntlClientProvider locale="uz-Latn" messages={messages}>
-          {children}
-        </NextIntlClientProvider>
-      </body>
-    </html>
+    <RootDocument>
+      <AppShell lang={lang} profiles={profiles} currentProfileId={profile.id}>
+        {children}
+      </AppShell>
+    </RootDocument>
   );
 }

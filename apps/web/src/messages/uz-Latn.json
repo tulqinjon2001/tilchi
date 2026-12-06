@@ -8,9 +8,13 @@
     "empty": "Hali kitob tanlanmagan"
   },
   "nav": {
+    "label": "Asosiy menyu",
     "home": "Bosh sahifa",
-    "books": "Kitoblar",
-    "review": "Takrorlash",
+    "kitoblar": "Kitoblar",
+    "takrorlash": "Takrorlash",
+    "lugat": "Lug‘at",
+    "suhbat": "AI suhbat",
+    "progress": "Progress",
     "profile": "Profil"
   },
   "auth": {
@@ -32,5 +36,15 @@
     "signOut": "Chiqish",
     "limit": "Profillar soni chegaraga yetdi",
     "error": "Xatolik yuz berdi"
+  },
+  "languages": {
+    "label": "O‘rganilayotgan til",
+    "en": "Ingliz",
+    "ru": "Rus"
+  },
+  "shell": {
+    "switchProfile": "Profilni almashtirish",
+    "manageProfiles": "Profillarni boshqarish",
+    "soon": "Bu bo‘lim tez orada tayyor bo‘ladi."
   }
 }

@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+/* Tailwind v4 defaults borders to currentColor; restore a quiet neutral. */
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--color-neutral-200);
+  }
+}
