@@ -1,0 +1,114 @@
+# Tilchi
+
+Darslik asosida, oflayn ishlaydigan, AI yordamchili til o'rganish ilovasi (o'zbek tilida so'zlashuvchilar uchun ingliz va rus tili). PWA, UI doim o'zbekcha (lotin), URL prefiksi esa o'rganilayotgan til (`/en/...`, `/ru/...`).
+
+## Tuzilma
+
+```
+apps/web                 Next.js 15 (App Router), foydalanuvchi ilovasi + admin panel + API
+packages/db              Prisma 6 sxema, migratsiyalar, seed, set-role skripti
+packages/content-schema  Dars bosqichlari va savollar sxemalari (Zod), javob tekshirish
+packages/srs             FSRS (ts-fsrs) asosida takrorlash mantig'i
+```
+
+Asosiy g'oyalar:
+
+- **Oflayn birinchi.** Qurilmada Dexie (IndexedDB) nusxasi va navbat (outbox); `/api/sync` bitta so'rovda push + pull qiladi. Serwist service worker (faqat production) ilova qobig'i va audioni keshlaydi.
+- **Server haqiqat manbai.** Test javoblarini tekshirish, dars ochilishi, tugatilgani server tomonda. Javob kalitlari mijozga hech qachon yuborilmaydi.
+- **Nashr qoidalari.** Nashr faqat shartlar bajarilganda ochiladi (quyida "Kitob qo'shish").
+
+## Talablar
+
+- Node.js 22, pnpm 10 (`corepack enable`)
+- PostgreSQL 17+ (lokal yoki Docker)
+
+## Ishga tushirish
+
+```bash
+pnpm install
+cp .env.example packages/db/.env        # DATABASE_URL ni to'ldiring
+cp .env.example apps/web/.env.local     # quyidagi o'zgaruvchilarni to'ldiring
+pnpm --filter @tilchi/db exec prisma migrate deploy
+pnpm --filter @tilchi/db seed           # ixtiyoriy: demo kitoblar (qoralama holatida)
+pnpm dev                                # http://localhost:3000
+```
+
+Haqiqiy parol va kalitlar faqat `packages/db/.env` va `apps/web/.env.local` ga yoziladi (ikkalasi gitignore'da). `.env.example` ga hech qachon haqiqiy qiymat yozmang.
+
+### Muhit o'zgaruvchilari
+
+| O'zgaruvchi | Qayerda | Izoh |
+| --- | --- | --- |
+| `DATABASE_URL` | db, web | PostgreSQL manzili |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | web | Sessiya kaliti (uzun tasodifiy qator) va sayt manzili |
+| `SMS_PROVIDER` | web | `console` (kod server logiga chiqadi) yoki `eskiz` |
+| `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_FROM` | web | `SMS_PROVIDER=eskiz` bo'lsa |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | web | Ixtiyoriy; bo'lmasa Google tugmasi yashirinadi |
+| `STORAGE_DRIVER` | web | `local` (standart, `apps/web/.storage`) yoki `r2` |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | web | `STORAGE_DRIVER=r2` bo'lsa. Bucket **yopiq** bo'lsin: fayllar ilova orqali uzatiladi |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | web | AI qoralama va AI sinovi uchun (standart model `gemini-2.5-flash`) |
+
+Telefon raqami faqat `+998` bilan qabul qilinadi. Dev rejimida SMS kodi server konsolida chiqadi.
+
+### Birinchi admin
+
+Avval ilovada telefon orqali bir marta kiring, keyin:
+
+```bash
+pnpm --filter @tilchi/db set-role +998901234567 ADMIN
+```
+
+Rollar: `USER`, `EDITOR`, `ADMIN`. Admin panel: `/admin` (ruxsati yo'q foydalanuvchi 404 ko'radi).
+
+- **EDITOR**: kitob, bob, dars, so'z, bosqich, AI qo'llanma va sinovni tahrirlaydi.
+- **ADMIN**: bundan tashqari ruxsatlar (litsenziya), manba PDF, huquq egalari, tillar, nashr qilish, arxivlash va o'chirish.
+
+## Testlar
+
+```bash
+pnpm typecheck
+pnpm test
+```
+
+Integratsion testlar `DATABASE_URL` (muhit yoki `apps/web/.env.local`) dagi bazada vaqtinchalik schema yaratadi va oxirida o'chiradi, mavjud ma'lumotga tegmaydi. CI (`.github/workflows/ci.yml`) Postgres xizmati bilan ishlaydi.
+
+## Yangi kitob qo'shish
+
+Hammasi `/admin` dan:
+
+1. **Huquq egalari**: muallif va nashriyotni qo'shing (qisqa tavsif (bio) majburiy).
+2. **Kitoblar → Yangi kitob**: til, slug, nom, tavsif, muqova (yuklanadi), daraja oralig'i. Kitobga kamida bitta **muallif** va bitta **nashriyot yoki huquq egasi** biriktiring.
+3. **Nashr** yarating (masalan "1-nashr"). Admin: **Ruxsat** qo'shadi (huquq egasi, qamrov, muddat va imzolangan hujjat yuklanadi) hamda ixtiyoriy **manba PDF** yuklaydi. Ikkalasi yopiq, foydalanuvchilarga hech qachon ko'rsatilmaydi.
+4. **Tuzilma**: boblar va darslarni qo'shing, sudrab yoki ↑↓ bilan tartiblang.
+5. **So'zlar** bo'limida so'z yarating (talaffuz audiosi bilan) va darsga biriktiring.
+6. Har darsda **bosqichlar**: kamida `material` (asl matn), `explain` (o'zbekcha tushuntirish) va `quiz` (yakuniy test). Bosqichlar forma yoki JSON orqali tahrirlanadi.
+7. Har darsda **AI qo'llanma va sinov**: "AI qoralama" tugmasi qo'llanma va 20–30 ta oltin savol taklif qiladi (siz tekshirib saqlaysiz), keyin "Sinovni o'tkazish". Natija kamida **90%** bo'lishi kerak. Dars yoki qo'llanma o'zgarsa sinov eskirgan hisoblanadi va qayta o'tkaziladi.
+8. **Tekshiruvga yuborish** → admin **Nashr qilish**. Nashr sahifasida yetishmayotgan shartlar ro'yxati ko'rinadi (ruxsat va hujjat, muallif, bio, har dars uchun bosqichlar, AI qo'llanma, sinov).
+
+Nashr qilingan nashrni tahrirlab bo'lmaydi: **Yangi versiya yaratish** tugmasi nusxa ochadi (sinov natijalari saqlanadi), foydalanuvchilar esa eski nashrda davom etadi.
+
+O'quvchilarga ko'rinadigan joylar: `/{til}/kitoblar` (katalog) va `/{til}/kitoblar/{slug}` ("Kitob egasi" bloki bilan). Faqat nashr qilingan kitoblar chiqadi. Litsenziya, hujjat, manba fayl, AI qo'llanma va javob kalitlari ommaviy API'da yo'q (testlar bilan tekshiriladi).
+
+## Yangi til qo'shish
+
+1. `/admin/tillar` da tilni qo'shing (kod, nom, TTS ovozi, faol).
+2. `apps/web/src/i18n/routing.ts` dagi `LEARN_LANGS` ga kodni qo'shing (URL prefiksi va til almashtirgich shundan olinadi).
+3. `apps/web/src/components/language-switcher.tsx` dagi `FLAG` ga qisqa belgi qo'shing.
+4. Shu tilda kitob qo'shing (yuqoridagi tartibda). UI matni o'zgarmaydi, doim o'zbekcha.
+
+## Fayllar
+
+- Ochiq (muqova, audio): `/api/media/...`, o'zgarmas va keshlanadi, Range qo'llab-quvvatlanadi.
+- Yopiq (manba PDF, ruxsat hujjati): faqat admin uchun `/api/admin/files?key=...`.
+- Yuklash `/api/admin/upload`: fayl turi **baytlari** bo'yicha aniqlanadi (kengaytma va MIME'ga ishonilmaydi), nom tasodifiy UUID bilan almashtiriladi. Chegaralar: muqova 5 MB, audio 25 MB, ruxsat hujjati 20 MB, manba PDF 80 MB.
+- Production uchun `STORAGE_DRIVER=r2` tavsiya etiladi. R2 drayveri testlarda soxta `fetch` bilan tekshirilgan, haqiqiy R2 bilan hali sinalmagan: birinchi deployda bitta fayl yuklab ko'ring.
+
+## Oflayn rejim
+
+Kitob sahifasida (kitob boshlangach) **Oflayn yuklab olish**: dars matnlari IndexedDB'ga, audio Cache Storage'ga tushadi. Javob kalitlari qurilmaga yuborilmaydi. Yangilanish bor bo'lsa tugma ko'rinadi. Service worker faqat production build'da ishlaydi (`pnpm --filter @tilchi/web build && pnpm --filter @tilchi/web start`).
+
+## Muammolar
+
+- **Dev server birinchi so'rovda sekin**: har bir yangi marshrut birinchi ochilganda kompilyatsiya qilinadi (Windows va OneDrive papkasida bir necha daqiqagacha). Kuting yoki production build ishlating.
+- **`magic-string` xatosi**: `package.json` dagi `pnpm.overrides` shuni hal qiladi, olib tashlamang.
+- **AI tugmalari ko'rinmaydi**: `apps/web/.env.local` da `GEMINI_API_KEY` yo'q.

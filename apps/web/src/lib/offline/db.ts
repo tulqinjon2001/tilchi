@@ -1,4 +1,5 @@
 import Dexie, { type Table } from "dexie";
+import type { EditionContent } from "@/lib/content-types";
 import type { PullPayload, SyncOpInput } from "@/lib/sync/ops";
 
 /** Local mirror rows reuse the server's pull shapes (ISO strings for dates). */
@@ -22,6 +23,11 @@ export interface AttemptRow {
   id: string; enrollmentId: string; lessonId: string; stepId: string; itemIndex: number; answer: unknown; createdAt: string;
 }
 export interface ReviewRow { id: string; cardId: string; rating: number; reviewedAt: string }
+/** A downloaded edition: public content plus which audio files are known/failed. */
+export interface EditionRow {
+  editionId: string; version: number; etag: string; savedAt: string;
+  content: EditionContent; audio: string[]; audioFailed: string[];
+}
 export interface MetaRow { key: string; value: unknown }
 
 /** One database per profile, so family members never see each other's data. */
@@ -35,6 +41,7 @@ export class TilchiDb extends Dexie {
   reviewLogs!: Table<ReviewRow, string>;
   outbox!: Table<OutboxRow, string>;
   meta!: Table<MetaRow, string>;
+  editions!: Table<EditionRow, string>;
 
   constructor(profileId: string) {
     super(`tilchi-${profileId}`);
@@ -49,6 +56,7 @@ export class TilchiDb extends Dexie {
       outbox: "id, createdAt, status",
       meta: "key",
     });
+    this.version(2).stores({ editions: "editionId" }); // downloaded editions (offline content)
   }
 }
 
