@@ -26,11 +26,15 @@ async function pool<T, R>(items: T[], size: number, fn: (x: T) => Promise<R>): P
  * A case whose model call fails keeps its previous result, so a flaky network can't pass a lesson.
  */
 export async function runEval(lessonId: string, llm: Llm, opts: { concurrency?: number } = {}): Promise<Result<{ summary: EvalSummary; results: CaseResult[] }>> {
-  const startedAt = new Date();
+  const clock = new Date();
   const ctx = await loadLessonContext(lessonId);
   if (!ctx) return fail("Dars topilmadi");
   if (!ctx.editable) return fail("Nashr qilingan nashrda sinov o‘tkazib bo‘lmaydi");
   if (!ctx.guide) return fail("Avval AI qo‘llanmani saqlang");
+  // Run time = the later of now and the content timestamps we are about to test. Prisma stamps updatedAt in
+  // its own engine, whose clock can be a few ms ahead of Node's, which would make a fresh run look stale.
+  const stamps = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { updatedAt: true, aiGuide: { select: { updatedAt: true } } } });
+  const startedAt = new Date(Math.max(clock.getTime(), stamps?.updatedAt.getTime() ?? 0, stamps?.aiGuide?.updatedAt.getTime() ?? 0));
   const cases = await prisma.aiEvalCase.findMany({ where: { lessonId }, orderBy: { id: "asc" } });
   if (cases.length === 0) return fail("Oltin savollar yo‘q");
 
