@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
+import { siteMetadata, siteViewport } from "../site-metadata";
 import "../globals.css";
+
+export const metadata = siteMetadata;
+export const viewport = siteViewport;
 
 export default async function AccountLayout({ children }: { children: ReactNode }) {
   const messages = await getMessages();

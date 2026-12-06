@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
+import { clearUserCaches } from "@/lib/offline/caches";
 
 type P = { id: string; name: string; avatar: string | null };
 
@@ -49,7 +50,7 @@ export function ProfilePicker({ initial }: { initial: P[] }) {
         <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} className="w-full rounded border p-2" />
         <button onClick={create} disabled={!name.trim()} className="rounded bg-black px-3 text-white disabled:opacity-50">{t("add")}</button>
       </div>
-      <button onClick={() => authClient.signOut().then(() => window.location.assign("/kirish"))} className="text-sm underline">
+      <button onClick={() => authClient.signOut().then(clearUserCaches).then(() => window.location.assign("/kirish"))} className="text-sm underline">
         {t("signOut")}
       </button>
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
