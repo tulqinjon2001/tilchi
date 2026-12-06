@@ -195,3 +195,49 @@ export async function setEditionSourceAction(editionId: string, _: FormState, fd
   const key = String(fd.get("sourceFileUrl") ?? "").trim();
   return done(await cat.setEditionSource(editionId, key || null), [`/admin/nashrlar/${editionId}`]);
 }
+
+// ----- AI guide, golden questions, evaluation (staff) -----
+import * as aiAdmin from "./ai-admin";
+import { draftGuide, type GuideDraft } from "../ai/draft";
+import { runEval, type CaseResult, type EvalSummary } from "../ai/eval";
+import { AiNotConfigured, getLlm } from "../ai/llm";
+const aip = (lessonId: string) => `/admin/darslar/${lessonId}/ai`;
+
+export async function saveGuideAction(lessonId: string, input: unknown): Promise<FormState> {
+  await requireStaff();
+  return done(await aiAdmin.saveGuide(lessonId, input), [aip(lessonId), `/admin/darslar/${lessonId}`]);
+}
+export async function addCasesAction(lessonId: string, text: string): Promise<FormState & { added?: number; skipped?: number }> {
+  await requireStaff();
+  const r = await aiAdmin.addEvalCases(lessonId, text);
+  if (!r.ok) return { error: r.error };
+  revalidatePath(aip(lessonId));
+  return { saved: true, ...r.data };
+}
+export async function updateCaseAction(lessonId: string, id: string, input: unknown): Promise<FormState> {
+  await requireStaff();
+  return done(await aiAdmin.updateEvalCase(id, input), [aip(lessonId)]);
+}
+export async function deleteCaseAction(lessonId: string, id: string): Promise<FormState> {
+  await requireStaff();
+  return done(await aiAdmin.deleteEvalCase(id), [aip(lessonId)]);
+}
+
+const aiError = (e: unknown) => (e instanceof AiNotConfigured ? e.message : e instanceof Error ? e.message : "AI xatosi");
+
+export async function draftGuideAction(lessonId: string): Promise<{ error?: string; draft?: GuideDraft }> {
+  await requireStaff();
+  try {
+    const r = await draftGuide(lessonId, getLlm());
+    return r.ok ? { draft: r.data.draft } : { error: r.error };
+  } catch (e) { return { error: aiError(e) }; }
+}
+export async function runEvalAction(lessonId: string): Promise<{ error?: string; summary?: EvalSummary; results?: CaseResult[] }> {
+  await requireStaff();
+  try {
+    const r = await runEval(lessonId, getLlm());
+    if (!r.ok) return { error: r.error };
+    revalidatePath(aip(lessonId));
+    return r.data;
+  } catch (e) { return { error: aiError(e) }; }
+}

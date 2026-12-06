@@ -10,10 +10,12 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.133",
     "@serwist/next": "^9.6.0",
     "@tilchi/content-schema": "workspace:*",
     "@tilchi/db": "workspace:*",
     "@tilchi/srs": "workspace:*",
+    "ai": "^7.1.1",
     "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.29",
     "dexie": "^4.4.7",

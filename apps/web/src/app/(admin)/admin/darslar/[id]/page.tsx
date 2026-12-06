@@ -71,6 +71,10 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         <p className="text-xs text-neutral-500">Yangi so‘z kerak bo‘lsa, <Link href="/admin/sozlar" className="underline">So‘zlar</Link> bo‘limida yarating.</p>
       </Section>
 
+      <Section title="AI qo‘llanma va sinov" hint="AI o‘qituvchi uchun yo‘riqnoma, oltin savollar va sifat sinovi. Nashr uchun majburiy.">
+        <Link href={`/admin/darslar/${id}/ai`} className="text-sm underline">AI qo‘llanma va sinovni tahrirlash →</Link>
+      </Section>
+
       <Section title={`Bosqichlar (${lesson.steps.length})`}>
         <StepEditor lessonId={id} locked={!editable}
           steps={lesson.steps.map((s) => ({ id: s.id, type: s.type as StepType, payload: s.payload }))}

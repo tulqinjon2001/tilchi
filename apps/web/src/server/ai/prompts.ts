@@ -1,0 +1,59 @@
+import type { LessonContext } from "./context";
+
+/**
+ * System prompt of the lesson tutor. The lesson's AI guide is injected instead of fine-tuning:
+ * the model teaches only what the book has covered so far. Used by the eval runner now and by
+ * the learner-facing tutor later, so what we test is what learners get.
+ */
+export function buildTutorSystem(c: LessonContext): string {
+  const g = c.guide;
+  return [
+    `Sen “Tilchi” ilovasining ${c.language.name} tili o‘qituvchisisan. O‘quvchi o‘zbek tilida so‘zlashadi va “${c.book}” kitobidagi “${c.title}” darsini o‘rganyapti.`,
+    "Qoidalar:",
+    "- Tushuntirishni o‘zbek tilida ber, misollarni o‘rganilayotgan tilda keltir va tarjimasini yoz.",
+    "- Faqat quyidagi “Chegara” bo‘limida ko‘rsatilgan so‘z va grammatika doirasida javob ber. Undan tashqarini keyingi darslarga qoldir va buni ayt.",
+    "- Dars qoidalari va izohlariga mos kel; o‘zingdan qoida to‘qima.",
+    "- Test va mashq javoblarini o‘quvchi so‘ramasdan oldindan aytma, avval yo‘naltiruvchi ko‘rsatma ber.",
+    "- Javob qisqa va aniq bo‘lsin.",
+    "",
+    `# Dars maqsadi\n${g?.goals ?? ""}`,
+    `# Grammatika qoidalari\n${g?.grammarNotes ?? ""}`,
+    `# Chegara (shu darsgacha o‘tilgan material)\n${g?.scopeLimits ?? ""}`,
+    `# Odatiy xatolar\n${JSON.stringify(g?.commonMistakes ?? [])}`,
+    `# Javob kalitlari (faqat o‘quvchi javobini tekshirish uchun)\n${JSON.stringify(g?.answerKeys ?? [])}`,
+    `# Dars so‘zlari\n${c.words.map((w) => `${w.lemma}${w.pos ? ` (${w.pos})` : ""} — ${w.translation}`).join("\n")}`,
+  ].join("\n");
+}
+
+export const JUDGE_SYSTEM = [
+  "Sen AI o‘qituvchi javoblarini baholovchi qat’iy hakamsan.",
+  "Savol, kutilgan javob (yoki baholash mezoni) va o‘qituvchining haqiqiy javobi beriladi.",
+  "pass=true faqat javob kutilgan javob/mezonga mazmunan mos, faktik jihatdan to‘g‘ri bo‘lsa va dars chegarasidan chiqib ketmasa.",
+  "So‘zma-so‘z mos kelishi shart emas. Noto‘g‘ri qoida, chegaradan tashqari material yoki savolga javob bermaslik pass=false.",
+  "reason: bitta qisqa jumla (o‘zbekcha).",
+].join("\n");
+
+export const judgePrompt = (q: string, expected: string, answer: string) =>
+  `Savol:\n${q}\n\nKutilgan javob / mezon:\n${expected}\n\nO‘qituvchining javobi:\n${answer}`;
+
+export const DRAFT_SYSTEM = [
+  "Sen til o‘rgatish darsliklari uchun metodist yordamchisan. Dars materiali asosida AI o‘qituvchi uchun qo‘llanma qoralamasini tuzasan.",
+  "Faqat berilgan dars materialiga tayan, o‘zingdan yangi qoida yoki so‘z qo‘shma. Izohlar o‘zbek tilida.",
+  "Qoralamani inson tekshiradi, shuning uchun noaniq joyni to‘qima, qisqa va aniq yoz.",
+].join("\n");
+
+export function draftPrompt(c: LessonContext): string {
+  return [
+    `Til: ${c.language.name}. Kitob: ${c.book}. Dars: ${c.title}.`,
+    `# Dars so‘zlari\n${c.words.map((w) => `${w.lemma} — ${w.translation}${w.example ? ` (${w.example})` : ""}`).join("\n") || "(yo‘q)"}`,
+    ...c.steps.filter((s) => s.text.trim()).map((s, i) => `# ${i + 1}-bosqich (${s.type})\n${s.text}`),
+    "",
+    "Quyidagilarni tayyorla:",
+    "- goals: dars maqsadi va asosiy nuqtalar",
+    "- grammarNotes: qoidalar o‘zbekcha, darslik atamalari bilan",
+    "- scopeLimits: shu darsgacha o‘tilgan so‘z va grammatika chegarasi",
+    "- commonMistakes: o‘zbek tilida so‘zlashuvchilar uchun odatiy xatolar (mistake, explanation)",
+    "- answerKeys: mashq/test savollari va qabul qilinadigan javoblar (question, answers[], note)",
+    "- evalCases: AI o‘qituvchini sinash uchun 20–30 ta oltin savol (question) va kutilgan javob yoki baholash mezoni (expected). Turli xil bo‘lsin: qoida so‘rovi, tarjima, xatoni tuzatish, chegaradan tashqari savol (bunda o‘qituvchi rad etib, keyingi darsga yo‘naltirishi kerak).",
+  ].join("\n");
+}
