@@ -15,19 +15,22 @@ export function AuthFlow({ googleEnabled }: { googleEnabled: boolean }) {
   const [step, setStep] = useState<"welcome" | "form">("welcome");
 
   return (
-    <div className="bg-app min-h-dvh lg:grid lg:grid-cols-2">
+    <div className="bg-app min-h-dvh lg:grid lg:h-dvh lg:grid-cols-2 lg:overflow-hidden">
       <section
-        className={`${step === "welcome" ? "flex" : "hidden"} min-h-dvh flex-col px-6 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:flex lg:p-14`}
+        className={`${step === "welcome" ? "flex" : "hidden"} min-h-dvh flex-col px-6 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:flex lg:h-dvh lg:min-h-0 lg:justify-center lg:px-16 lg:py-8 xl:px-24`}
       >
-        <BrandLogo />
-        <h1 className="mt-8 text-[2.5rem] leading-[1.1] font-black tracking-tight lg:text-6xl">
-          <span className="text-primary">{t("line1")}</span>
-          <br />
-          {t("line2")}
-        </h1>
-        <p className="mt-3 max-w-sm font-medium text-fg-muted lg:text-lg">{t("text")}</p>
+        {/* On phones `contents` keeps the flex column (button pinned to the bottom); on desktop it centers the block. */}
+        <div className="contents lg:mx-auto lg:block lg:w-full lg:max-w-md fit-height">
+          <BrandLogo />
+          <h1 className="mt-7 text-[2.25rem] leading-[1.1] font-black tracking-tight lg:mt-6 lg:text-5xl">
+            <span className="text-primary">{t("line1")}</span>
+            <br />
+            {t("line2")}
+          </h1>
+          <p className="mt-3 max-w-sm font-medium text-fg-muted">{t("text")}</p>
 
-        <Showcase />
+          <Showcase />
+        </div>
 
         <div className="mt-auto space-y-3 lg:hidden">
           <button onClick={() => setStep("form")} className="btn btn-primary w-full text-lg">
@@ -43,7 +46,7 @@ export function AuthFlow({ googleEnabled }: { googleEnabled: boolean }) {
       </section>
 
       <section
-        className={`${step === "form" ? "flex" : "hidden"} min-h-dvh flex-col px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:flex lg:items-center lg:justify-center lg:bg-surface/60 lg:backdrop-blur`}
+        className={`${step === "form" ? "flex" : "hidden"} min-h-dvh flex-col lg:h-dvh lg:min-h-0 px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:flex lg:items-center lg:justify-center lg:bg-surface/60 lg:backdrop-blur`}
       >
         <div className="flex items-center gap-3 lg:hidden">
           <button
@@ -54,7 +57,7 @@ export function AuthFlow({ googleEnabled }: { googleEnabled: boolean }) {
             <icons.arrowLeft />
           </button>
         </div>
-        <div className="mx-auto mt-6 w-full max-w-sm lg:mt-0">
+        <div className="mx-auto mt-6 w-full max-w-sm lg:mt-0 fit-height">
           <div className="card p-6 lg:shadow-none lg:bg-transparent lg:p-0">
             <LoginForm googleEnabled={googleEnabled} />
           </div>
@@ -71,9 +74,9 @@ export function AuthFlow({ googleEnabled }: { googleEnabled: boolean }) {
 function Showcase() {
   const t = useTranslations("welcome");
   return (
-    <div aria-hidden="true" className="relative mx-auto my-8 h-[19rem] w-full max-w-sm select-none lg:my-12 lg:h-[24rem] lg:max-w-md">
+    <div aria-hidden="true" className="relative mx-auto my-7 h-[19rem] w-full max-w-sm shrink-0 select-none lg:mx-0 lg:mt-8 lg:mb-0">
       {/* flashcard */}
-      <div className="absolute top-8 left-1 w-[13.5rem] rotate-[-4deg] rounded-[1.75rem] bg-hero p-5 text-white shadow-[0_24px_50px_-20px_oklch(0.44_0.074_206.4/0.8)] lg:w-64">
+      <div className="absolute top-8 left-1 w-[13.5rem] rotate-[-4deg] rounded-[1.75rem] bg-hero p-5 text-white shadow-[0_24px_50px_-20px_oklch(0.44_0.074_206.4/0.8)]">
         <div className="flex items-center justify-between">
           <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-caption font-bold">EN</span>
           <span className="grid size-9 place-items-center rounded-full bg-white text-primary">

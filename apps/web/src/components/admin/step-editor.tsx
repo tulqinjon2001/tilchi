@@ -2,6 +2,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { privatePayload, stepTypes, toPublicPayload, type StepType } from "@tilchi/content-schema";
 import { STEP_LABEL } from "@/lib/step-templates";
+import { UploadControl } from "./upload-field";
 import { createStepAction, deleteStepAction, moveStepAction, saveStepAction } from "@/server/admin/actions";
 
 export type StepRow = { id: string; type: StepType; payload: unknown };
@@ -10,14 +11,16 @@ export type LessonWord = { id: string; lemma: string; translation: string };
 type Field = { key: string; label: string; area?: boolean };
 /** Types that have a plain form; the others (quiz, exercise, listen items…) are edited as JSON. */
 const FORMS: Partial<Record<StepType, Field[]>> = {
-  material: [{ key: "text", label: "Matn", area: true }, { key: "pageRef", label: "Kitob sahifasi" }, { key: "audioUrl", label: "Audio manzili" }],
+  material: [{ key: "text", label: "Matn", area: true }, { key: "pageRef", label: "Kitob sahifasi" }],
   explain: [{ key: "markdown", label: "Tushuntirish (o‘zbekcha)", area: true }],
   grammar: [{ key: "rule", label: "Qoida", area: true }],
-  speak: [{ key: "prompt", label: "Topshiriq" }, { key: "targetText", label: "Aytiladigan matn" }, { key: "audioUrl", label: "Namuna audio manzili" }],
+  speak: [{ key: "prompt", label: "Topshiriq" }, { key: "targetText", label: "Aytiladigan matn" }],
 };
 
 /** Key-order independent form (Postgres jsonb reorders keys), for "unsaved changes" detection. */
 const canon = (v: unknown): string => JSON.stringify(v, (_, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
+
+const HAS_AUDIO: StepType[] = ["material", "listen", "speak"];
 
 function validate(type: StepType, text: string): { value?: unknown; errors: string[] } {
   let value: unknown;
@@ -73,6 +76,13 @@ function StepCard({ lessonId, step, index, count, words, locked }: { lessonId: s
         {tabBtn("json", "JSON")}
         {tabBtn("preview", "Mijoz ko‘rinishi")}
       </div>
+
+      {HAS_AUDIO.includes(step.type) && tab !== "preview" && (
+        <div className="space-y-1">
+          <span className="text-sm font-medium">Audio{step.type === "listen" ? " *" : ""}</span>
+          <UploadControl kind="audio" disabled={locked} value={typeof obj.audioUrl === "string" ? obj.audioUrl : ""} onChange={(v) => setField("audioUrl", v)} />
+        </div>
+      )}
 
       {tab === "form" && FORMS[step.type] && (
         <div className="space-y-2">

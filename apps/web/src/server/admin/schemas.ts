@@ -1,8 +1,11 @@
 import { z } from "zod";
+import { PRIVATE_KEY, PUBLIC_MEDIA } from "../storage/kinds";
 
 /** HTML forms send "" for empty fields; treat that as "not provided". */
 const emptyToUndef = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 const opt = <T extends z.ZodTypeAny>(s: T) => z.preprocess(emptyToUndef, s.optional());
+const privateKey = (kind: "source" | "license") => z.string().trim().max(120).regex(PRIVATE_KEY, "Fayl noto‘g‘ri, qayta yuklang").refine((k) => k.startsWith(`private/${kind}/`), "Fayl turi mos emas");
+const mediaUrl = () => z.string().trim().max(500).regex(PUBLIC_MEDIA, "Havola noto‘g‘ri, faylni yuklang yoki https havola kiriting");
 const text = (max = 200) => z.string().trim().min(1, "Majburiy maydon").max(max, "Juda uzun");
 const url = z.string().trim().url("To‘g‘ri havola kiriting").max(500);
 const dateStr = z.coerce.date({ errorMap: () => ({ message: "Sana noto‘g‘ri" }) });
@@ -34,7 +37,7 @@ export const bookInput = z
     title: text(160),
     subtitle: opt(z.string().trim().max(200)),
     description: text(4000),
-    coverUrl: opt(z.string().trim().max(500)),
+    coverUrl: opt(mediaUrl()),
     levelFrom: z.enum(CEFR),
     levelTo: z.enum(CEFR),
     order: z.coerce.number().int().min(0).max(10_000).default(0),
@@ -59,7 +62,7 @@ export const licenseInput = z
     scope: text(200), // matn, audio, rasm, AI uchun foydalanish...
     grantedAt: dateStr,
     expiresAt: opt(dateStr),
-    documentUrl: opt(z.string().trim().max(500)),
+    documentUrl: opt(privateKey("license")),
     notes: opt(z.string().trim().max(2000)),
   })
   .refine((l) => !l.expiresAt || l.expiresAt.getTime() > l.grantedAt.getTime(), { path: ["expiresAt"], message: "Tugash sanasi berilgan sanadan keyin bo‘lsin" });
@@ -90,7 +93,7 @@ export const wordInput = z.object({
   pos: z.enum(POS, { errorMap: () => ({ message: "So‘z turkumini tanlang" }) }),
   translation: text(200),
   example: opt(z.string().trim().max(400)),
-  audioUrl: opt(z.string().trim().max(500)),
+  audioUrl: opt(mediaUrl()),
 });
 
 /** Chapters in order, each with its lessons in order. */

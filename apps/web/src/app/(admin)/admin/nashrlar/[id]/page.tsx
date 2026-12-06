@@ -6,10 +6,11 @@ import { canAccess } from "@/server/admin/roles";
 import { canTransition, isEditable, type Status } from "@/server/admin/status";
 import { previewPublishIssues } from "@/server/admin/editions";
 import {
-  addLicenseAction, changeStatusAction, deleteEditionAction, deleteLicenseAction, newVersionAction, updateEditionAction, updateLicenseAction,
+  setEditionSourceAction, addLicenseAction, changeStatusAction, deleteEditionAction, deleteLicenseAction, newVersionAction, updateEditionAction, updateLicenseAction,
 } from "@/server/admin/actions";
 import { ActionForm } from "@/components/admin/action-form";
 import { Field, Section, SelectField, StatusBadge, dateValue } from "@/components/admin/fields";
+import { UploadField } from "@/components/admin/upload-field";
 
 const STEPS: { to: Status; label: string }[] = [
   { to: "REVIEW", label: "Tekshiruvga yuborish" },
@@ -90,6 +91,14 @@ export default async function EditionPage({ params }: { params: Promise<{ id: st
       </Section>
 
       {isAdmin && (
+        <Section title="Manba PDF (faqat admin ko‘radi)" hint="Kitobning asl PDF fayli. Foydalanuvchilarga ko‘rsatilmaydi.">
+          <ActionForm action={setEditionSourceAction.bind(null, id)} submit="Saqlash">
+            <UploadField label="PDF fayl" name="sourceFileUrl" kind="source" defaultValue={edition.sourceFileUrl} disabled={!editable} />
+          </ActionForm>
+        </Section>
+      )}
+
+      {isAdmin && (
         <Section title="Ruxsatlar (faqat admin ko‘radi)" hint="Foydalanuvchilarga hech qachon ko‘rsatilmaydi.">
           {licenses.length === 0 && <p className="text-sm text-red-700">Ruxsat kiritilmagan, nashr qilib bo‘lmaydi.</p>}
           {licenses.map((l) => (
@@ -131,7 +140,7 @@ function LicenseFields({ holders, l }: {
         <Field label="Berilgan sana" name="grantedAt" type="date" required defaultValue={dateValue(l?.grantedAt)} />
         <Field label="Tugash sanasi" name="expiresAt" type="date" defaultValue={dateValue(l?.expiresAt)} hint="Bo‘sh = muddatsiz" />
       </div>
-      <Field label="Ruxsat hujjati (yopiq fayl yo‘li)" name="documentUrl" defaultValue={l?.documentUrl} hint="Fayl yuklash keyingi bosqichda qo‘shiladi." />
+      <UploadField label="Ruxsat hujjati (yopiq, faqat admin ko‘radi)" name="documentUrl" kind="license" defaultValue={l?.documentUrl} />
       <Field label="Izoh" name="notes" rows={2} defaultValue={l?.notes} />
     </>
   );

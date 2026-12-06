@@ -188,3 +188,10 @@ export async function moveStepAction(lessonId: string, stepId: string, delta: -1
   await requireStaff();
   return done(await steps.moveStep(stepId, delta), [lp(lessonId)]);
 }
+
+// ----- private files (admin) -----
+export async function setEditionSourceAction(editionId: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const key = String(fd.get("sourceFileUrl") ?? "").trim();
+  return done(await cat.setEditionSource(editionId, key || null), [`/admin/nashrlar/${editionId}`]);
+}

@@ -1,5 +1,6 @@
 import { ActionForm } from "./action-form";
 import { Field, LEVELS, SelectField } from "./fields";
+import { UploadField } from "./upload-field";
 import type { FormState } from "@/server/admin/actions";
 
 type Action = (prev: FormState, fd: FormData) => Promise<FormState>;
@@ -23,7 +24,7 @@ export function BookForm({ action, book, languages, frozen }: {
       <Field label="Nomi" name="title" required defaultValue={book?.title} />
       <Field label="Qisqa sarlavha" name="subtitle" defaultValue={book?.subtitle} />
       <Field label="Tavsif (o‘zbekcha)" name="description" required rows={4} defaultValue={book?.description} />
-      <Field label="Muqova (fayl yo‘li yoki havola)" name="coverUrl" defaultValue={book?.coverUrl} />
+      <UploadField label="Muqova" name="coverUrl" kind="cover" defaultValue={book?.coverUrl} />
       <div className="grid gap-3 sm:grid-cols-3">
         <SelectField label="Daraja: dan" name="levelFrom" required defaultValue={book?.levelFrom} options={LEVELS} />
         <SelectField label="Daraja: gacha" name="levelTo" required defaultValue={book?.levelTo} options={LEVELS} />

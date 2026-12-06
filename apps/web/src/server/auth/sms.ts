@@ -1,12 +1,15 @@
 /** SMS delivery abstraction. Pick the implementation with SMS_PROVIDER=console|eskiz. */
+import { recordDevSms } from "./dev-sms";
+
 export interface SmsProvider {
   send(phone: string, text: string): Promise<void>;
 }
 
-/** Dev only: prints the message (including the OTP) to the server log. */
+/** Dev only: prints the message (including the OTP) to the server log and the /dev/sms inbox. */
 class ConsoleSmsProvider implements SmsProvider {
   async send(phone: string, text: string) {
     console.log(`[sms:console] -> ${phone}: ${text}`);
+    recordDevSms(phone, text);
   }
 }
 

@@ -2,6 +2,8 @@ import { prisma, type Prisma } from "@tilchi/db";
 import { fail, guarded, ok, parseInput, withNulls, type Result } from "./result";
 import { bookInput, contributorInput, editionInput, holderInput, languageInput, licenseInput } from "./schemas";
 import { isEditable, type Status } from "./status";
+import { PRIVATE_KEY } from "../storage/kinds";
+import { getStorage } from "../storage";
 
 // ===== languages =====
 export async function saveLanguage(input: unknown): Promise<Result<{ code: string }>> {
@@ -135,23 +137,31 @@ export async function addLicense(editionId: string, input: unknown): Promise<Res
 export async function updateLicense(id: string, input: unknown, now = new Date()): Promise<Result> {
   const p = parseInput(licenseInput, input);
   if (!p.ok) return p;
-  return prisma.$transaction(async (tx) => {
-    const cur = await tx.contentLicense.findUnique({ where: { id }, select: { editionId: true } });
+  let oldDoc: string | null = null;
+  const r = await prisma.$transaction(async (tx) => {
+    const cur = await tx.contentLicense.findUnique({ where: { id }, select: { editionId: true, documentUrl: true } });
     if (!cur) return fail("Ruxsat topilmadi");
+    oldDoc = cur.documentUrl;
     await tx.contentLicense.update({ where: { id }, data: withNulls(p.data, ["expiresAt", "documentUrl", "notes"]) });
     if (!(await liveEditionKeepsLicense(tx, cur.editionId, now))) throw new RollbackError("Nashr qilingan kitobda amaldagi, hujjati bor ruxsat qolishi shart");
     return ok(undefined);
   }).catch(rollbackToFail);
+  if (r.ok && oldDoc && oldDoc !== (p.data.documentUrl ?? null)) await releaseFile(oldDoc);
+  return r;
 }
 
 export async function deleteLicense(id: string, now = new Date()): Promise<Result> {
-  return prisma.$transaction(async (tx) => {
-    const cur = await tx.contentLicense.findUnique({ where: { id }, select: { editionId: true } });
+  let oldDoc: string | null = null;
+  const r = await prisma.$transaction(async (tx) => {
+    const cur = await tx.contentLicense.findUnique({ where: { id }, select: { editionId: true, documentUrl: true } });
     if (!cur) return fail("Ruxsat topilmadi");
+    oldDoc = cur.documentUrl;
     await tx.contentLicense.delete({ where: { id } });
     if (!(await liveEditionKeepsLicense(tx, cur.editionId, now))) throw new RollbackError("Nashr qilingan kitobda amaldagi, hujjati bor ruxsat qolishi shart");
     return ok(undefined);
   }).catch(rollbackToFail);
+  if (r.ok && oldDoc) await releaseFile(oldDoc);
+  return r;
 }
 
 class RollbackError extends Error {}
@@ -173,4 +183,29 @@ export async function expiringLicenses(now = new Date(), days = 30) {
     expiresAt: l.expiresAt!, expired: l.expiresAt! <= now,
     daysLeft: Math.ceil((l.expiresAt!.getTime() - now.getTime()) / 864e5),
   }));
+}
+
+// ===== private files =====
+/**
+ * Delete a private file once nothing refers to it. A new edition version copies the source file and
+ * license document keys, so one file can be shared by several rows. Storage errors are not fatal:
+ * an orphaned file is harmless, a failed save is not.
+ */
+export async function releaseFile(key: string): Promise<void> {
+  if (!PRIVATE_KEY.test(key)) return;
+  const [a, b] = await Promise.all([prisma.bookEdition.count({ where: { sourceFileUrl: key } }), prisma.contentLicense.count({ where: { documentUrl: key } })]);
+  if (a + b > 0) return;
+  try { await getStorage().delete(key); } catch (e) { console.error("[storage] delete failed", key, e); }
+}
+
+/** Attach (or clear, with null) the private source PDF of an edition. Admin-only; call sites enforce that. */
+export async function setEditionSource(editionId: string, key: string | null): Promise<Result> {
+  if (key !== null && !PRIVATE_KEY.test(key)) return fail("Fayl noto‘g‘ri, qayta yuklang");
+  if (key !== null && !key.startsWith("private/source/")) return fail("Bu manba PDF emas");
+  const e = await prisma.bookEdition.findUnique({ where: { id: editionId }, select: { status: true, sourceFileUrl: true } });
+  if (!e) return fail("Nashr topilmadi");
+  if (!isEditable(e.status as Status)) return fail("Nashr qilingan nashrni tahrirlab bo‘lmaydi, yangi versiya yarating");
+  await prisma.bookEdition.update({ where: { id: editionId }, data: { sourceFileUrl: key } });
+  if (e.sourceFileUrl && e.sourceFileUrl !== key) await releaseFile(e.sourceFileUrl);
+  return ok(undefined);
 }

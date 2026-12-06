@@ -289,3 +289,17 @@
 @utility bg-hero {
   background-image: linear-gradient(135deg, oklch(52% 0.09 206) 0%, oklch(44.1% 0.074 206.4) 55%, oklch(40% 0.08 240) 100%);
 }
+
+/*
+ * Desktop screens that must fit one viewport (login): shrink the block on short windows,
+ * e.g. a 1920x1080 monitor at 150% Windows scaling leaves only ~550 CSS px of height.
+ * Steps are in order so the most specific (shortest) one wins.
+ */
+@utility fit-height {
+  @media (min-width: 64rem) {
+    @media (max-height: 760px) { zoom: 0.88; }
+    @media (max-height: 660px) { zoom: 0.78; }
+    @media (max-height: 580px) { zoom: 0.7; }
+    @media (max-height: 500px) { zoom: 0.62; }
+  }
+}

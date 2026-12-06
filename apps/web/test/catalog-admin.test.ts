@@ -127,7 +127,7 @@ describe("editions", () => {
 });
 
 describe("licenses", () => {
-  const data = (holderId: string, over: object = {}) => ({ holderId, scope: "matn", grantedAt: "2026-01-01", expiresAt: "2099-01-01", documentUrl: "private/a.pdf", ...over });
+  const data = (holderId: string, over: object = {}) => ({ holderId, scope: "matn", grantedAt: "2026-01-01", expiresAt: "2099-01-01", documentUrl: "private/license/00000000-0000-4000-8000-00000000000a.pdf", ...over });
 
   it("add / update / delete on a draft", async () => {
     const w = await makeEdition();
@@ -147,7 +147,7 @@ describe("licenses", () => {
     expect(await updateLicense(lic.id, data(w.publisher.id, { documentUrl: "" }))).toMatchObject({ ok: false });
     expect((await prisma.contentLicense.findUniqueOrThrow({ where: { id: lic.id } })).documentUrl).toBe("private/doc.pdf");
     // renewal: add the new one, then the old one may go
-    must(await addLicense(w.edition.id, data(w.publisher.id, { documentUrl: "private/renewed.pdf" })));
+    must(await addLicense(w.edition.id, data(w.publisher.id, { documentUrl: "private/license/00000000-0000-4000-8000-00000000000b.pdf" })));
     expect(await deleteLicense(lic.id)).toMatchObject({ ok: true });
   });
 

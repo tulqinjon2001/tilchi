@@ -1,4 +1,5 @@
 import { Field, SelectField } from "./fields";
+import { UploadField } from "./upload-field";
 import { POS } from "@/server/admin/schemas";
 
 const POS_LABEL: Record<string, string> = {
@@ -19,7 +20,7 @@ export function WordFields({ languages, w, defaultLanguage, lockIdentity }: {
       </div>
       <Field label="Tarjima (o‘zbekcha)" name="translation" required defaultValue={w?.translation} />
       <Field label="Misol" name="example" defaultValue={w?.example} />
-      <Field label="Audio manzili" name="audioUrl" defaultValue={w?.audioUrl} hint="Fayl yuklash keyingi bosqichda qo‘shiladi." />
+      <UploadField label="Talaffuz audiosi" name="audioUrl" kind="audio" defaultValue={w?.audioUrl} />
     </>
   );
 }

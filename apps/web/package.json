@@ -14,6 +14,7 @@
     "@tilchi/content-schema": "workspace:*",
     "@tilchi/db": "workspace:*",
     "@tilchi/srs": "workspace:*",
+    "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.29",
     "dexie": "^4.4.7",
     "next": "^15.1.0",
