@@ -70,3 +70,29 @@ export type BookInput = z.infer<typeof bookInput>;
 export type ContributorInput = z.infer<typeof contributorInput>;
 export type EditionInput = z.infer<typeof editionInput>;
 export type LicenseInput = z.infer<typeof licenseInput>;
+
+// ===== structure & words =====
+export const POS = ["noun", "verb", "adj", "adv", "pron", "prep", "conj", "interj", "part", "num", "phrase"] as const;
+
+export const chapterInput = z.object({ title: text(160) });
+
+export const lessonInput = z.object({
+  title: text(160),
+  slug: z.string().trim().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Faqat kichik lotin harflari, raqamlar va tire"),
+  pageRef: opt(z.string().trim().max(40)),
+  passScore: z.coerce.number().gt(0, "0 dan katta bo‘lsin").max(1, "1 dan oshmasin").default(0.7),
+  xpReward: z.coerce.number().int().min(0).max(1000).default(20),
+});
+
+export const wordInput = z.object({
+  languageCode: z.string().trim().min(1, "Tilni tanlang"),
+  lemma: text(120),
+  pos: z.enum(POS, { errorMap: () => ({ message: "So‘z turkumini tanlang" }) }),
+  translation: text(200),
+  example: opt(z.string().trim().max(400)),
+  audioUrl: opt(z.string().trim().max(500)),
+});
+
+/** Chapters in order, each with its lessons in order. */
+export const layoutInput = z.array(z.object({ chapterId: z.string().min(1), lessonIds: z.array(z.string().min(1)) }));
+export type Layout = z.infer<typeof layoutInput>;

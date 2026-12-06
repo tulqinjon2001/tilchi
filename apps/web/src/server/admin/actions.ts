@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireStaff } from "./guard";
 import * as cat from "./catalog-admin";
+import * as st from "./structure";
 import { changeEditionStatus, createNewVersion } from "./editions";
 import type { PublishIssue } from "./publish-rules";
 import type { Result } from "./result";
@@ -109,4 +110,59 @@ export async function updateLicenseAction(id: string, editionId: string, _: Form
 export async function deleteLicenseAction(id: string, editionId: string, _: FormState): Promise<FormState> {
   await requireAdmin();
   return done(await cat.deleteLicense(id), [`/admin/nashrlar/${editionId}`, "/admin"]);
+}
+
+// ----- structure (staff) -----
+const tz = (editionId: string) => `/admin/nashrlar/${editionId}/tuzilma`;
+
+export async function createChapterAction(editionId: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await st.createChapter(editionId, fields(fd)), [tz(editionId)]);
+}
+export async function updateChapterAction(editionId: string, id: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await st.updateChapter(id, fields(fd)), [tz(editionId)]);
+}
+export async function deleteChapterAction(editionId: string, id: string, _: FormState): Promise<FormState> {
+  await requireStaff();
+  return done(await st.deleteChapter(id), [tz(editionId), `/admin/nashrlar/${editionId}`]);
+}
+export async function createLessonAction(editionId: string, chapterId: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await st.createLesson(chapterId, fields(fd)), [tz(editionId)], (d) => `/admin/darslar/${d.id}`);
+}
+export async function updateLessonAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await st.updateLesson(id, fields(fd)), [`/admin/darslar/${id}`]);
+}
+export async function deleteLessonAction(editionId: string, id: string, _: FormState): Promise<FormState> {
+  await requireStaff();
+  return done(await st.deleteLesson(id), [tz(editionId)], () => tz(editionId));
+}
+/** Called directly by the drag-and-drop editor (not a form). */
+export async function saveLayoutAction(editionId: string, layout: unknown): Promise<FormState> {
+  await requireStaff();
+  return done(await st.saveLayout(editionId, layout), [tz(editionId)]);
+}
+
+// ----- words (staff) -----
+export async function createWordAction(_: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await st.createWord(fields(fd)), ["/admin/sozlar"], (d) => `/admin/sozlar/${d.id}`);
+}
+export async function updateWordAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await st.updateWord(id, fields(fd)), ["/admin/sozlar", `/admin/sozlar/${id}`]);
+}
+export async function deleteWordAction(id: string, _: FormState): Promise<FormState> {
+  await requireStaff();
+  return done(await st.deleteWord(id), ["/admin/sozlar"], () => "/admin/sozlar");
+}
+export async function attachWordAction(lessonId: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await st.attachWord(lessonId, String(fd.get("wordId") ?? "")), [`/admin/darslar/${lessonId}`]);
+}
+export async function detachWordAction(lessonId: string, wordId: string, _: FormState): Promise<FormState> {
+  await requireStaff();
+  return done(await st.detachWord(lessonId, wordId), [`/admin/darslar/${lessonId}`]);
 }
