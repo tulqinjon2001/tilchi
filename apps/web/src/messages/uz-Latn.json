@@ -117,7 +117,7 @@
     "roleNARRATOR": "Ovoz bergan",
     "notFound": "Kitob topilmadi",
     "dlTitle": "Oflayn rejim",
-    "dlHint": "Kitobni yuklab oling: darslar internetsiz ham ochiladi.",
+    "dlHint": "Kitobni yuklab oling: dars materiallari va audio qurilmangizda saqlanadi.",
     "dlStart": "Oflayn yuklab olish",
     "dlBusy": "Yuklanmoqda… {done}/{total}",
     "dlReady": "Oflayn tayyor",

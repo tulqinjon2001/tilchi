@@ -105,7 +105,7 @@ O'quvchilarga ko'rinadigan joylar: `/{til}/kitoblar` (katalog) va `/{til}/kitobl
 
 ## Oflayn rejim
 
-Kitob sahifasida (kitob boshlangach) **Oflayn yuklab olish**: dars matnlari IndexedDB'ga, audio Cache Storage'ga tushadi. Javob kalitlari qurilmaga yuborilmaydi. Yangilanish bor bo'lsa tugma ko'rinadi. Service worker faqat production build'da ishlaydi (`pnpm --filter @tilchi/web build && pnpm --filter @tilchi/web start`).
+Kitob sahifasida (kitob boshlangach) **Oflayn yuklab olish**: dars matnlari IndexedDB'ga, audio Cache Storage'ga tushadi. Javob kalitlari qurilmaga yuborilmaydi. Yangilanish bor bo'lsa tugma ko'rinadi. Hozircha materiallar qurilmada saqlanadi, ularni o'qiydigan dars ekrani keyingi bosqichda qo'shiladi. Service worker faqat production build'da ishlaydi (`pnpm --filter @tilchi/web build && pnpm --filter @tilchi/web start`).
 
 ## Muammolar
 
