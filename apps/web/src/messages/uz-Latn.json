@@ -1,21 +1,37 @@
 {
   "app": {
     "name": "Tilchi",
-    "tagline": "Darslik asosida AI bilan til oʻrganing",
-    "heroTitle": "Kitoblar orqali til oʻrganing",
-    "heroPoints": "Ingliz va rus tili · Oflayn ishlaydi · Butun oila uchun"
+    "tagline": "Darslik asosida AI bilan til oʻrganing"
+  },
+  "welcome": {
+    "line1": "Tilchiga",
+    "line2": "xush kelibsiz!",
+    "text": "Kitoblar orqali ingliz va rus tilini oʻrganing — internet boʻlmasa ham, butun oila bilan.",
+    "start": "Boshlash",
+    "haveAccount": "Hisobingiz bormi?",
+    "signIn": "Kirish",
+    "back": "Orqaga",
+    "know": "Bildim",
+    "cardBook": "Ingliz tili",
+    "cardBookSub": "A0–A1 daraja",
+    "cardGoal": "Kunlik maqsad",
+    "cardWords": "Lugʻat",
+    "cardWordsSub": "230 ta soʻz",
+    "cardStreak": "7 kunlik seriya"
   },
   "home": {
     "title": "Bugun nima qilaman?",
     "greeting": "Salom, {name}!",
-    "todayLabel": "Bugun",
+    "subtitle": "Bugun ham bir qadam oldinga",
+    "goalLabel": "Bugungi maqsad",
+    "goalValue": "{done} / {goal} daqiqa",
+    "reviewedToday": "{n} ta soʻz takrorlandi",
+    "streak": "Seriya: {n} kun",
+    "quickActions": "Tezkor harakatlar",
+    "myBook": "Mening kitobim",
     "empty": "Hali kitob tanlanmagan",
     "emptyHint": "Darajangizga mos kitobni tanlang — Tilchi har kuni nimani oʻqish va takrorlashni oʻzi aytib turadi.",
-    "chooseBook": "Kitob tanlash",
-    "statNew": "Yangi soʻz",
-    "statLearning": "Oʻrganilmoqda",
-    "statDue": "Takrorlash",
-    "quickLinks": "Tezkor havolalar"
+    "chooseBook": "Kitob tanlash"
   },
   "nav": {
     "label": "Asosiy menyu",

@@ -47,6 +47,7 @@ export function ProfilePicker({ initial }: { initial: P[] }) {
   }
 
   return (
+    <div className="bg-app min-h-dvh">
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-6 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <BrandLogo className="self-center" />
 
@@ -131,6 +132,7 @@ export function ProfilePicker({ initial }: { initial: P[] }) {
       >
         {t("signOut")}
       </button>
+    </div>
     </div>
   );
 }

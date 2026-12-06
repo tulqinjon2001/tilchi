@@ -75,18 +75,18 @@
   --text-flashcard: 2rem;
   --text-flashcard--line-height: 2.375rem;
 
-  --shadow-card: 0 1px 2px 0 oklch(0.2 0.02 206 / 0.06), 0 4px 12px -2px oklch(0.2 0.02 206 / 0.08);
+  --shadow-card: 0 1px 2px 0 oklch(0.3 0.04 250 / 0.05), 0 10px 28px -12px oklch(0.35 0.06 250 / 0.22);
 }
 
 /* 2) Semantic tokens (swap in dark mode) */
 :root {
-  --bg: var(--color-paper);
+  --bg: oklch(97.4% 0.014 240);
   --surface: oklch(100% 0 0);
-  --surface-sunken: var(--color-paper-2);
+  --surface-sunken: oklch(95.5% 0.016 240);
   --fg: var(--color-ink-900);
   --fg-muted: var(--color-ink-600);
   --fg-subtle: var(--color-ink-500);
-  --line: oklch(91% 0.012 85);
+  --line: oklch(91.5% 0.018 240);
   --line-strong: var(--color-ink-500);
   --primary: var(--color-brand-700);
   --primary-hover: var(--color-brand-800);
@@ -271,4 +271,21 @@
   border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-card);
+}
+
+/* Soft cool wash behind app and account screens: brand teal top-left, periwinkle top-right. */
+@utility bg-app {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60rem 28rem at -10% -12%, oklch(90% 0.06 206 / 0.55), transparent 70%),
+    radial-gradient(50rem 30rem at 110% -5%, oklch(88% 0.07 275 / 0.45), transparent 70%);
+  background-attachment: fixed;
+}
+.dark .bg-app {
+  background-image: none;
+}
+
+/* Hero/stat card: brand gradient with a soft glow. */
+@utility bg-hero {
+  background-image: linear-gradient(135deg, oklch(52% 0.09 206) 0%, oklch(44.1% 0.074 206.4) 55%, oklch(40% 0.08 240) 100%);
 }
