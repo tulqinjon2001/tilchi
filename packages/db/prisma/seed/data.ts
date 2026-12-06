@@ -1,0 +1,203 @@
+// DEMO content only: invented texts and placeholder holders, not a real textbook.
+type Item = Record<string, unknown>;
+export interface W { lemma: string; translation: string; pos: string; example?: string }
+export interface L {
+  slug: string; title: string; pageRef: string; words: W[];
+  material: string; explain: string; grammar: string;
+  exercise: Item; quiz: Item[];
+}
+export interface LangSeed {
+  code: string; name: string; ttsVoice: string;
+  holder: { name: string; bio: string; websiteUrl: string };
+  book: { slug: string; title: string; subtitle: string; description: string; levelFrom: "A0"; levelTo: "A1" };
+  chapters: { title: string; lessons: L[] }[];
+  placement: { level: string; skill: string; item: Item }[];
+}
+
+const ch = (prompt: string, options: string[], answer: number[]): Item => ({ kind: "choice", prompt, options, answer });
+
+export const en: LangSeed = {
+  code: "en", name: "Ingliz tili", ttsVoice: "en-US",
+  holder: { name: "Tilchi Demo Press", bio: "Namuna (demo) nashriyot. Haqiqiy huquq egasi emas.", websiteUrl: "https://example.com/demo-press" },
+  book: { slug: "demo-english-starter", title: "English Starter (demo)", subtitle: "Namuna darslik", description: "Ingliz tilini noldan boshlash uchun namunaviy demo kitob. Haqiqiy darslik emas.", levelFrom: "A0", levelTo: "A1" },
+  chapters: [
+    { title: "Unit 1. Hello!", lessons: [
+      { slug: "greetings", title: "Greetings", pageRef: "4-7",
+        words: [
+          { lemma: "hello", translation: "salom", pos: "interj", example: "Hello, Anna!" },
+          { lemma: "goodbye", translation: "xayr", pos: "interj", example: "Goodbye, Tom." },
+          { lemma: "please", translation: "iltimos", pos: "adv", example: "Sit down, please." },
+          { lemma: "thanks", translation: "rahmat", pos: "interj", example: "Thanks a lot!" },
+          { lemma: "yes", translation: "ha", pos: "adv" },
+          { lemma: "no", translation: "yo'q", pos: "adv" },
+          { lemma: "name", translation: "ism", pos: "noun", example: "My name is Ali." },
+          { lemma: "friend", translation: "do'st", pos: "noun", example: "This is my friend." },
+          { lemma: "welcome", translation: "xush kelibsiz", pos: "interj" },
+        ],
+        material: "- Hello! My name is Anna.\n- Hi, Anna! I'm Tom. Nice to meet you.\n- Nice to meet you, too.",
+        explain: "**Salomlashish.** Ingliz tilida `Hello` va `Hi` salomlashish uchun ishlatiladi. `Nice to meet you` — tanishganda aytiladi.",
+        grammar: "`My name is ...` va `I'm ...` o'zingizni tanishtirish uchun ishlatiladi.",
+        exercise: { kind: "order", tokens: ["is", "name", "My", "Ali"], answer: ["My", "name", "is", "Ali"] },
+        quiz: [ch("Qaysi biri salomlashish?", ["Goodbye", "Hello", "Please"], [1]),
+          { kind: "fill", prompt: "My ___ is Anna.", answers: ["name"] },
+          { kind: "translate", prompt: "Xush kelibsiz", direction: "uz-target", answers: ["Welcome"] }] },
+      { slug: "to-be", title: "I am, you are", pageRef: "8-11",
+        words: [
+          { lemma: "student", translation: "talaba", pos: "noun", example: "I am a student." },
+          { lemma: "teacher", translation: "o'qituvchi", pos: "noun" },
+          { lemma: "happy", translation: "xursand", pos: "adj" },
+          { lemma: "tired", translation: "charchagan", pos: "adj" },
+          { lemma: "from", translation: "-dan", pos: "prep", example: "I'm from Uzbekistan." },
+          { lemma: "country", translation: "mamlakat", pos: "noun" },
+          { lemma: "city", translation: "shahar", pos: "noun" },
+        ],
+        material: "I am a student. You are a teacher. She is happy. We are from Uzbekistan.",
+        explain: "**To be fe'li.** `I am`, `you are`, `he/she is`, `we/they are`. Qisqa shakl: `I'm`, `you're`.",
+        grammar: "I **am**, you **are**, he/she/it **is**, we/you/they **are**.",
+        exercise: { kind: "match", left: ["I", "you", "she"], right: ["is", "am", "are"], pairs: [[0, 1], [1, 2], [2, 0]] },
+        quiz: [ch("She ___ happy.", ["am", "is", "are"], [1]),
+          { kind: "fill", prompt: "I ___ a student.", answers: ["am", "'m"] },
+          { kind: "translate", prompt: "Men talabaman", direction: "uz-target", answers: ["I am a student", "I'm a student"] }] },
+    ] },
+    { title: "Unit 2. My day", lessons: [
+      { slug: "family", title: "My family", pageRef: "14-17",
+        words: [
+          { lemma: "mother", translation: "ona", pos: "noun" },
+          { lemma: "father", translation: "ota", pos: "noun" },
+          { lemma: "sister", translation: "opa/singil", pos: "noun" },
+          { lemma: "brother", translation: "aka/uka", pos: "noun" },
+          { lemma: "family", translation: "oila", pos: "noun", example: "I have a big family." },
+          { lemma: "parent", translation: "ota-ona", pos: "noun" },
+          { lemma: "child", translation: "bola", pos: "noun" },
+        ],
+        material: "This is my family. My mother is a teacher. My father is a driver. I have a sister.",
+        explain: "**Oila a'zolari.** `my` — mening. `I have` — menda bor.",
+        grammar: "`I have a sister.` — Mening opam/singlim bor. `He has a brother.` — Uning akasi/ukasi bor.",
+        exercise: { kind: "match", left: ["mother", "father", "child"], right: ["bola", "ona", "ota"], pairs: [[0, 1], [1, 2], [2, 0]] },
+        quiz: [ch("\"Ona\" inglizcha qanday?", ["father", "mother", "sister"], [1]),
+          { kind: "fill", prompt: "I ___ a sister.", answers: ["have"] },
+          { kind: "translate", prompt: "Mening oilam katta", direction: "uz-target", answers: ["My family is big"] }] },
+      { slug: "daily-routine", title: "Daily routine", pageRef: "18-21",
+        words: [
+          { lemma: "wake up", translation: "uyg'onmoq", pos: "verb" },
+          { lemma: "eat", translation: "yemoq", pos: "verb" },
+          { lemma: "drink", translation: "ichmoq", pos: "verb" },
+          { lemma: "work", translation: "ishlamoq", pos: "verb" },
+          { lemma: "sleep", translation: "uxlamoq", pos: "verb" },
+          { lemma: "morning", translation: "ertalab", pos: "noun" },
+          { lemma: "evening", translation: "kechqurun", pos: "noun" },
+        ],
+        material: "I wake up at seven. I eat breakfast. I work in the morning. I sleep at night.",
+        explain: "**Hozirgi oddiy zamon.** Odatiy ishlarni aytish uchun fe'lning asosiy shakli ishlatiladi. `he/she` bilan `-s` qo'shiladi.",
+        grammar: "I work. You work. He work**s**. She eat**s**.",
+        exercise: { kind: "fill", prompt: "She ___ tea in the morning.", answers: ["drinks"] },
+        quiz: [ch("He ___ in a bank.", ["work", "works", "working"], [1]),
+          { kind: "fill", prompt: "I ___ at seven.", answers: ["wake up"] },
+          { kind: "translate", prompt: "U ertalab ishlaydi", direction: "uz-target", answers: ["He works in the morning", "She works in the morning"] }] },
+    ] },
+  ],
+  placement: [
+    { level: "A0", skill: "vocab", item: ch("\"Hello\" nima degani?", ["xayr", "salom", "rahmat"], [1]) },
+    { level: "A0", skill: "grammar", item: ch("I ___ a student.", ["am", "is", "are"], [0]) },
+    { level: "A1", skill: "grammar", item: ch("She ___ tea every day.", ["drink", "drinks", "drinking"], [1]) },
+    { level: "A1", skill: "vocab", item: ch("\"Brother\" nima degani?", ["opa", "aka/uka", "ota"], [1]) },
+    { level: "A2", skill: "grammar", item: ch("Yesterday I ___ to school.", ["go", "went", "gone"], [1]) },
+    { level: "A2", skill: "vocab", item: ch("Which word means \"o'qituvchi\"?", ["teacher", "doctor", "driver"], [0]) },
+    { level: "B1", skill: "grammar", item: ch("If it rains, we ___ at home.", ["stay", "will stay", "stayed"], [1]) },
+    { level: "B1", skill: "vocab", item: ch("\"Improve\" means:", ["yaxshilamoq", "unutmoq", "yo'qotmoq"], [0]) },
+    { level: "B2", skill: "grammar", item: ch("I wish I ___ more time.", ["have", "had", "will have"], [1]) },
+  ],
+};
+
+export const ru: LangSeed = {
+  code: "ru", name: "Rus tili", ttsVoice: "ru-RU",
+  holder: { name: "Tilchi Demo Avtor", bio: "Namuna (demo) muallif. Haqiqiy huquq egasi emas.", websiteUrl: "https://example.com/demo-author" },
+  book: { slug: "demo-russian-starter", title: "Русский старт (demo)", subtitle: "Namuna darslik", description: "Rus tilini noldan boshlash uchun namunaviy demo kitob. Haqiqiy darslik emas.", levelFrom: "A0", levelTo: "A1" },
+  chapters: [
+    { title: "Урок 1. Привет!", lessons: [
+      { slug: "privetstviya", title: "Приветствия", pageRef: "4-7",
+        words: [
+          { lemma: "привет", translation: "salom", pos: "interj", example: "Привет, Анна!" },
+          { lemma: "пока", translation: "xayr", pos: "interj" },
+          { lemma: "пожалуйста", translation: "iltimos", pos: "adv" },
+          { lemma: "спасибо", translation: "rahmat", pos: "interj", example: "Большое спасибо!" },
+          { lemma: "да", translation: "ha", pos: "part" },
+          { lemma: "нет", translation: "yo'q", pos: "part" },
+          { lemma: "имя", translation: "ism", pos: "noun", example: "Меня зовут Али." },
+          { lemma: "друг", translation: "do'st", pos: "noun" },
+          { lemma: "добро пожаловать", translation: "xush kelibsiz", pos: "phrase" },
+        ],
+        material: "- Привет! Меня зовут Анна.\n- Привет, Анна! Я Том. Очень приятно.\n- Мне тоже приятно.",
+        explain: "**Salomlashish.** `Привет` — norasmiy salom. `Меня зовут ...` — mening ismim ...",
+        grammar: "`Меня зовут + ism` — o'zingizni tanishtirish.",
+        exercise: { kind: "order", tokens: ["зовут", "Меня", "Али"], answer: ["Меня", "зовут", "Али"] },
+        quiz: [ch("Qaysi biri \"rahmat\"?", ["привет", "спасибо", "пока"], [1]),
+          { kind: "fill", prompt: "Меня ___ Анна.", answers: ["зовут"] },
+          { kind: "translate", prompt: "Xush kelibsiz", direction: "uz-target", answers: ["Добро пожаловать"] }] },
+      { slug: "ya-ty-on", title: "Я, ты, он", pageRef: "8-11",
+        words: [
+          { lemma: "я", translation: "men", pos: "pron" },
+          { lemma: "ты", translation: "sen", pos: "pron" },
+          { lemma: "он", translation: "u (erkak)", pos: "pron" },
+          { lemma: "она", translation: "u (ayol)", pos: "pron" },
+          { lemma: "мы", translation: "biz", pos: "pron" },
+          { lemma: "они", translation: "ular", pos: "pron" },
+          { lemma: "студент", translation: "talaba", pos: "noun", example: "Я студент." },
+        ],
+        material: "Я студент. Ты учитель. Она дома. Мы из Узбекистана.",
+        explain: "**Olmoshlar.** Hozirgi zamonda rus tilida `быть` fe'li odatda tushirib qoldiriladi: `Я студент` (Men talabaman).",
+        grammar: "Hozirgi zamonda bog'lovchi fe'l yo'q: Я студент. Он учитель.",
+        exercise: { kind: "match", left: ["я", "ты", "мы"], right: ["sen", "men", "biz"], pairs: [[0, 1], [1, 0], [2, 2]] },
+        quiz: [ch("\"Biz\" ruscha qanday?", ["они", "мы", "вы"], [1]),
+          { kind: "fill", prompt: "___ студент. (Men)", answers: ["Я", "я"] },
+          { kind: "translate", prompt: "Men talabaman", direction: "uz-target", answers: ["Я студент"] }] },
+    ] },
+    { title: "Урок 2. Мой день", lessons: [
+      { slug: "semya", title: "Семья", pageRef: "14-17",
+        words: [
+          { lemma: "мама", translation: "ona", pos: "noun" },
+          { lemma: "папа", translation: "ota", pos: "noun" },
+          { lemma: "сестра", translation: "opa/singil", pos: "noun" },
+          { lemma: "брат", translation: "aka/uka", pos: "noun" },
+          { lemma: "семья", translation: "oila", pos: "noun", example: "У меня большая семья." },
+          { lemma: "родители", translation: "ota-ona", pos: "noun" },
+          { lemma: "ребёнок", translation: "bola", pos: "noun" },
+        ],
+        material: "Это моя семья. Моя мама — учитель. Мой папа — водитель. У меня есть сестра.",
+        explain: "**Oila.** `У меня есть ...` — menda ... bor. `Мой/моя` — mening (jinsga qarab).",
+        grammar: "`мой брат` (erkak jins), `моя сестра` (ayol jins).",
+        exercise: { kind: "match", left: ["мама", "папа", "брат"], right: ["aka/uka", "ota", "ona"], pairs: [[0, 2], [1, 1], [2, 0]] },
+        quiz: [ch("\"Oila\" ruscha qanday?", ["семья", "друг", "дом"], [0]),
+          { kind: "fill", prompt: "У меня ___ сестра.", answers: ["есть"] },
+          { kind: "translate", prompt: "Mening oilam katta", direction: "uz-target", answers: ["У меня большая семья", "Моя семья большая"] }] },
+      { slug: "rasporyadok-dnya", title: "Распорядок дня", pageRef: "18-21",
+        words: [
+          { lemma: "вставать", translation: "turmoq", pos: "verb" },
+          { lemma: "есть", translation: "yemoq", pos: "verb" },
+          { lemma: "пить", translation: "ichmoq", pos: "verb" },
+          { lemma: "работать", translation: "ishlamoq", pos: "verb", example: "Я работаю утром." },
+          { lemma: "спать", translation: "uxlamoq", pos: "verb" },
+          { lemma: "утро", translation: "ertalab", pos: "noun" },
+          { lemma: "вечер", translation: "kechqurun", pos: "noun" },
+        ],
+        material: "Я встаю в семь. Я завтракаю. Я работаю утром. Ночью я сплю.",
+        explain: "**Fe'l tuslanishi.** `я работаю`, `ты работаешь`, `он работает`.",
+        grammar: "работать: я работаю, ты работаешь, он работает, мы работаем.",
+        exercise: { kind: "fill", prompt: "Она ___ утром. (ishlaydi)", answers: ["работает"] },
+        quiz: [ch("Он ___ дома.", ["работаю", "работает", "работаешь"], [1]),
+          { kind: "fill", prompt: "Я ___ в семь.", answers: ["встаю"] },
+          { kind: "translate", prompt: "Men ertalab ishlayman", direction: "uz-target", answers: ["Я работаю утром", "Утром я работаю"] }] },
+    ] },
+  ],
+  placement: [
+    { level: "A0", skill: "vocab", item: ch("\"Привет\" nima degani?", ["xayr", "salom", "rahmat"], [1]) },
+    { level: "A0", skill: "grammar", item: ch("___ студент. (Men)", ["Я", "Ты", "Мы"], [0]) },
+    { level: "A1", skill: "grammar", item: ch("Он ___ дома.", ["работаю", "работает", "работаете"], [1]) },
+    { level: "A1", skill: "vocab", item: ch("\"Брат\" nima degani?", ["opa", "aka/uka", "ota"], [1]) },
+    { level: "A2", skill: "grammar", item: ch("Вчера я ___ в школу.", ["иду", "ходил", "пойду"], [1]) },
+    { level: "A2", skill: "vocab", item: ch("Qaysi so'z \"o'qituvchi\"?", ["учитель", "врач", "водитель"], [0]) },
+    { level: "B1", skill: "grammar", item: ch("Если пойдёт дождь, мы ___ дома.", ["останемся", "остались", "остаёмся"], [0]) },
+    { level: "B1", skill: "vocab", item: ch("\"Улучшать\" degani:", ["yaxshilamoq", "unutmoq", "yo'qotmoq"], [0]) },
+    { level: "B2", skill: "grammar", item: ch("Я бы пошёл, ___ у меня было время.", ["если", "если бы", "когда"], [1]) },
+  ],
+};

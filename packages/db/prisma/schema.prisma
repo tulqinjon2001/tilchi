@@ -30,15 +30,67 @@ enum ContentStatus {
   ARCHIVED
 }
 
+// User/Session/Account/Verification follow Better Auth's core schema.
+// Phone-only users get a placeholder email (see server/auth); Google lives in Account.
 model User {
+  id                  String    @id @default(cuid())
+  name                String
+  email               String    @unique
+  emailVerified       Boolean   @default(false)
+  image               String?
+  phone               String?   @unique // Better Auth "phoneNumber" is mapped to this column
+  phoneNumberVerified Boolean?
+  role                Role      @default(USER)
+  uiLocale            String    @default("uz-Latn")
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  profiles            Profile[]
+  sessions            Session[]
+  accounts            Account[]
+}
+
+model Session {
   id        String   @id @default(cuid())
-  phone     String?  @unique
-  email     String?  @unique
-  googleId  String?  @unique
-  role      Role     @default(USER)
-  uiLocale  String   @default("uz-Latn")
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
   createdAt DateTime @default(now())
-  profiles  Profile[]
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
 }
 
 model Profile {

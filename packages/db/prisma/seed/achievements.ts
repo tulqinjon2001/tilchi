@@ -1,0 +1,16 @@
+export const achievements = [
+  ["first_lesson", "Birinchi qadam", "Birinchi darsni tugatdingiz", { type: "lessons", value: 1 }],
+  ["lessons_5", "Besh dars", "5 ta darsni tugatdingiz", { type: "lessons", value: 5 }],
+  ["lessons_25", "Ikki o'n besh", "25 ta darsni tugatdingiz", { type: "lessons", value: 25 }],
+  ["chapter_done", "Bob tugadi", "Birinchi bobni yakunladingiz", { type: "chapters", value: 1 }],
+  ["book_done", "Kitob tugadi", "Kitobni oxirigacha o'qib chiqdingiz", { type: "books", value: 1 }],
+  ["streak_3", "3 kun ketma-ket", "3 kun ketma-ket o'rgandingiz", { type: "streak", value: 3 }],
+  ["streak_7", "Haftalik seriya", "7 kun ketma-ket o'rgandingiz", { type: "streak", value: 7 }],
+  ["streak_30", "Oylik seriya", "30 kun ketma-ket o'rgandingiz", { type: "streak", value: 30 }],
+  ["xp_100", "100 XP", "100 XP to'pladingiz", { type: "xp", value: 100 }],
+  ["xp_1000", "1000 XP", "1000 XP to'pladingiz", { type: "xp", value: 1000 }],
+  ["cards_50", "50 ta takrorlash", "50 ta kartochkani takrorladingiz", { type: "reviews", value: 50 }],
+  ["cards_500", "500 ta takrorlash", "500 ta kartochkani takrorladingiz", { type: "reviews", value: 500 }],
+  ["perfect_quiz", "Zo'r natija", "Yakuniy testni 100% topshirdingiz", { type: "quiz_score", value: 1 }],
+  ["placement_done", "Daraja aniqlandi", "Daraja testini topshirdingiz", { type: "placement", value: 1 }],
+] as const;
