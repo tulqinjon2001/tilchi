@@ -6,6 +6,8 @@ import { isEditable, type Status } from "@/server/admin/status";
 import { attachWordAction, deleteLessonAction, detachWordAction, updateLessonAction } from "@/server/admin/actions";
 import { ActionForm } from "@/components/admin/action-form";
 import { Field, Section, SelectField, StatusBadge } from "@/components/admin/fields";
+import { StepEditor } from "@/components/admin/step-editor";
+import type { StepType } from "@tilchi/content-schema";
 
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
   await requireStaff();
@@ -15,7 +17,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
     include: {
       chapter: { include: { edition: { include: { book: { select: { title: true, languageCode: true } } } } } },
       words: { include: { word: true }, orderBy: { word: { lemma: "asc" } } },
-      _count: { select: { steps: true } },
+      steps: { orderBy: { order: "asc" } },
     },
   });
   if (!lesson) notFound();
@@ -69,8 +71,10 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         <p className="text-xs text-neutral-500">Yangi so‘z kerak bo‘lsa, <Link href="/admin/sozlar" className="underline">So‘zlar</Link> bo‘limida yarating.</p>
       </Section>
 
-      <Section title="Bosqichlar" hint={`${lesson._count.steps} bosqich. Bosqich muharriri keyingi bosqichda qo‘shiladi.`}>
-        <p className="text-sm text-neutral-500">Tez orada.</p>
+      <Section title={`Bosqichlar (${lesson.steps.length})`}>
+        <StepEditor lessonId={id} locked={!editable}
+          steps={lesson.steps.map((s) => ({ id: s.id, type: s.type as StepType, payload: s.payload }))}
+          words={lesson.words.map((w) => ({ id: w.wordId, lemma: w.word.lemma, translation: w.word.translation }))} />
       </Section>
 
       {editable && (

@@ -166,3 +166,25 @@ export async function detachWordAction(lessonId: string, wordId: string, _: Form
   await requireStaff();
   return done(await st.detachWord(lessonId, wordId), [`/admin/darslar/${lessonId}`]);
 }
+
+// ----- lesson steps (staff) -----
+import * as steps from "./steps";
+const lp = (lessonId: string) => `/admin/darslar/${lessonId}`;
+
+export async function createStepAction(lessonId: string, type: string): Promise<FormState> {
+  await requireStaff();
+  return done(await steps.createStep(lessonId, type), [lp(lessonId)]);
+}
+/** `payload` is the raw JSON text from the editor. */
+export async function saveStepAction(lessonId: string, stepId: string, payload: string): Promise<FormState> {
+  await requireStaff();
+  return done(await steps.saveStep(stepId, payload), [lp(lessonId)]);
+}
+export async function deleteStepAction(lessonId: string, stepId: string): Promise<FormState> {
+  await requireStaff();
+  return done(await steps.deleteStep(stepId), [lp(lessonId)]);
+}
+export async function moveStepAction(lessonId: string, stepId: string, delta: -1 | 1): Promise<FormState> {
+  await requireStaff();
+  return done(await steps.moveStep(stepId, delta), [lp(lessonId)]);
+}
