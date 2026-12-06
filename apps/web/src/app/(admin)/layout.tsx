@@ -19,7 +19,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const role = (session.user as { role?: string }).role;
   return (
     <RootDocument>
-      <div className="min-h-dvh">
+      <div className="min-h-dvh font-ui">
         <header className="flex flex-wrap items-center gap-4 border-b px-4 py-3">
           <Link href="/admin" className="font-semibold text-[#065e67]">Tilchi admin</Link>
           <nav aria-label="Admin menyu" className="flex flex-wrap gap-3 text-sm">

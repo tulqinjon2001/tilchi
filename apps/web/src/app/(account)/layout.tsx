@@ -9,7 +9,7 @@ export const viewport = siteViewport;
 export default function AccountLayout({ children }: { children: ReactNode }) {
   return (
     <RootDocument>
-      <main className="mx-auto max-w-sm p-6">{children}</main>
+      <main className="min-h-dvh">{children}</main>
     </RootDocument>
   );
 }

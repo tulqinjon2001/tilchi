@@ -1,10 +1,274 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* Tailwind v4 defaults borders to currentColor; restore a quiet neutral. */
+/*
+ * Tilchi design tokens. See reports/Tilchi dizayn tizimi.md.
+ * Brand scales are named brand/sun/ink so Tailwind's default teal/amber/neutral
+ * (used by the admin CMS) stay untouched.
+ */
+
+/* 1) Primitive tokens */
+@theme {
+  /* brand: teal, 700 = #065e67 */
+  --color-brand-50: oklch(97.8% 0.015 206.4);
+  --color-brand-100: oklch(94.5% 0.03 206.4);
+  --color-brand-200: oklch(89.5% 0.05 206.4);
+  --color-brand-300: oklch(83% 0.075 206.4);
+  --color-brand-400: oklch(74% 0.095 206.4);
+  --color-brand-500: oklch(63% 0.1 206.4);
+  --color-brand-600: oklch(53% 0.091 206.4);
+  --color-brand-700: oklch(44.1% 0.074 206.4);
+  --color-brand-800: oklch(39% 0.067 206.4);
+  --color-brand-900: oklch(32% 0.055 206.4);
+  --color-brand-950: oklch(24% 0.042 206.4);
+
+  /* sun: amber, 400 = #f2a93b. A fill only — never text on white. */
+  --color-sun-50: oklch(98.5% 0.011 73);
+  --color-sun-100: oklch(96% 0.031 73);
+  --color-sun-200: oklch(92% 0.063 73);
+  --color-sun-300: oklch(87% 0.106 73);
+  --color-sun-400: oklch(78.7% 0.147 73);
+  --color-sun-500: oklch(72% 0.15 73);
+  --color-sun-600: oklch(62% 0.13 73);
+  --color-sun-700: oklch(53% 0.11 73);
+  --color-sun-800: oklch(45% 0.09 73);
+  --color-sun-900: oklch(38% 0.075 73);
+
+  /* ink: neutrals tinted toward the brand hue */
+  --color-ink-50: oklch(98.5% 0.004 206.4);
+  --color-ink-100: oklch(96.5% 0.006 206.4);
+  --color-ink-200: oklch(92.5% 0.008 206.4);
+  --color-ink-300: oklch(87% 0.01 206.4);
+  --color-ink-400: oklch(71% 0.012 206.4);
+  --color-ink-500: oklch(53% 0.014 206.4);
+  --color-ink-600: oklch(46% 0.016 206.4);
+  --color-ink-700: oklch(38% 0.018 206.4);
+  --color-ink-800: oklch(29% 0.018 206.4);
+  --color-ink-900: oklch(22% 0.016 206.4);
+  --color-ink-950: oklch(17% 0.014 206.4);
+
+  --color-paper: oklch(98.5% 0.008 85);
+  --color-paper-2: oklch(96.5% 0.012 85);
+
+  /* avatar colors: white initials ≥ 5.6:1 */
+  --color-avatar-1: #03717b;
+  --color-avatar-2: #1666aa;
+  --color-avatar-3: #6a51a4;
+  --color-avatar-4: #9c3e60;
+  --color-avatar-5: #9b4805;
+  --color-avatar-6: #137738;
+  --color-avatar-7: #8b4486;
+
+  --radius-control: 0.75rem;
+  --radius-button: 1rem;
+  --radius-card: 1.25rem;
+  --radius-sheet: 1.75rem;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-lesson: 1.125rem;
+  --text-lesson--line-height: 1.75rem;
+  --text-prompt: 1.25rem;
+  --text-prompt--line-height: 1.875rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-flashcard: 2rem;
+  --text-flashcard--line-height: 2.375rem;
+
+  --shadow-card: 0 1px 2px 0 oklch(0.2 0.02 206 / 0.06), 0 4px 12px -2px oklch(0.2 0.02 206 / 0.08);
+}
+
+/* 2) Semantic tokens (swap in dark mode) */
+:root {
+  --bg: var(--color-paper);
+  --surface: oklch(100% 0 0);
+  --surface-sunken: var(--color-paper-2);
+  --fg: var(--color-ink-900);
+  --fg-muted: var(--color-ink-600);
+  --fg-subtle: var(--color-ink-500);
+  --line: oklch(91% 0.012 85);
+  --line-strong: var(--color-ink-500);
+  --primary: var(--color-brand-700);
+  --primary-hover: var(--color-brand-800);
+  --primary-edge: var(--color-brand-900);
+  --primary-fg: oklch(100% 0 0);
+  --primary-soft: var(--color-brand-50);
+  --primary-soft-fg: var(--color-brand-800);
+  --accent: var(--color-sun-400);
+  --accent-edge: var(--color-sun-600);
+  --accent-fg: var(--color-ink-900);
+  --accent-soft: var(--color-sun-100);
+  --accent-text: var(--color-sun-800);
+  --success: oklch(45% 0.11 150);
+  --success-soft: oklch(94.5% 0.045 150);
+  --success-soft-fg: oklch(39% 0.09 150);
+  --danger: oklch(53% 0.2 25);
+  --danger-soft: oklch(94.5% 0.027 25);
+  --danger-soft-fg: oklch(39% 0.13 25);
+  --info: oklch(53% 0.15 250);
+  --info-soft: oklch(94.5% 0.027 250);
+  --info-soft-fg: oklch(39% 0.11 250);
+  --focus: var(--color-brand-600);
+}
+.dark {
+  --bg: var(--color-ink-950);
+  --surface: oklch(22% 0.016 206.4);
+  --surface-sunken: oklch(14% 0.012 206.4);
+  --fg: var(--color-ink-50);
+  --fg-muted: var(--color-ink-400);
+  --fg-subtle: oklch(62% 0.012 206.4);
+  --line: oklch(29% 0.018 206.4);
+  --line-strong: oklch(56% 0.014 206.4);
+  --primary: var(--color-brand-300);
+  --primary-hover: var(--color-brand-200);
+  --primary-edge: var(--color-brand-500);
+  --primary-fg: var(--color-ink-950);
+  --primary-soft: oklch(28% 0.04 206.4);
+  --primary-soft-fg: var(--color-brand-200);
+  --accent-soft: oklch(30% 0.05 73);
+  --accent-text: var(--color-sun-300);
+  --success: oklch(74% 0.15 150);
+  --success-soft: oklch(28% 0.055 150);
+  --success-soft-fg: oklch(89.5% 0.08 150);
+  --danger: oklch(74% 0.158 25);
+  --danger-soft: oklch(28% 0.07 25);
+  --danger-soft-fg: oklch(89.5% 0.054 25);
+  --info: oklch(74% 0.139 250);
+  --info-soft: oklch(28% 0.06 250);
+  --info-soft-fg: oklch(89.5% 0.053 250);
+  --focus: var(--color-brand-300);
+}
+
+/* 3) Expose as utilities */
+@theme inline {
+  --font-sans: var(--font-onest), "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-fg: var(--primary-soft-fg);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-fg: var(--success-soft-fg);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-fg: var(--danger-soft-fg);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-fg: var(--info-soft-fg);
+  --color-focus: var(--focus);
+
+  --shadow-button: 0 4px 0 0 var(--primary-edge);
+  --shadow-button-pressed: 0 2px 0 0 var(--primary-edge);
+  --shadow-button-accent: 0 4px 0 0 var(--accent-edge);
+  --shadow-button-accent-pressed: 0 2px 0 0 var(--accent-edge);
+}
+
 @layer base {
   *,
   ::after,
   ::before {
-    border-color: var(--color-neutral-200);
+    border-color: var(--line);
   }
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Component recipes */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding-inline: 1.25rem;
+  border-radius: var(--radius-button);
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  transition: transform 80ms, box-shadow 80ms, background-color 120ms;
+  cursor: pointer;
+  &:disabled {
+    cursor: not-allowed;
+    background: var(--color-ink-200);
+    color: var(--color-ink-500);
+    box-shadow: none;
+    transform: none;
+  }
+}
+@utility btn-primary {
+  background: var(--primary);
+  color: var(--primary-fg);
+  box-shadow: var(--shadow-button);
+  &:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: var(--shadow-button-pressed);
+  }
+}
+@utility btn-accent {
+  background: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: var(--shadow-button-accent);
+  &:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: var(--shadow-button-accent-pressed);
+  }
+}
+@utility btn-secondary {
+  background: var(--surface);
+  color: var(--primary);
+  border: 2px solid var(--line);
+  &:hover:not(:disabled) {
+    background: var(--primary-soft);
+  }
+}
+@utility field {
+  width: 100%;
+  min-height: 3.25rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  color: var(--fg);
+  font-size: 1rem;
+  &::placeholder {
+    color: var(--fg-subtle);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+}
+@utility card {
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }

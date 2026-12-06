@@ -1,50 +1,73 @@
 {
   "app": {
     "name": "Tilchi",
-    "tagline": "Darslik asosida AI bilan til o'rganing"
+    "tagline": "Darslik asosida AI bilan til oʻrganing",
+    "heroTitle": "Kitoblar orqali til oʻrganing",
+    "heroPoints": "Ingliz va rus tili · Oflayn ishlaydi · Butun oila uchun"
   },
   "home": {
     "title": "Bugun nima qilaman?",
-    "empty": "Hali kitob tanlanmagan"
+    "greeting": "Salom, {name}!",
+    "todayLabel": "Bugun",
+    "empty": "Hali kitob tanlanmagan",
+    "emptyHint": "Darajangizga mos kitobni tanlang — Tilchi har kuni nimani oʻqish va takrorlashni oʻzi aytib turadi.",
+    "chooseBook": "Kitob tanlash",
+    "statNew": "Yangi soʻz",
+    "statLearning": "Oʻrganilmoqda",
+    "statDue": "Takrorlash",
+    "quickLinks": "Tezkor havolalar"
   },
   "nav": {
     "label": "Asosiy menyu",
-    "home": "Bosh sahifa",
+    "home": "Bugun",
     "kitoblar": "Kitoblar",
     "takrorlash": "Takrorlash",
-    "lugat": "Lug‘at",
+    "lugat": "Lugʻat",
     "suhbat": "AI suhbat",
     "progress": "Progress",
     "profile": "Profil"
   },
   "auth": {
     "title": "Kirish",
-    "phone": "Telefon raqam",
-    "badPhone": "Raqam 9 ta raqamdan iborat bo‘lishi kerak",
-    "sendCode": "Kod yuborish",
-    "sendFailed": "Kodni yuborib bo‘lmadi, keyinroq urinib ko‘ring",
-    "codeSent": "{phone} raqamiga 6 xonali kod yuborildi",
+    "subtitle": "Telefon raqamingizga SMS kod yuboramiz",
+    "phone": "Telefon raqamingiz",
+    "badPhone": "Raqam 9 ta raqamdan iborat boʻlishi kerak",
+    "sendCode": "Kod olish",
+    "sendFailed": "Kodni yuborib boʻlmadi, keyinroq urinib koʻring",
+    "codeTitle": "SMS kodni kiriting",
+    "codeSent": "<b>{phone}</b> raqamiga 6 xonali kod yuborildi",
+    "codeLabel": "6 xonali SMS kod",
     "verify": "Tasdiqlash",
-    "badCode": "Kod noto‘g‘ri yoki muddati tugagan",
-    "changePhone": "Raqamni o‘zgartirish",
-    "google": "Google orqali kirish"
+    "badCode": "Kod notoʻgʻri yoki muddati tugagan",
+    "changePhone": "Raqamni oʻzgartirish",
+    "resend": "Kodni qayta yuborish",
+    "resendIn": "Kodni qayta yuborish — {time}",
+    "or": "yoki",
+    "google": "Google orqali kirish",
+    "terms": "Davom etish orqali foydalanish shartlariga rozilik bildirasiz."
   },
   "profiles": {
-    "title": "Kim o‘rganmoqda?",
-    "namePlaceholder": "Yangi profil nomi",
-    "add": "Qo‘shish",
-    "signOut": "Chiqish",
+    "title": "Kim oʻrganadi?",
+    "subtitle": "Har bir oila aʼzosining oʻz profili va oʻz progressi boʻladi",
+    "namePlaceholder": "Ism, masalan: Malika",
+    "nameLabel": "Yangi profil nomi",
+    "add": "Qoʻshish",
+    "addProfile": "Profil qoʻshish",
+    "cancel": "Bekor qilish",
+    "signOut": "Hisobdan chiqish",
     "limit": "Profillar soni chegaraga yetdi",
-    "error": "Xatolik yuz berdi"
+    "error": "Xatolik yuz berdi",
+    "profileOf": "{name} profili",
+    "emptyHint": "Boshlash uchun birinchi profilni yarating"
   },
   "languages": {
-    "label": "O‘rganilayotgan til",
+    "label": "Oʻrganilayotgan til",
     "en": "Ingliz",
     "ru": "Rus"
   },
   "shell": {
     "switchProfile": "Profilni almashtirish",
     "manageProfiles": "Profillarni boshqarish",
-    "soon": "Bu bo‘lim tez orada tayyor bo‘ladi."
+    "soon": "Bu boʻlim tez orada tayyor boʻladi."
   }
 }
