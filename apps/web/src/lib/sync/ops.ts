@@ -1,0 +1,86 @@
+import { z } from "zod";
+import { itemAnswer } from "@tilchi/content-schema";
+
+/**
+ * Operations a client may push. This is the whole write surface of /api/sync:
+ * attempts, reviews, step position and daily stats. There is deliberately no
+ * way to say "unlocked" or "completed" or to submit a grade: the server decides.
+ */
+const base = { id: z.string().uuid(), createdAt: z.string().datetime() };
+
+export const attemptOp = z.object({
+  ...base,
+  type: z.literal("attempt"),
+  enrollmentId: z.string().min(1),
+  lessonId: z.string().min(1),
+  stepId: z.string().min(1),
+  itemIndex: z.number().int().min(0).max(200).default(0),
+  answer: itemAnswer,
+});
+
+export const stepOp = z.object({
+  ...base,
+  type: z.literal("step"),
+  enrollmentId: z.string().min(1),
+  lessonId: z.string().min(1),
+  stepIndex: z.number().int().min(0).max(1000),
+});
+
+export const reviewOp = z.object({
+  ...base,
+  type: z.literal("review"),
+  cardId: z.string().min(1),
+  rating: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  reviewedAt: z.string().datetime(),
+});
+
+/** Additive deltas, applied once per op id. */
+export const dailyOp = z.object({
+  ...base,
+  type: z.literal("daily"),
+  learnerId: z.string().min(1),
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  xp: z.number().int().min(0).max(2000).default(0),
+  cardsReviewed: z.number().int().min(0).max(1000).default(0),
+  minutes: z.number().int().min(0).max(1440).default(0),
+});
+
+export const syncOp = z.discriminatedUnion("type", [attemptOp, stepOp, reviewOp, dailyOp]);
+export type SyncOp = z.infer<typeof syncOp>;
+export type SyncOpInput = z.input<typeof syncOp>;
+
+export const MAX_OPS_PER_REQUEST = 100;
+
+export const syncRequest = z.object({
+  profileId: z.string().min(1),
+  ops: z.array(z.unknown()).max(MAX_OPS_PER_REQUEST).default([]),
+  since: z.string().datetime().nullish(),
+});
+
+export interface OpResult {
+  id: string;
+  status: "applied" | "duplicate" | "rejected";
+  reason?: string;
+}
+
+/** Server -> client snapshot. Dates are ISO strings. */
+export interface PullPayload {
+  cursor: string;
+  enrollments: { id: string; editionId: string; startedAt: string; completedAt: string | null }[];
+  lessonProgress: {
+    id: string; enrollmentId: string; lessonId: string; stepIndex: number;
+    unlockedAt: string | null; completedAt: string | null; bestScore: number | null; updatedAt: string;
+  }[];
+  cards: {
+    id: string; learnerId: string; wordId: string | null; customFront: string | null; customBack: string | null;
+    source: string; state: number; stability: number; difficulty: number; due: string; reps: number;
+    lapses: number; lastReview: string | null; updatedAt: string;
+  }[];
+  learners: { id: string; languageCode: string; level: string; xpTotal: number; streakDays: number; streakFreeze: number }[];
+  dailyStats: { learnerId: string; day: string; xp: number; cardsReviewed: number; minutes: number }[];
+}
+
+export interface SyncResponse {
+  results: OpResult[];
+  pull: PullPayload;
+}

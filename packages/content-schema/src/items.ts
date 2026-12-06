@@ -135,3 +135,16 @@ export function gradeItem(item: ItemPrivate, a: ItemAnswer): boolean {
     }
   }
 }
+
+// ---- learner answers (validated at the sync boundary, graded by gradeItem) ----
+export const itemAnswer = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("choice"), selected: z.array(z.number().int().min(0)).max(20) }),
+  z.object({ kind: z.literal("fill"), text: z.string().max(1000) }),
+  z.object({ kind: z.literal("translate"), text: z.string().max(1000) }),
+  z.object({ kind: z.literal("dictation"), text: z.string().max(1000) }),
+  z.object({ kind: z.literal("order"), sequence: z.array(z.string().max(200)).max(50) }),
+  z.object({
+    kind: z.literal("match"),
+    pairs: z.array(z.tuple([z.number().int().min(0), z.number().int().min(0)])).max(50),
+  }),
+]);

@@ -3,6 +3,20 @@ on: [push, pull_request]
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tilchi
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Integration tests create and drop their own throwaway schema in this database.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/tilchi
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
