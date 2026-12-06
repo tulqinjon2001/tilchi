@@ -94,30 +94,30 @@ model Verification {
 }
 
 model Profile {
-  id          String   @id @default(cuid())
+  id          String            @id @default(cuid())
   userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   name        String
   avatar      String?
   pinHash     String?
   settings    Json // kunlik maqsad, yangi so'z limiti, avtotalaffuz
-  createdAt   DateTime @default(now())
+  createdAt   DateTime          @default(now())
   learners    LanguageLearner[]
   enrollments BookEnrollment[]
 }
 
 // Profil + til: daraja, XP, streak, kartochkalar shu yerda
 model LanguageLearner {
-  id           String    @id @default(cuid())
+  id           String            @id @default(cuid())
   profileId    String
-  profile      Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profile      Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
   languageCode String
-  language     Language  @relation(fields: [languageCode], references: [code])
-  level        CefrLevel @default(A0)
+  language     Language          @relation(fields: [languageCode], references: [code])
+  level        CefrLevel         @default(A0)
   placementAt  DateTime?
-  xpTotal      Int       @default(0)
-  streakDays   Int       @default(0)
-  streakFreeze Int       @default(0)
+  xpTotal      Int               @default(0)
+  streakDays   Int               @default(0)
+  streakFreeze Int               @default(0)
   lastActiveOn DateTime?
   cards        UserCard[]
   dailyStats   DailyStat[]
@@ -128,10 +128,10 @@ model LanguageLearner {
 
 // ===== Katalog va huquq egalari =====
 model Language {
-  code               String  @id // "en", "ru"
+  code               String              @id // "en", "ru"
   name               String
   ttsVoice           String?
-  isActive           Boolean @default(false)
+  isActive           Boolean             @default(false)
   books              Book[]
   words              Word[]
   learners           LanguageLearner[]
@@ -139,18 +139,18 @@ model Language {
 }
 
 model Book {
-  id           String        @id @default(cuid())
+  id           String            @id @default(cuid())
   languageCode String
-  language     Language      @relation(fields: [languageCode], references: [code])
-  slug         String        @unique
+  language     Language          @relation(fields: [languageCode], references: [code])
+  slug         String            @unique
   title        String
   subtitle     String?
   description  String // o'zbekcha tavsif
   coverUrl     String?
   levelFrom    CefrLevel
   levelTo      CefrLevel
-  status       ContentStatus @default(DRAFT)
-  order        Int           @default(0)
+  status       ContentStatus     @default(DRAFT)
+  order        Int               @default(0)
   editions     BookEdition[]
   contributors BookContributor[]
 }
@@ -172,7 +172,7 @@ enum ContributorRole {
 
 // Kitob egasi: katalog va kitob sahifasida ko'rinadi
 model RightsHolder {
-  id         String     @id @default(cuid())
+  id         String            @id @default(cuid())
   name       String
   type       HolderType
   bio        String? // qisqa tavsif (o'zbekcha)
@@ -195,19 +195,20 @@ model BookContributor {
 }
 
 model BookEdition {
-  id          String        @id @default(cuid())
-  bookId      String
-  book        Book          @relation(fields: [bookId], references: [id], onDelete: Cascade)
-  name        String // "4th edition", "2-nashr"
-  year        Int?
-  isbn        String?
-  version     Int           @default(1)
-  status      ContentStatus @default(DRAFT)
-  chapters    Chapter[]
-  aiEvalScore Float? // oxirgi AI sinovi natijasi (0..1)
-  publishedAt DateTime? // faqat nashr shartlari bajarilganda qo'yiladi
-  licenses    ContentLicense[]
-  enrollments BookEnrollment[]
+  id            String           @id @default(cuid())
+  bookId        String
+  book          Book             @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  name          String // "4th edition", "2-nashr"
+  year          Int?
+  isbn          String?
+  sourceFileUrl String? // manba PDF (yopiq saqlash, faqat admin)
+  version       Int              @default(1)
+  status        ContentStatus    @default(DRAFT)
+  chapters      Chapter[]
+  aiEvalScore   Float? // oxirgi AI sinovi natijasi (0..1)
+  publishedAt   DateTime? // faqat nashr shartlari bajarilganda qo'yiladi
+  licenses      ContentLicense[]
+  enrollments   BookEnrollment[]
 }
 
 // Ruxsat ma'lumoti: faqat admin ko'radi
@@ -235,21 +236,21 @@ model Chapter {
 }
 
 model Lesson {
-  id        String        @id @default(cuid())
+  id        String         @id @default(cuid())
   chapterId String
-  chapter   Chapter       @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  chapter   Chapter        @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   order     Int
   slug      String
   title     String
   pageRef   String? // darslikdagi sahifa (masalan "12-15")
-  passScore Float         @default(0.7)
-  xpReward  Int           @default(20)
-  status    ContentStatus @default(DRAFT)
+  passScore Float          @default(0.7)
+  xpReward  Int            @default(20)
+  status    ContentStatus  @default(DRAFT)
   steps     LessonStep[]
   aiGuide   LessonAiGuide?
   evalCases AiEvalCase[]
   words     LessonWord[]
-  updatedAt DateTime      @updatedAt
+  updatedAt DateTime       @updatedAt
 
   @@unique([chapterId, slug])
 }
@@ -287,9 +288,9 @@ model AiEvalCase {
 }
 
 model Word {
-  id           String   @id @default(cuid())
+  id           String       @id @default(cuid())
   languageCode String
-  language     Language @relation(fields: [languageCode], references: [code])
+  language     Language     @relation(fields: [languageCode], references: [code])
   lemma        String
   translation  String
   pos          String?
@@ -322,12 +323,12 @@ model PlacementQuestion {
 
 // ===== Progress (sinxronlanadi) =====
 model BookEnrollment {
-  id          String      @id @default(cuid())
+  id          String           @id @default(cuid())
   profileId   String
-  profile     Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profile     Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
   editionId   String
-  edition     BookEdition @relation(fields: [editionId], references: [id])
-  startedAt   DateTime    @default(now())
+  edition     BookEdition      @relation(fields: [editionId], references: [id])
+  startedAt   DateTime         @default(now())
   completedAt DateTime?
   progress    LessonProgress[]
   attempts    AttemptLog[]
@@ -404,7 +405,7 @@ model DailyStat {
 }
 
 model Achievement {
-  code        String @id
+  code        String            @id
   title       String
   description String
   rule        Json
