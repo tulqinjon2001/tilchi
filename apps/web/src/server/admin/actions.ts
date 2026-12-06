@@ -1,0 +1,112 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { requireAdmin, requireStaff } from "./guard";
+import * as cat from "./catalog-admin";
+import { changeEditionStatus, createNewVersion } from "./editions";
+import type { PublishIssue } from "./publish-rules";
+import type { Result } from "./result";
+import type { Status } from "./status";
+
+/** What every admin form gets back. Success either redirects or returns { saved: true }. */
+export type FormState = { error?: string; saved?: boolean; issues?: PublishIssue[] };
+
+/** HTML form -> plain object. Checkboxes are absent when unchecked (the schemas default them to false). */
+function fields(fd: FormData): Record<string, unknown> {
+  const o: Record<string, unknown> = {};
+  for (const [k, v] of fd.entries()) if (typeof v === "string" && !k.startsWith("$ACTION")) o[k] = v;
+  return o;
+}
+
+function done<T>(r: Result<T>, paths: string[], then?: (data: T) => string): FormState {
+  if (!r.ok) return { error: r.error };
+  for (const p of paths) revalidatePath(p);
+  if (then) redirect(then(r.data));
+  return { saved: true };
+}
+
+// ----- languages / holders (admin) -----
+export async function saveLanguageAction(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  return done(await cat.saveLanguage(fields(fd)), ["/admin/tillar"]);
+}
+export async function createHolderAction(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  return done(await cat.createHolder(fields(fd)), ["/admin/huquq-egalari"], (d) => `/admin/huquq-egalari/${d.id}`);
+}
+export async function updateHolderAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  return done(await cat.updateHolder(id, fields(fd)), ["/admin/huquq-egalari", `/admin/huquq-egalari/${id}`]);
+}
+export async function deleteHolderAction(id: string, _: FormState): Promise<FormState> {
+  await requireAdmin();
+  return done(await cat.deleteHolder(id), ["/admin/huquq-egalari"], () => "/admin/huquq-egalari");
+}
+
+// ----- books (staff; delete = admin) -----
+export async function createBookAction(_: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await cat.createBook(fields(fd)), ["/admin"], (d) => `/admin/kitoblar/${d.id}`);
+}
+export async function updateBookAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await cat.updateBook(id, fields(fd)), ["/admin", `/admin/kitoblar/${id}`]);
+}
+export async function deleteBookAction(id: string, _: FormState): Promise<FormState> {
+  await requireAdmin();
+  return done(await cat.deleteBook(id), ["/admin"], () => "/admin");
+}
+export async function addContributorAction(bookId: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await cat.addContributor(bookId, fields(fd)), [`/admin/kitoblar/${bookId}`]);
+}
+export async function removeContributorAction(bookId: string, holderId: string, role: string, _: FormState): Promise<FormState> {
+  await requireStaff();
+  return done(await cat.removeContributor(bookId, holderId, role), [`/admin/kitoblar/${bookId}`]);
+}
+
+// ----- editions -----
+export async function createEditionAction(bookId: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await cat.createEdition(bookId, fields(fd)), [`/admin/kitoblar/${bookId}`], (d) => `/admin/nashrlar/${d.id}`);
+}
+export async function updateEditionAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await cat.updateEdition(id, fields(fd)), [`/admin/nashrlar/${id}`]);
+}
+export async function deleteEditionAction(id: string, bookId: string, _: FormState): Promise<FormState> {
+  await requireAdmin();
+  return done(await cat.deleteEdition(id), [`/admin/kitoblar/${bookId}`], () => `/admin/kitoblar/${bookId}`);
+}
+
+/** The role comes from the session, never from the form. */
+export async function changeStatusAction(editionId: string, to: Status, _: FormState): Promise<FormState> {
+  const session = await requireStaff();
+  const res = await changeEditionStatus(editionId, to, (session.user as { role?: string }).role);
+  revalidatePath(`/admin/nashrlar/${editionId}`);
+  if (res.ok) return { saved: true };
+  if (res.reason === "blocked") return { error: "Nashr shartlari bajarilmagan", issues: res.issues };
+  if (res.reason === "not_found") return { error: "Nashr topilmadi" };
+  return { error: "Bu holat o‘zgarishi mumkin emas yoki sizda ruxsat yo‘q" };
+}
+
+export async function newVersionAction(editionId: string, _: FormState): Promise<FormState> {
+  await requireStaff();
+  const res = await createNewVersion(editionId);
+  if (res.ok) redirect(`/admin/nashrlar/${res.editionId}`);
+  return { error: { not_found: "Nashr topilmadi", not_published: "Faqat nashr qilingan nashrdan versiya yaratiladi", draft_exists: "Bu kitobda tugallanmagan nashr bor, avval uni yakunlang" }[res.reason] };
+}
+
+// ----- licenses (admin only) -----
+export async function addLicenseAction(editionId: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  return done(await cat.addLicense(editionId, fields(fd)), [`/admin/nashrlar/${editionId}`, "/admin"]);
+}
+export async function updateLicenseAction(id: string, editionId: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  return done(await cat.updateLicense(id, fields(fd)), [`/admin/nashrlar/${editionId}`, "/admin"]);
+}
+export async function deleteLicenseAction(id: string, editionId: string, _: FormState): Promise<FormState> {
+  await requireAdmin();
+  return done(await cat.deleteLicense(id), [`/admin/nashrlar/${editionId}`, "/admin"]);
+}
