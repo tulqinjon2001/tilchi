@@ -100,6 +100,8 @@ O'quvchilarga ko'rinadigan joylar: `/{til}/kitoblar` (katalog) va `/{til}/kitobl
 
 `/{til}/oqish?nashr={id}&dars={id}`: dars bosqichlari, mundarija, mashq va yakuniy test. Dars tanlovi manzil parametrida turadi, shunda keshlangan bitta sahifa hamma darsni internetsiz ochadi.
 
+`/{til}/takrorlash`: FSRS kartochkalari. Darsning "Yangi so'zlar" bosqichiga yetilganda (yoki dars tugatilganda) server so'zlarni kartochkaga aylantiradi; kunlik yangi so'z limiti profil sozlamasidan olinadi (standart 10). Internetsiz ham ishlaydi.
+
 Dev bazada ekranlarni sinash uchun demo kitoblarni nashr qilish (nashr shartlarini chetlab o'tadi, faqat lokal bazada ishlaydi):
 
 ```bash

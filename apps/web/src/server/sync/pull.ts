@@ -18,7 +18,10 @@ export async function pullState(profileId: string, since: Date | null, now = new
   const [enrollments, lessonProgress, cards, learners, dailyStats] = await Promise.all([
     prisma.bookEnrollment.findMany({ where: { profileId } }),
     prisma.lessonProgress.findMany({ where: { enrollment: { profileId }, updatedAt: changed } }),
-    prisma.userCard.findMany({ where: { learner: { profileId }, updatedAt: changed } }),
+    prisma.userCard.findMany({
+      where: { learner: { profileId }, updatedAt: changed },
+      include: { word: { select: { lemma: true, translation: true, example: true, audioUrl: true } } },
+    }),
     prisma.languageLearner.findMany({ where: { profileId } }),
     prisma.dailyStat.findMany({ where: { learner: { profileId }, day: { gte: statsFrom } } }),
   ]);
@@ -33,7 +36,7 @@ export async function pullState(profileId: string, since: Date | null, now = new
       unlockedAt: iso(p.unlockedAt), completedAt: iso(p.completedAt), bestScore: p.bestScore, updatedAt: p.updatedAt.toISOString(),
     })),
     cards: cards.map((c) => ({
-      id: c.id, learnerId: c.learnerId, wordId: c.wordId, customFront: c.customFront, customBack: c.customBack,
+      id: c.id, learnerId: c.learnerId, wordId: c.wordId, word: c.word, customFront: c.customFront, customBack: c.customBack,
       source: c.source, state: c.state, stability: c.stability, difficulty: c.difficulty, due: c.due.toISOString(),
       reps: c.reps, lapses: c.lapses, lastReview: iso(c.lastReview), updatedAt: c.updatedAt.toISOString(),
     })),

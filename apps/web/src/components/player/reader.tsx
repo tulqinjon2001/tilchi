@@ -3,12 +3,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { EditionContent, OfflineLesson } from "@/lib/content-types";
-import { warmReader } from "@/lib/offline/caches";
+import { warmOfflinePages } from "@/lib/offline/caches";
 import { getDb, type LessonProgressRow, type TilchiDb } from "@/lib/offline/db";
-import { recordDaily, recordStep } from "@/lib/offline/mutations";
+import { recordStep } from "@/lib/offline/mutations";
 import { syncOnce } from "@/lib/offline/sync";
 import { lessonState, orderedLessons, pickLesson, type LessonState } from "@/lib/player/lessons";
 import { useLive } from "@/lib/use-live";
+import { useStudyTime } from "@/lib/use-study-time";
 import { StepView } from "./step-view";
 
 type Load = { content: EditionContent } | { error: "offline" | "missing" } | null;
@@ -39,7 +40,7 @@ export function Reader({ lang, profileId }: { lang: string; profileId: string })
     update();
     window.addEventListener("popstate", update);
     void syncOnce(db, profileId).catch(() => {}).finally(() => setSynced(true));
-    void warmReader(lang);
+    void warmOfflinePages(lang);
     return () => window.removeEventListener("popstate", update);
   }, [db, profileId, lang]);
 
@@ -213,24 +214,4 @@ function Notice({ text, lang }: { text: string; lang: string }) {
       <Link href={`/${lang}/kitoblar`} className="btn btn-primary">{t("toBooks")}</Link>
     </div>
   );
-}
-
-const IDLE_MS = 2 * 60_000;
-
-/** One study minute per minute the page is visible and the learner has done something recently. */
-function useStudyTime(db: TilchiDb, learnerId: string | null | undefined) {
-  useEffect(() => {
-    if (!learnerId) return;
-    let touched = Date.now();
-    const touch = () => { touched = Date.now(); };
-    const events = ["pointerdown", "keydown", "scroll"] as const;
-    for (const e of events) window.addEventListener(e, touch, { passive: true });
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible" && Date.now() - touched < IDLE_MS) void recordDaily(db, learnerId, 1);
-    }, 60_000);
-    return () => {
-      clearInterval(timer);
-      for (const e of events) window.removeEventListener(e, touch);
-    };
-  }, [db, learnerId]);
 }

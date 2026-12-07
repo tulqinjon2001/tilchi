@@ -1,6 +1,7 @@
 import type { Prisma } from "@tilchi/db";
 import { quizPrivate } from "@tilchi/content-schema";
 import { dayOf } from "@/lib/day";
+import { addLessonCards } from "../srs/cards";
 import { addActivity, learnerFor } from "./activity";
 
 type Tx = Prisma.TransactionClient;
@@ -98,6 +99,7 @@ export async function evaluateLesson(
 
   await tx.lessonProgress.update({ where, data: { completedAt: args.at } });
   await addActivity(tx, learnerId, dayOf(args.at), { xp: lesson.xpReward });
+  await addLessonCards(tx, learnerId, lessonId, now);
 
   const lessons = await tx.lesson.findMany({
     where: { status: "PUBLISHED", chapter: { editionId: lesson.chapter.editionId } },

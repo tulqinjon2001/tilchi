@@ -34,11 +34,11 @@ const serwist = new Serwist({
   runtimeCaching: [
     { matcher: ({ url }) => url.pathname.startsWith("/api/auth") || url.pathname.startsWith("/api/sync"), handler: new NetworkOnly() },
     audioRule,
-    // The reader takes its lesson from the address and the device database, so any cached copy of
-    // the page serves every lesson (see lib/offline/caches.ts: warmReader).
+    // Study pages read their data from the device database (and the address), so a cached copy of
+    // the page serves every lesson and review (see lib/offline/caches.ts: warmOfflinePages).
     {
-      matcher: ({ request, url }) => request.mode === "navigate" && /^\/(en|ru)\/oqish\/?$/.test(url.pathname),
-      handler: new NetworkFirst({ cacheName: "tilchi-reader", networkTimeoutSeconds: 5, matchOptions: { ignoreSearch: true, ignoreVary: true } }),
+      matcher: ({ request, url }) => request.mode === "navigate" && /^\/(en|ru)\/(oqish|takrorlash)\/?$/.test(url.pathname),
+      handler: new NetworkFirst({ cacheName: "tilchi-pages", networkTimeoutSeconds: 5, matchOptions: { ignoreSearch: true, ignoreVary: true } }),
     },
     ...defaultCache,
   ],

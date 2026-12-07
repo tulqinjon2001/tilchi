@@ -3,7 +3,8 @@ import { gradeItem, privatePayload, type ItemPrivate, type StepType } from "@til
 import { replayCard } from "@tilchi/srs";
 import { syncOp, type OpResult, type SyncOp } from "@/lib/sync/ops";
 import { dayBounds, dayDate, dayOf } from "@/lib/day";
-import { addActivity } from "../learning/activity";
+import { addActivity, learnerFor } from "../learning/activity";
+import { addLessonCards } from "../srs/cards";
 import { awardAchievements } from "../learning/achievements";
 import { evaluateLesson, quizRunResult } from "../learning/quiz";
 
@@ -97,20 +98,29 @@ async function attemptFeedback(profileId: string, opId: string): Promise<Pick<Op
   return quiz ? { quiz } : {};
 }
 
-async function applyStep(tx: Tx, profileId: string, op: Op<"step">) {
+async function applyStep(tx: Tx, profileId: string, op: Op<"step">, now: Date) {
   const enrollment = await ownedEnrollment(tx, profileId, op.enrollmentId);
   const progress = await unlockedProgress(tx, enrollment.id, op.lessonId);
   const lesson = await tx.lesson.findFirst({
     where: { id: op.lessonId, chapter: { editionId: enrollment.editionId } },
-    select: { _count: { select: { steps: true } } },
+    select: {
+      steps: { orderBy: { order: "asc" }, select: { type: true } },
+      chapter: { select: { edition: { select: { book: { select: { languageCode: true } } } } } },
+    },
   });
   if (!lesson) throw new Reject("lesson_not_found");
-  if (op.stepIndex >= lesson._count.steps) throw new Reject("step_out_of_range");
+  if (op.stepIndex >= lesson.steps.length) throw new Reject("step_out_of_range");
   // Highest stepIndex wins, whatever order ops arrive in. Atomic: no read-modify-write.
   await tx.lessonProgress.updateMany({
     where: { id: progress.id, stepIndex: { lt: op.stepIndex } },
     data: { stepIndex: op.stepIndex },
   });
+  // Reaching the new words puts them into the learner's review cards.
+  const vocab = lesson.steps.findIndex((s) => s.type === "vocab");
+  if (vocab >= 0 && op.stepIndex >= vocab) {
+    const learnerId = await learnerFor(tx, profileId, lesson.chapter.edition.book.languageCode);
+    await addLessonCards(tx, learnerId, op.lessonId, now);
+  }
 }
 
 async function applyReview(tx: Tx, profileId: string, op: Op<"review">, now: Date, touched: Set<string>) {
@@ -180,7 +190,7 @@ export async function applyOps(profileId: string, rawOps: unknown[], now = new D
           if (claim.count === 0) return "duplicate" as const;
           switch (op.type) {
             case "attempt": await applyAttempt(tx, profileId, op, now, touched); break;
-            case "step": await applyStep(tx, profileId, op); break;
+            case "step": await applyStep(tx, profileId, op, now); break;
             case "review": await applyReview(tx, profileId, op, now, touched); break;
             case "daily": await applyDaily(tx, profileId, op, now); break;
           }

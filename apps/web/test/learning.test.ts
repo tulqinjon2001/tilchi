@@ -136,3 +136,41 @@ describe("streak rules", () => {
     expect(dayBounds("2026-01-02").from.toISOString()).toBe("2026-01-01T19:00:00.000Z");
   });
 });
+
+describe("lesson words become review cards", () => {
+  async function withVocab() {
+    const language = (await prisma.languageLearner.findUniqueOrThrow({ where: { id: w.learner.id } })).languageCode;
+    for (const lemma of ["cat", "dog"]) {
+      const word = await prisma.word.create({ data: { languageCode: language, lemma, translation: `${lemma}-uz`, pos: "noun" } });
+      await prisma.lessonWord.create({ data: { lessonId: w.lesson1.id, wordId: word.id } });
+    }
+    // material(0), vocab(1), quiz(2)
+    await prisma.lessonStep.update({ where: { id: w.lesson1.steps[1]!.id }, data: { type: "vocab", payload: { wordIds: ["x"] } } });
+  }
+  const stepOp = (stepIndex: number) => ({ id: id(), type: "step", createdAt: iso(now), enrollmentId: w.enrollment.id, lessonId: w.lesson1.id, stepIndex });
+  const cards = () => prisma.userCard.findMany({ where: { learnerId: w.learner.id, source: "lesson" }, include: { word: true } });
+
+  it("on reaching the vocabulary step, once", async () => {
+    await withVocab();
+    await applyOps(w.profile.id, [stepOp(1)], now);
+    await Promise.all([applyOps(w.profile.id, [stepOp(2)], now), applyOps(w.profile.id, [stepOp(2)], now)]);
+    const made = await cards();
+    expect(made.map((c) => c.word!.lemma).sort()).toEqual(["cat", "dog"]);
+    expect(made[0]).toMatchObject({ state: 0, due: now });
+    // The device gets the word with the card, so review needs no downloaded book.
+    const pulled = (await pullState(w.profile.id, null, now)).cards.find((c) => c.wordId === made[0]!.wordId)!;
+    expect(pulled.word).toMatchObject({ lemma: made[0]!.word!.lemma, translation: made[0]!.word!.translation });
+  });
+
+  it("not before it", async () => {
+    await withVocab();
+    await applyOps(w.profile.id, [stepOp(0)], now);
+    expect(await cards()).toEqual([]);
+  });
+
+  it("on completing the lesson, even if the step was never reported", async () => {
+    await withVocab();
+    await applyOps(w.profile.id, run(right), now);
+    expect(await cards()).toHaveLength(2);
+  });
+});

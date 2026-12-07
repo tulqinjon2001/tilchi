@@ -186,5 +186,22 @@
     "state_done": "Tugatilgan",
     "state_open": "Ochiq",
     "state_locked": "Yopiq"
+  },
+  "review": {
+    "title": "Takrorlash",
+    "loading": "Yuklanmoqda…",
+    "left": "Takrorlash: {due} · yangi: {fresh}",
+    "newWord": "Yangi soʻz",
+    "show": "Javobni koʻrsatish",
+    "again": "Bilmadim",
+    "hard": "Qiyin",
+    "good": "Yaxshi",
+    "easy": "Oson",
+    "empty": "Hozircha kartochka yoʻq",
+    "emptyHint": "Darsning “Yangi soʻzlar” bosqichiga yetganingizda soʻzlar shu yerga tushadi.",
+    "sessionDone": "Barakalla! {n} ta javob berdingiz.",
+    "nothingDue": "Hozir takrorlanadigan soʻz yoʻq",
+    "nextIn": "Keyingi kartochkagacha: {time}.",
+    "comeTomorrow": "Ertaga yangi soʻzlar bilan qayting."
   }
 }

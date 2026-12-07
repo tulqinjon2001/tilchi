@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { warmReader } from "@/lib/offline/caches";
+import { warmOfflinePages } from "@/lib/offline/caches";
 import { getDb } from "@/lib/offline/db";
 import { DownloadError, downloadEdition, readDownload, removeDownload, updateAvailable, type Progress } from "@/lib/offline/download";
 
@@ -26,7 +26,7 @@ export function DownloadButton({ profileId, editionId }: { profileId: string; ed
     setError(null); setProgress({ done: 0, total: 0, failed: 0 });
     try {
       const row = await downloadEdition(getDb(profileId), profileId, editionId, { onProgress: setProgress });
-      await warmReader(row.content.languageCode);
+      await warmOfflinePages(row.content.languageCode);
     } catch (e) {
       setError(e instanceof DownloadError ? (e.code === "offline" ? t("dlOffline") : e.code === "unauthorized" ? t("dlAuth") : t("dlFail")) : t("dlFail"));
     } finally { setProgress(null); await refresh(); }

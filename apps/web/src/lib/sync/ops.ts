@@ -77,6 +77,7 @@ export interface PullPayload {
   }[];
   cards: {
     id: string; learnerId: string; wordId: string | null; customFront: string | null; customBack: string | null;
+    word?: { lemma: string; translation: string; example: string | null; audioUrl: string | null } | null;
     source: string; state: number; stability: number; difficulty: number; due: string; reps: number;
     lapses: number; lastReview: string | null; updatedAt: string;
   }[];
