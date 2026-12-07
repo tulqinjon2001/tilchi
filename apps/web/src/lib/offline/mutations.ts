@@ -27,6 +27,7 @@ export async function recordAttempt(
 
     await db.outbox.add(outboxRow(op, now));
   });
+  return op.id;
 }
 
 /** Returns false if the lesson isn't unlocked locally (nothing is queued). */

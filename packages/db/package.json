@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "echo \"no tests yet\"",
     "seed": "tsx prisma/seed.ts",
-    "set-role": "tsx scripts/set-role.ts"
+    "set-role": "tsx scripts/set-role.ts",
+    "publish-demo": "tsx scripts/publish-demo.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.2.0",

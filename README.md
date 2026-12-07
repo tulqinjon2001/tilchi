@@ -96,6 +96,17 @@ O'quvchilarga ko'rinadigan joylar: `/{til}/kitoblar` (katalog) va `/{til}/kitobl
 3. `apps/web/src/components/language-switcher.tsx` dagi `FLAG` ga qisqa belgi qo'shing.
 4. Shu tilda kitob qo'shing (yuqoridagi tartibda). UI matni o'zgarmaydi, doim o'zbekcha.
 
+## O'quv xonasi
+
+`/{til}/oqish?nashr={id}&dars={id}`: dars bosqichlari, mundarija, mashq va yakuniy test. Dars tanlovi manzil parametrida turadi, shunda keshlangan bitta sahifa hamma darsni internetsiz ochadi.
+
+Dev bazada ekranlarni sinash uchun demo kitoblarni nashr qilish (nashr shartlarini chetlab o'tadi, faqat lokal bazada ishlaydi):
+
+```bash
+pnpm --filter @tilchi/db publish-demo          # nashr qilish
+pnpm --filter @tilchi/db publish-demo --undo   # qoralamaga qaytarish
+```
+
 ## Fayllar
 
 - Ochiq (muqova, audio): `/api/media/...`, o'zgarmas va keshlanadi, Range qo'llab-quvvatlanadi.
@@ -105,7 +116,7 @@ O'quvchilarga ko'rinadigan joylar: `/{til}/kitoblar` (katalog) va `/{til}/kitobl
 
 ## Oflayn rejim
 
-Kitob sahifasida (kitob boshlangach) **Oflayn yuklab olish**: dars matnlari IndexedDB'ga, audio Cache Storage'ga tushadi. Javob kalitlari qurilmaga yuborilmaydi. Yangilanish bor bo'lsa tugma ko'rinadi. Hozircha materiallar qurilmada saqlanadi, ularni o'qiydigan dars ekrani keyingi bosqichda qo'shiladi. Service worker faqat production build'da ishlaydi (`pnpm --filter @tilchi/web build && pnpm --filter @tilchi/web start`).
+Kitob sahifasida (kitob boshlangach) **Oflayn yuklab olish**: dars matnlari IndexedDB'ga, audio Cache Storage'ga tushadi. Javob kalitlari qurilmaga yuborilmaydi. Yangilanish bor bo'lsa tugma ko'rinadi. Yuklab olingan darslar internetsiz ham ochiladi; mashq va test javoblari saqlanadi, natija va keyingi darsning ochilishi internetga ulanganda keladi. Service worker faqat production build'da ishlaydi (`pnpm --filter @tilchi/web build && pnpm --filter @tilchi/web start`).
 
 ## Muammolar
 

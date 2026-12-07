@@ -36,7 +36,7 @@ export default async function BookPage({ params }: { params: Promise<{ lang: str
           {book.authors.length > 0 && <p className="text-sm text-fg-muted">{t("by", { names: book.authors.join(", ") })}</p>}
           <div className="pt-2">
             {started
-              ? <a href="#mundarija" className="btn btn-primary w-full sm:w-auto">{t("continue")}</a>
+              ? <a href={`/${lang}/oqish?nashr=${book.editionId}`} className="btn btn-primary w-full sm:w-auto">{t("continue")}</a>
               : <EnrollButton lang={lang} slug={slug} label={t("start")} pendingLabel={t("starting")} />}
           </div>
         </div>
@@ -57,7 +57,9 @@ export default async function BookPage({ params }: { params: Promise<{ lang: str
             <ol className="mt-2 space-y-1 text-sm">
               {c.lessons.map((l) => (
                 <li key={l.id} className="flex justify-between gap-3">
-                  <span>{l.title}</span>
+                  {started
+                    ? <a href={`/${lang}/oqish?nashr=${book.editionId}&dars=${l.id}`} className="font-semibold text-brand-700 underline">{l.title}</a>
+                    : <span>{l.title}</span>}
                   {l.pageRef && <span className="shrink-0 text-fg-muted">{t("page", { ref: l.pageRef })}</span>}
                 </li>
               ))}
