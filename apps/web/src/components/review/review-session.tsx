@@ -5,13 +5,14 @@ import type { RatingValue } from "@tilchi/srs";
 import { SpeakButton } from "@/components/player/audio";
 import { dayOf } from "@/lib/day";
 import { warmOfflinePages } from "@/lib/offline/caches";
-import { getDb, type CardRow } from "@/lib/offline/db";
+import { getDb } from "@/lib/offline/db";
 import { recordReview } from "@/lib/offline/mutations";
 import { syncOnce } from "@/lib/offline/sync";
 import { buildQueue, previewIntervals, shortDuration } from "@/lib/review/queue";
 import { pronounce } from "@/lib/speak";
 import { useLive } from "@/lib/use-live";
 import { useStudyTime } from "@/lib/use-study-time";
+import { cardBack, cardFront } from "@/lib/vocab/list";
 
 const RATINGS: { value: RatingValue; key: "again" | "hard" | "good" | "easy"; tone: string }[] = [
   { value: 1, key: "again", tone: "bg-danger-soft text-danger-soft-fg" },
@@ -19,9 +20,6 @@ const RATINGS: { value: RatingValue; key: "again" | "hard" | "good" | "easy"; to
   { value: 3, key: "good", tone: "bg-success-soft text-success-soft-fg" },
   { value: 4, key: "easy", tone: "bg-info-soft text-info-soft-fg" },
 ];
-
-export const cardFront = (c: CardRow) => c.word?.lemma ?? c.customFront ?? "";
-export const cardBack = (c: CardRow) => c.word?.translation ?? c.customBack ?? "";
 
 /** Spaced repetition from the device database: instant, and the same with or without a network. */
 export function ReviewSession({ lang, profileId, newPerDay, autoPronounce }: {

@@ -54,6 +54,8 @@ export async function applyPull(db: TilchiDb, pull: PullPayload) {
     }
 
     await db.cards.bulkPut(pull.cards.filter((c) => !protectedCards.has(c.id)));
+    const alive = new Set(pull.cardIds);
+    await db.cards.bulkDelete((await db.cards.toCollection().primaryKeys()).filter((id) => !alive.has(id)));
 
     for (const s of pull.dailyStats) {
       const extra = unsentDaily.get(`${s.learnerId}|${s.day}`);

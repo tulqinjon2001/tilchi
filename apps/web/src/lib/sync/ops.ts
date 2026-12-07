@@ -81,6 +81,8 @@ export interface PullPayload {
     source: string; state: number; stability: number; difficulty: number; due: string; reps: number;
     lapses: number; lastReview: string | null; updatedAt: string;
   }[];
+  /** Every card that still exists: the device drops the rest (removed on another device). */
+  cardIds: string[];
   learners: { id: string; languageCode: string; level: string; xpTotal: number; streakDays: number; streakFreeze: number }[];
   dailyStats: { learnerId: string; day: string; xp: number; cardsReviewed: number; minutes: number }[];
 }

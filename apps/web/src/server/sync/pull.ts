@@ -15,7 +15,7 @@ export async function pullState(profileId: string, since: Date | null, now = new
   const changed = since ? { gt: since } : undefined;
   const statsFrom = new Date(now.getTime() - 14 * 864e5);
 
-  const [enrollments, lessonProgress, cards, learners, dailyStats] = await Promise.all([
+  const [enrollments, lessonProgress, cards, learners, dailyStats, cardIds] = await Promise.all([
     prisma.bookEnrollment.findMany({ where: { profileId } }),
     prisma.lessonProgress.findMany({ where: { enrollment: { profileId }, updatedAt: changed } }),
     prisma.userCard.findMany({
@@ -24,10 +24,12 @@ export async function pullState(profileId: string, since: Date | null, now = new
     }),
     prisma.languageLearner.findMany({ where: { profileId } }),
     prisma.dailyStat.findMany({ where: { learner: { profileId }, day: { gte: statsFrom } } }),
+    prisma.userCard.findMany({ where: { learner: { profileId } }, select: { id: true } }),
   ]);
 
   return {
     cursor,
+    cardIds: cardIds.map((c) => c.id),
     enrollments: enrollments.map((e) => ({
       id: e.id, editionId: e.editionId, startedAt: e.startedAt.toISOString(), completedAt: iso(e.completedAt),
     })),

@@ -102,6 +102,8 @@ O'quvchilarga ko'rinadigan joylar: `/{til}/kitoblar` (katalog) va `/{til}/kitobl
 
 `/{til}/takrorlash`: FSRS kartochkalari. Darsning "Yangi so'zlar" bosqichiga yetilganda (yoki dars tugatilganda) server so'zlarni kartochkaga aylantiradi; kunlik yangi so'z limiti profil sozlamasidan olinadi (standart 10). Internetsiz ham ishlaydi.
 
+`/{til}/lugat`: o'quvchining so'zlari, holati, qidiruv va talaffuz (internetsiz ham). Qo'lda so'z qo'shish va o'chirish `/api/cards` orqali, faqat internet borida: `/api/sync` ning yozish yuzasi ataylab kengaytirilmagan.
+
 Dev bazada ekranlarni sinash uchun demo kitoblarni nashr qilish (nashr shartlarini chetlab o'tadi, faqat lokal bazada ishlaydi):
 
 ```bash
