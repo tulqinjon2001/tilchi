@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { hear } from "@/server/ai/hear";
+import { withLimit } from "@/server/ai/limit";
 import { apiError, ownProfile } from "@/server/ai/own-profile";
 import { MAX_AUDIO_BYTES } from "@/server/speech/check";
 
@@ -14,6 +15,8 @@ export async function POST(req: Request) {
   if (profile instanceof Response) return profile;
   const audio = form?.get("audio");
   if (!(audio instanceof Blob)) return apiError("invalid", 400);
-  const r = await hear(String(form?.get("lang") ?? ""), audio);
-  return r.ok ? NextResponse.json(r.data) : apiError(r.error, STATUS[r.error] ?? 500);
+  return withLimit(profile.userId, "voice", async () => {
+    const r = await hear(String(form?.get("lang") ?? ""), audio);
+    return r.ok ? NextResponse.json(r.data) : apiError(r.error, STATUS[r.error] ?? 500);
+  });
 }

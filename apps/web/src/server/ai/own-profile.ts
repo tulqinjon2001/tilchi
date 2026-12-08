@@ -5,10 +5,10 @@ import { getSession } from "../auth/session";
 export const apiError = (code: string, status: number) => NextResponse.json({ error: code }, { status });
 
 /** The profile named in the request, if the signed-in user owns it; otherwise the error response. */
-export async function ownProfile(profileId: unknown): Promise<{ id: string } | Response> {
+export async function ownProfile(profileId: unknown): Promise<{ id: string; userId: string } | Response> {
   const session = await getSession();
   if (!session) return apiError("unauthorized", 401);
   if (typeof profileId !== "string") return apiError("invalid", 400);
-  const owns = await prisma.profile.findFirst({ where: { id: profileId, userId: session.user.id }, select: { id: true } });
+  const owns = await prisma.profile.findFirst({ where: { id: profileId, userId: session.user.id }, select: { id: true, userId: true } });
   return owns ?? apiError("forbidden", 403);
 }

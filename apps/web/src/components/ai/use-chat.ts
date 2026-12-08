@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useOnline } from "@/lib/use-online";
 
 export type Message = { role: "user" | "assistant"; content: string };
-export type ChatProblem = "failed" | "not_configured";
+export type ChatProblem = "failed" | "not_configured" | "limit";
 
 /** A saved conversation with the model: loads its history and streams each reply. */
 export function useChat(url: string, target: Record<string, string>) {
@@ -63,7 +63,8 @@ export function useChat(url: string, target: Record<string, string>) {
       complete = true;
     } catch (e) {
       if (abort.current.signal.aborted) return null;
-      setProblem(e instanceof Error && e.message === "not_configured" ? "not_configured" : "failed");
+      const code = e instanceof Error ? e.message : "";
+      setProblem(code === "not_configured" || code === "limit" ? code : "failed");
       if (!reply) {
         setMessages(before);
         setDraft(question); // so it can simply be sent again

@@ -21,7 +21,7 @@ export function Conversation({ lang, profileId }: { lang: string; profileId: str
   const t = useTranslations("conversation");
   const ta = useTranslations("assistant");
   const { online, messages, draft, setDraft, busy, problem, send, startOver } = useChat("/api/ai/conversation", { profileId, lang });
-  const [voiceProblem, setVoiceProblem] = useState<RecordProblem | "failed" | "nothing" | null>(null);
+  const [voiceProblem, setVoiceProblem] = useState<RecordProblem | "failed" | "nothing" | "limit" | null>(null);
   const [transcribing, setTranscribing] = useState(false);
   const [handsFree, setHandsFree] = useState(false);
   const list = useRef<HTMLDivElement>(null);
@@ -32,7 +32,7 @@ export function Conversation({ lang, profileId }: { lang: string; profileId: str
     form.set("lang", lang);
     form.set("audio", audio, "speech");
     const res = await fetch("/api/ai/stt", { method: "POST", body: form });
-    if (!res.ok) throw new Error(String(res.status));
+    if (!res.ok) throw new Error(res.status === 429 ? "limit" : String(res.status));
     return ((await res.json()) as { text: string }).text;
   }
 
@@ -43,8 +43,8 @@ export function Conversation({ lang, profileId }: { lang: string; profileId: str
       const text = await transcribe(audio);
       if (text) setDraft((d) => `${d} ${text}`.trim().slice(0, 1000));
       else setVoiceProblem("nothing");
-    } catch {
-      setVoiceProblem("failed");
+    } catch (e) {
+      setVoiceProblem(e instanceof Error && e.message === "limit" ? "limit" : "failed");
     }
     setTranscribing(false);
   });
@@ -130,7 +130,7 @@ type Added = "adding" | "added" | "duplicate" | "failed";
 /** One reply: read it aloud, or pick words from it for the vocabulary. */
 function Reply({ text, lang, profileId, done, canPlay }: { text: string; lang: string; profileId: string; done: boolean; canPlay: boolean }) {
   const t = useTranslations("conversation");
-  const [words, setWords] = useState<SuggestedWord[] | "loading" | "failed" | null>(null);
+  const [words, setWords] = useState<SuggestedWord[] | "loading" | "failed" | "limit" | null>(null);
   const [added, setAdded] = useState<Record<string, Added>>({});
 
   const post = (url: string, body: object) =>
@@ -139,7 +139,7 @@ function Reply({ text, lang, profileId, done, canPlay }: { text: string; lang: s
   async function pick() {
     setWords("loading");
     const res = await post("/api/ai/words", { lang, text: spokenPart(text).slice(0, 3000) }).catch(() => null);
-    setWords(res?.ok ? ((await res.json()) as { words: SuggestedWord[] }).words : "failed");
+    setWords(res?.ok ? ((await res.json()) as { words: SuggestedWord[] }).words : res?.status === 429 ? "limit" : "failed");
   }
 
   async function add(w: SuggestedWord) {
@@ -160,7 +160,7 @@ function Reply({ text, lang, profileId, done, canPlay }: { text: string; lang: s
           </button>
         </div>
       )}
-      {words === "failed" && <p role="alert" className="text-sm font-semibold text-danger">{t("pickFailed")}</p>}
+      {(words === "failed" || words === "limit") && <p role="alert" className="text-sm font-semibold text-danger">{t(words === "limit" ? "pickLimit" : "pickFailed")}</p>}
       {Array.isArray(words) && !words.length && <p className="text-sm text-fg-muted">{t("noWords")}</p>}
       {Array.isArray(words) && words.length > 0 && (
         <ul className="space-y-1">

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withLimit } from "@/server/ai/limit";
 import { AiNotConfigured, getLlm, type Llm } from "@/server/ai/llm";
 import { apiError, ownProfile } from "@/server/ai/own-profile";
 import { suggestWords } from "@/server/ai/words";
@@ -14,6 +15,8 @@ export async function POST(req: Request) {
     if (e instanceof AiNotConfigured) return apiError("not_configured", 503);
     throw e;
   }
-  const r = await suggestWords(profile.id, body, llm);
-  return r.ok ? NextResponse.json({ words: r.data }) : apiError(r.error, r.error === "invalid" ? 400 : 502);
+  return withLimit(profile.userId, "message", async () => {
+    const r = await suggestWords(profile.id, body, llm);
+    return r.ok ? NextResponse.json({ words: r.data }) : apiError(r.error, r.error === "invalid" ? 400 : 502);
+  });
 }

@@ -59,7 +59,7 @@ export function HandsFree({ lang, ready, transcribe, send, onActive }: Props) {
           send: (text) => latest.current.send(text),
           speak: (reply, signal) => speakText(spokenPart(reply), lang, signal),
         }, run.signal, setPhase);
-        if (end === "quiet" || end === "sttFailed") setNote(end);
+        if (end === "quiet" || end === "sttFailed" || end === "limit") setNote(end);
       } finally {
         mic.close();
       }

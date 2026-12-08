@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { conversationHistory, conversationTurn } from "@/server/ai/conversation";
+import { withLimit } from "@/server/ai/limit";
 import { AiNotConfigured, getChatLlm, type ChatLlm } from "@/server/ai/llm";
 import { apiError, ownProfile } from "@/server/ai/own-profile";
 import { streamReply } from "@/server/ai/stream-response";
@@ -26,6 +27,8 @@ export async function POST(req: Request) {
     if (e instanceof AiNotConfigured) return apiError("not_configured", 503);
     throw e;
   }
-  const r = await conversationTurn(profile.id, body, llm);
-  return r.ok ? streamReply(r.data, "conversation") : apiError(r.error, status(r.error));
+  return withLimit(profile.userId, "message", async () => {
+    const r = await conversationTurn(profile.id, body, llm);
+    return r.ok ? streamReply(r.data, "conversation") : apiError(r.error, status(r.error));
+  });
 }

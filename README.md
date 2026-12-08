@@ -142,15 +142,19 @@ Darsning "Gapirish" bosqichida o'quvchi ovozini yozadi (ko'pi bilan 30 soniya). 
 
 ## AI dars yordamchisi
 
-`/api/ai/chat`: ochilgan dars bo'yicha savol-javob, javob oqim bilan keladi va `AiSession`/`AiMessage` ga saqlanadi. Modelga dars matni, so'zlar, AI qo'llanma, o'quvchi darajasi va oxirgi mashq xatolari beriladi. **Javob kalitlari va yakuniy test savollari berilmaydi.** AI baho va dars ochilishiga ta'sir qilmaydi. O'quv xonasida panel keng ekranda o'ngda, kichik ekranda alohida tabda; yakuniy test bosqichida o'chiriladi. Hozircha so'rovlar soniga limit yo'q (production'dan oldin qo'shilsin). O'quvchi yozgan matn Google'ga yuboriladi.
+`/api/ai/chat`: ochilgan dars bo'yicha savol-javob, javob oqim bilan keladi va `AiSession`/`AiMessage` ga saqlanadi. Modelga dars matni, so'zlar, AI qo'llanma, o'quvchi darajasi va oxirgi mashq xatolari beriladi. **Javob kalitlari va yakuniy test savollari berilmaydi.** AI baho va dars ochilishiga ta'sir qilmaydi. O'quv xonasida panel keng ekranda o'ngda, kichik ekranda alohida tabda; yakuniy test bosqichida o'chiriladi. O'quvchi yozgan matn Google'ga yuboriladi.
 
 **Qo'shimcha mashqlar** (panelning "Mashqlar" qismi): AI darsning ochiq matni va o'quvchining xatolari asosida 5 tagacha mashq tuzadi. Javob kalitlari serverda qoladi, tekshirish ham serverda; urinishdan keyin to'g'ri javob ko'rsatiladi. XP va dars progressiga ta'sir qilmaydi. AI tuzgan savolni hech kim oldindan tekshirmaydi, xato bo'lishi mumkin.
 
 **Zaif mavzular** (progress sahifasi): oxirgi 30 kundagi xato javoblar grammatika mavzulariga ajratiladi va eng ko'p xato qilingan 5 tasi darsga havola bilan ko'rsatiladi. Mavzular ro'yxati `packages/lang-packs/{en,ru}` da; teg nomi bazada saqlanadi, shuning uchun uni o'zgartirmang. Belgilash sahifa ochilganda bajariladi (bir ochilishda 20 tagacha xato). Faqat mashq va tinglash qadamlari hisoblanadi, quiz va AI tuzgan mashqlar emas.
 
-**AI suhbat** (`/{til}/suhbat`): o'quvchi darajasi va ochilgan darslaridagi so'zlarga mos erkin suhbat, matn yoki mikrofon orqali. Shu tilda boshlangan kitob kerak. Aytilgan gap avval yozuv maydoniga tushadi, o'quvchi ko'rib yuboradi. Javobni brauzer ovozida tinglash va undagi so'zlarni lug'atga qo'shish mumkin (manba `ai`). Ovoz Groq'ga, matn Gemini'ga yuboriladi; ovoz saqlanmaydi, yozishma saqlanadi. Hozircha suhbat va ovoz so'rovlariga kunlik chegara yo'q.
+**AI suhbat** (`/{til}/suhbat`): o'quvchi darajasi va ochilgan darslaridagi so'zlarga mos erkin suhbat, matn yoki mikrofon orqali. Shu tilda boshlangan kitob kerak. Aytilgan gap avval yozuv maydoniga tushadi, o'quvchi ko'rib yuboradi. Javobni brauzer ovozida tinglash va undagi so'zlarni lug'atga qo'shish mumkin (manba `ai`). Ovoz Groq'ga, matn Gemini'ga yuboriladi; ovoz saqlanmaydi, yozishma saqlanadi.
 
 **Qo'lsiz suhbat** (shu sahifadagi tugma): gapirib bo'lgach 3 soniya jim tursangiz, gap o'zi yuboriladi, javob brauzer ovozida o'qiladi va yana tinglanadi. Jimlik brauzerda ovoz balandligi bo'yicha aniqlanadi (`apps/web/src/lib/voice`); ovoz serverga faqat gap eshitilganda yuboriladi. AI gapirayotganda mikrofon tinglamaydi (gapini bo'lib bo'lmaydi). Taxminan 30 soniya hech narsa eshitilmasa yoki sahifa yashirilsa, rejim to'xtaydi. Shovqinli joyda va ba'zi telefonlarda sezgirlikni sozlash kerak bo'lishi mumkin.
+
+## AI limitlari
+
+Bir akkauntga bir kunda (Toshkent vaqti, barcha profillar birga): 100 ta AI xabari (dars yordamchisi, suhbat, so'z tanlash), 20 ta mashq to'plami, 100 ta ovozli xabar, 50 ta xato belgilash so'rovi. Gapirish mashqining 100 talik chegarasi alohida. Xato bilan tugagan so'rov sanalmaydi. O'zgartirish: `AI_LIMIT_MESSAGE`, `AI_LIMIT_PRACTICE`, `AI_LIMIT_VOICE`, `AI_LIMIT_TAGGING`. Admin paneldagi AI qoralama va sinovga chegara yo'q.
 
 ## Fayllar
 
@@ -170,7 +174,6 @@ Kitob sahifasida (kitob boshlangach) **Oflayn yuklab olish**: dars matnlari Inde
 - Mashq va test savollari admin panelda faqat JSON ko'rinishida tahrirlanadi.
 - Kitobning yangi versiyasi chiqsa, o'quvchi eski nashrda qoladi (ko'chirish yo'q).
 - Demo kitoblarda haqiqiy audio yo'q.
-- AI so'rovlariga limit yo'q (gapirish mashqidan tashqari). Ommaga ochishdan oldin qo'shilishi kerak.
 - Admin paneldagi "AI sinovi" faqat dars yordamchisini tekshiradi; mashq, mavzu belgilash va suhbat sifati avtomatik sinalmaydi.
 
 ## Muammolar

@@ -367,7 +367,9 @@
     "practiceMore": "Yangi mashqlar",
     "practiceMaking": "Tuzilmoqda…",
     "practiceFailed": "Mashq tuzib boʻlmadi. Birozdan keyin qayta urinib koʻring.",
-    "solution": "Toʻgʻri javob: {answer}"
+    "solution": "Toʻgʻri javob: {answer}",
+    "limit": "Bugungi AI xabarlari chegarasiga yetdingiz. Ertaga davom eting.",
+    "practiceLimit": "Bugungi mashq tuzish chegarasiga yetdingiz. Ertaga davom eting."
   },
   "conversation": {
     "title": "AI suhbat",
@@ -408,6 +410,9 @@
     "handsFree_quiet": "Ovoz eshitilmadi, qoʻlsiz suhbat toʻxtatildi.",
     "handsFree_sttFailed": "Ovozni matnga aylantirib boʻlmadi, qoʻlsiz suhbat toʻxtatildi.",
     "handsFree_noMic": "Mikrofonga ruxsat berilmadi yoki mikrofon topilmadi.",
-    "handsFree_unsupported": "Bu brauzerda qoʻlsiz suhbat ishlamaydi."
+    "handsFree_unsupported": "Bu brauzerda qoʻlsiz suhbat ishlamaydi.",
+    "voice_limit": "Bugungi ovozli xabarlar chegarasiga yetdingiz. Yozib davom etishingiz mumkin.",
+    "pickLimit": "Bugungi AI chegarasiga yetdingiz.",
+    "handsFree_limit": "Bugungi ovozli xabarlar chegarasiga yetdingiz, qoʻlsiz suhbat toʻxtatildi."
   }
 }

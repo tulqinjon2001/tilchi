@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withLimit } from "@/server/ai/limit";
 import { AiNotConfigured, getLlm, type Llm } from "@/server/ai/llm";
 import { apiError, ownProfile } from "@/server/ai/own-profile";
 import { newPractice } from "@/server/ai/practice";
@@ -16,6 +17,8 @@ export async function POST(req: Request) {
     if (e instanceof AiNotConfigured) return apiError("not_configured", 503);
     throw e;
   }
-  const r = await newPractice(profile.id, body, llm);
-  return r.ok ? NextResponse.json(r.data) : apiError(r.error, STATUS[r.error] ?? 500);
+  return withLimit(profile.userId, "practice", async () => {
+    const r = await newPractice(profile.id, body, llm);
+    return r.ok ? NextResponse.json(r.data) : apiError(r.error, STATUS[r.error] ?? 500);
+  });
 }

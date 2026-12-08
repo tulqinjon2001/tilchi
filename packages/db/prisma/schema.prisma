@@ -47,6 +47,7 @@ model User {
   profiles            Profile[]
   sessions            Session[]
   accounts            Account[]
+  aiUsage             AiUsage[]
 }
 
 model Session {
@@ -441,6 +442,17 @@ model AiMessage {
   content   String
   tokens    Int?
   createdAt DateTime  @default(now())
+}
+
+// How much AI one account has used on one learning day (not per profile: deleting a profile must not reset it).
+model AiUsage {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    String // "YYYY-MM-DD", Tashkent time
+  kind   String // message | practice | voice | tagging
+  count  Int    @default(0)
+
+  @@id([userId, day, kind])
 }
 
 // ===== Sinxron va analitika =====

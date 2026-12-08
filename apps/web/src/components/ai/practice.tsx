@@ -18,14 +18,14 @@ export function Practice(where: Where) {
   const online = useOnline();
   const [set, setSet] = useState<PracticeSet | null>(null);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"practiceFailed" | "practiceLimit" | null>(null);
 
   async function make() {
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     const res = await post("/api/ai/practice", where).catch(() => null);
     if (res?.ok) setSet((await res.json()) as PracticeSet);
-    else setFailed(true);
+    else setFailed(res?.status === 429 ? "practiceLimit" : "practiceFailed");
     setBusy(false);
   }
 
@@ -36,7 +36,7 @@ export function Practice(where: Where) {
         <Question key={`${set.setId}:${i}`} profileId={where.profileId} setId={set.setId} item={item} index={i} />
       ))}
       {!online && <p role="status" className="text-sm font-semibold text-fg-muted">{t("offline")}</p>}
-      {failed && <p role="alert" className="text-sm font-semibold text-danger">{t("practiceFailed")}</p>}
+      {failed && <p role="alert" className="text-sm font-semibold text-danger">{t(failed)}</p>}
       <button type="button" className="btn btn-primary w-full" disabled={busy || !online} onClick={() => void make()}>
         {busy ? t("practiceMaking") : set ? t("practiceMore") : t("practiceMake")}
       </button>

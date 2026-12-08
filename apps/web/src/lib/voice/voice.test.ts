@@ -79,6 +79,7 @@ describe("hands-free loop", () => {
   it("stops on failures", async () => {
     expect(await turns({ transcribe: async () => { throw new Error("502"); } }).run()).toBe("sttFailed");
     expect(await turns({ send: async () => null }).run()).toBe("chatFailed");
+    expect(await turns({ transcribe: async () => { throw new Error("limit"); } }).run()).toBe("limit");
   });
 
   it("does not send what was heard after Stop", async () => {

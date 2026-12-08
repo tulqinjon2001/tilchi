@@ -1,5 +1,5 @@
 export type Phase = "listening" | "hearing" | "transcribing" | "thinking" | "speaking";
-export type EndReason = "stopped" | "quiet" | "sttFailed" | "chatFailed";
+export type EndReason = "stopped" | "quiet" | "sttFailed" | "chatFailed" | "limit";
 
 /** Turns with nothing to send before the mode switches itself off, so the microphone is not left open. */
 const QUIET_TURNS = 3;
@@ -24,8 +24,9 @@ export async function runHandsFree(turns: Turns, signal: AbortSignal, onPhase: (
       onPhase("transcribing");
       try {
         text = await turns.transcribe(audio);
-      } catch {
-        return signal.aborted ? "stopped" : "sttFailed";
+      } catch (e) {
+        if (signal.aborted) return "stopped";
+        return e instanceof Error && e.message === "limit" ? "limit" : "sttFailed";
       }
       if (signal.aborted) break;
     }
