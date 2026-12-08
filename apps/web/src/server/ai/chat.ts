@@ -14,7 +14,7 @@ export const chatTarget = z.object({ enrollmentId: z.string().max(64), lessonId:
 const chatInput = chatTarget.extend({ message: z.string().trim().min(1).max(1000) });
 
 /** The learner may talk about a lesson only after the server has unlocked it for them. */
-async function unlockedLesson(profileId: string, enrollmentId: string, lessonId: string) {
+export async function unlockedLesson(profileId: string, enrollmentId: string, lessonId: string) {
   return prisma.lessonProgress.findFirst({
     where: { enrollmentId, lessonId, unlockedAt: { not: null }, enrollment: { profileId } },
     select: { enrollment: { select: { profileId: true, edition: { select: { book: { select: { languageCode: true } } } } } } },

@@ -1,19 +1,7 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@tilchi/db";
-import { getSession } from "@/server/auth/session";
 import { chatHistory, chatTurn } from "@/server/ai/chat";
 import { AiNotConfigured, getChatLlm, type ChatLlm } from "@/server/ai/llm";
-
-const error = (code: string, status: number) => NextResponse.json({ error: code }, { status });
-
-/** The profile id, if the signed-in user owns it. */
-async function ownProfile(profileId: unknown): Promise<{ id: string } | Response> {
-  const session = await getSession();
-  if (!session) return error("unauthorized", 401);
-  if (typeof profileId !== "string") return error("invalid", 400);
-  const owns = await prisma.profile.findFirst({ where: { id: profileId, userId: session.user.id }, select: { id: true } });
-  return owns ?? error("forbidden", 403);
-}
+import { apiError as error, ownProfile } from "@/server/ai/own-profile";
 
 export async function GET(req: Request) {
   const query = Object.fromEntries(new URL(req.url).searchParams);

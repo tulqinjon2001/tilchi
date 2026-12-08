@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChatPanel } from "@/components/ai/chat-panel";
+import { Practice } from "@/components/ai/practice";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { EditionContent, OfflineLesson } from "@/lib/content-types";
@@ -102,6 +103,7 @@ export function Reader({ lang, profileId }: { lang: string; profileId: string })
   // Below the wide layout the lesson and the assistant share the space as two tabs.
   const [tab, setTab] = useState<"lesson" | "assistant">("lesson");
   const [stepType, setStepType] = useState<string | null>(null);
+  const [helper, setHelper] = useState<"chat" | "practice">("chat");
 
   const loading = <p role="status" className="text-fg-muted">{t("loading")}</p>;
   if (load && "error" in load) return <Notice text={t(load.error === "offline" ? "needDownload" : "noBook")} lang={lang} />;
@@ -147,7 +149,27 @@ export function Reader({ lang, profileId }: { lang: string; profileId: string })
           <h2 className="hidden font-extrabold xl:block">{t("tabAssistant")}</h2>
           {stepType === "quiz"
             ? <p className="text-sm font-semibold text-fg-muted">{t("quizNoHelp")}</p>
-            : <ChatPanel key={lesson.id} profileId={profileId} enrollmentId={unlocked.enrollmentId} lessonId={lesson.id} />}
+            : (
+              <>
+                <div className="flex gap-2">
+                  {(["chat", "practice"] as const).map((k) => (
+                    <button key={k} type="button" aria-pressed={helper === k} onClick={() => setHelper(k)}
+                      className={`min-h-11 flex-1 rounded-control text-sm font-bold ${helper === k ? "bg-primary-soft text-primary-soft-fg" : "bg-surface-sunken text-fg-muted"}`}>
+                      {t(k === "chat" ? "helperChat" : "helperPractice")}
+                    </button>
+                  ))}
+                </div>
+                {/* Both stay mounted: switching keeps the conversation and the exercises. */}
+                <div key={lesson.id} className="contents">
+                  <div className={helper === "chat" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+                    <ChatPanel profileId={profileId} enrollmentId={unlocked.enrollmentId} lessonId={lesson.id} />
+                  </div>
+                  <div className={helper === "practice" ? "flex max-h-[70dvh] min-h-0 flex-1 flex-col xl:max-h-none" : "hidden"}>
+                    <Practice profileId={profileId} enrollmentId={unlocked.enrollmentId} lessonId={lesson.id} />
+                  </div>
+                </div>
+              </>
+            )}
         </aside>
       )}
     </div>

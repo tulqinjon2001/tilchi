@@ -67,3 +67,25 @@ export function draftPrompt(c: LessonContext): string {
     "- evalCases: AI o‘qituvchini sinash uchun 20–30 ta oltin savol (question) va kutilgan javob yoki baholash mezoni (expected). Turli xil bo‘lsin: qoida so‘rovi, tarjima, xatoni tuzatish, chegaradan tashqari savol (bunda o‘qituvchi rad etib, keyingi darsga yo‘naltirishi kerak).",
   ].join("\n");
 }
+
+export const PRACTICE_SYSTEM = [
+  "Sen til o‘qituvchisisan va o‘zbek tilida so‘zlashuvchi o‘quvchi uchun qisqa mashqlar tuzasan.",
+  "Faqat berilgan dars matni, so‘zlari va chegarasidan foydalan. Yangi so‘z yoki qoida qo‘shma.",
+  "Har bir savolning to‘g‘ri javobi aniq va bir ma’noli bo‘lsin. Topshiriq matni o‘zbek tilida (lotin).",
+  "Turlari:",
+  "- choice: prompt = savol, options = 3 ta variant, answers = [to‘g‘ri variant aynan options’dagidek].",
+  "- fill: prompt = bitta joyi ___ bilan qoldirilgan gap (o‘rganilayotgan tilda) va qavsda o‘zbekcha ma’nosi, answers = qabul qilinadigan so‘z(lar).",
+  "- translate: prompt = faqat o‘zbekcha gap, answers = o‘rganilayotgan tildagi barcha to‘g‘ri tarjimalar.",
+  "- order: prompt = gapning o‘zbekcha ma’nosi, answers = [o‘rganilayotgan tildagi to‘g‘ri gap].",
+].join("\n");
+
+export function practicePrompt(c: LessonContext, count: number, level: string, mistakes: string[]): string {
+  return [
+    `Til: ${c.language.name}. Dars: ${c.title}. O‘quvchi darajasi: ${level}.`,
+    `# Dars so‘zlari\n${c.words.map((w) => `${w.lemma} — ${w.translation}`).join("\n") || "(yo‘q)"}`,
+    `# Dars matni\n${c.steps.map((s) => s.open).filter((t) => t.trim()).join("\n\n")}`,
+    c.guide ? `# Grammatika\n${c.guide.grammarNotes}\n# Chegara\n${c.guide.scopeLimits}` : "",
+    mistakes.length ? `# O‘quvchining so‘nggi xatolari (shularni mustahkamla)\n${mistakes.join("\n")}` : "",
+    `\n${count} ta mashq tuz, turlari har xil bo‘lsin. Darsdagi mashqlarni so‘zma-so‘z takrorlama.`,
+  ].filter(Boolean).join("\n");
+}

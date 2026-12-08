@@ -195,7 +195,9 @@
     "view": "Koʻrinish",
     "tabLesson": "Dars",
     "tabAssistant": "AI yordamchi",
-    "quizNoHelp": "Yakuniy test paytida yordamchi oʻchiriladi. Testni topshirgach savol bering."
+    "quizNoHelp": "Yakuniy test paytida yordamchi oʻchiriladi. Testni topshirgach savol bering.",
+    "helperChat": "Savol-javob",
+    "helperPractice": "Mashqlar"
   },
   "review": {
     "title": "Takrorlash",
@@ -353,6 +355,12 @@
     "offline": "AI yordamchi internet bilan ishlaydi.",
     "failed": "Javob olib boʻlmadi. Birozdan keyin qayta urinib koʻring.",
     "not_configured": "AI yordamchi hozircha sozlanmagan.",
-    "privacy": "Yozganlaringiz Google’ning Gemini xizmatiga yuboriladi, shaxsiy maʼlumot yozmang. AI xato qilishi mumkin."
+    "privacy": "Yozganlaringiz Google’ning Gemini xizmatiga yuboriladi, shaxsiy maʼlumot yozmang. AI xato qilishi mumkin.",
+    "practiceIntro": "AI shu dars boʻyicha yangi mashqlar tuzadi. Ular XP va darsga taʼsir qilmaydi.",
+    "practiceMake": "Mashq tuzish",
+    "practiceMore": "Yangi mashqlar",
+    "practiceMaking": "Tuzilmoqda…",
+    "practiceFailed": "Mashq tuzib boʻlmadi. Birozdan keyin qayta urinib koʻring.",
+    "solution": "Toʻgʻri javob: {answer}"
   }
 }
