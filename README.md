@@ -31,6 +31,8 @@ Asosiy g'oyalar:
 | `/{til}/lugat` | Lug'at | ha (qo'shish va o'chirish yo'q) |
 | `/{til}/progress` | Natijalar va yutuqlar | ha (zaif mavzular yo'q) |
 | `/profil` | Sozlamalar, profil yoki hisobni o'chirish (xodim hisobi o'zini o'chira olmaydi) | yo'q |
+| `/rozilik` | Maxfiylik shartlariga rozilik (birinchi kirishda va shartlar o'zgarsa) | yo'q |
+| `/maxfiylik` | Maxfiylik shartlari, kirmasdan ham ochiladi | yo'q |
 
 "Internetsiz" sahifalar production build'da, ilova bir marta internet bilan ochilgandan keyin ishlaydi.
 
@@ -45,6 +47,7 @@ Asosiy g'oyalar:
 pnpm install
 cp .env.example packages/db/.env        # DATABASE_URL ni to'ldiring
 cp .env.example apps/web/.env.local     # quyidagi o'zgaruvchilarni to'ldiring
+pnpm --filter @tilchi/db exec prisma generate
 pnpm --filter @tilchi/db exec prisma migrate deploy
 pnpm --filter @tilchi/db seed           # ixtiyoriy: demo kitoblar (qoralama holatida)
 pnpm dev                                # http://localhost:3000
@@ -66,8 +69,11 @@ Haqiqiy parol va kalitlar faqat `packages/db/.env` va `apps/web/.env.local` ga y
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | web | AI qoralama, AI sinovi, dars yordamchisi, mashqlar, zaif mavzular va suhbat uchun (standart model `gemini-3.5-flash-lite`) |
 | `GEMINI_IMPORT_MODEL` | web | PDF sahifalaridan dars tuzish uchun (standart `gemini-3.5-flash`) |
 | `GROQ_API_KEY`, `STT_MODEL` | web | Gapirish mashqi va suhbatdagi ovoz uchun (standart model `whisper-large-v3`) |
+| `AI_LIMIT_MESSAGE`, `AI_LIMIT_PRACTICE`, `AI_LIMIT_VOICE`, `AI_LIMIT_TAGGING` | web | Ixtiyoriy kunlik chegaralar (quyida "AI limitlari") |
+| `PRIVACY_OPERATOR`, `PRIVACY_CONTACT` | web | `/maxfiylik` da ko'rinadigan javobgar va aloqa |
+| `BACKUP_DIR`, `BACKUP_KEEP_DAYS`, `PG_DUMP` | db | Ixtiyoriy, zaxira nusxa sozlamalari |
 
-Telefon raqami faqat `+998` bilan qabul qilinadi. Dev rejimida SMS kodi server konsolida chiqadi.
+Telefon raqami faqat `+998` bilan qabul qilinadi. Dev rejimida (`pnpm dev`) SMS kodi server konsolida chiqadi. Production rejimida (`next start`) `SMS_PROVIDER=console` ataylab taqiqlangan: kod so'rash xato beradi, avval kirilgan sessiya esa ishlayveradi. Kompyuterda qayta kirish kerak bo'lsa, vaqtincha `pnpm dev` ni ishga tushiring.
 
 ### Birinchi admin
 
@@ -81,6 +87,25 @@ Rollar: `USER`, `EDITOR`, `ADMIN`. Admin panel: `/admin` (ruxsati yo'q foydalanu
 
 - **EDITOR**: kitob, bob, dars, so'z, bosqich, AI qo'llanma va sinovni tahrirlaydi.
 - **ADMIN**: bundan tashqari ruxsatlar (litsenziya), manba PDF, huquq egalari, tillar, nashr qilish, arxivlash va o'chirish.
+
+## Serverga joylash
+
+1. Server: Node.js 22, PostgreSQL 17+ va **HTTPS** domen (mikrofon va ilovani telefonga o'rnatish HTTPS'siz ishlamaydi).
+2. Muhit o'zgaruvchilari: `DATABASE_URL`, yangi uzun `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (domen manzili), `SMS_PROVIDER=eskiz` va Eskiz ma'lumotlari, `GEMINI_API_KEY`, `GROQ_API_KEY`, `PRIVACY_OPERATOR`, `PRIVACY_CONTACT`.
+3. Fayllar: `STORAGE_DRIVER=r2` yoki o'chib ketmaydigan diskda `local` (`apps/web/.storage`). Fayl tizimi vaqtinchalik bo'lgan hostingda `local` ishlatmang.
+4. O'rnatish va ishga tushirish:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter @tilchi/db exec prisma generate
+pnpm --filter @tilchi/db exec prisma migrate deploy
+pnpm --filter @tilchi/web build
+pnpm --filter @tilchi/web start
+```
+
+5. Ilovaga bir marta kirib, `set-role` bilan o'zingizga ADMIN bering. `seed` va `publish-demo` ni serverda ishlatmang.
+6. Zaxira nusxani har kuni avtomatik qiling (quyida "Zaxira nusxa").
+7. Foydalanuvchilarni chaqirishdan oldin haqiqiy telefonda sinang: SMS kelishi, mikrofon, rus tili ovozi, internetsiz dars va fayl yuklash.
 
 ## Testlar
 
@@ -227,6 +252,8 @@ Kitob sahifasida (kitob boshlangach) **Oflayn yuklab olish**: dars matnlari Inde
 
 ## Muammolar
 
+- **Production rejimida kirish kodi kelmaydi (500 xato)**: `SMS_PROVIDER=console` faqat `pnpm dev` da ishlaydi; serverda `eskiz` sozlang.
+- **Windows'da `prisma generate` EPERM beradi**: ishlab turgan server faylni band qilgan. Serverni to'xtatib, buyruqni qayta bering.
 - **Dev server birinchi so'rovda sekin**: har bir yangi marshrut birinchi ochilganda kompilyatsiya qilinadi (Windows va OneDrive papkasida bir necha daqiqagacha). Kuting yoki production build ishlating.
 - **`magic-string` xatosi**: `package.json` dagi `pnpm.overrides` shuni hal qiladi, olib tashlamang.
 - **"AI sozlanmagan" yoki AI javob bermaydi**: `apps/web/.env.local` da `GEMINI_API_KEY` (ovoz uchun `GROQ_API_KEY`) borligini tekshiring.
