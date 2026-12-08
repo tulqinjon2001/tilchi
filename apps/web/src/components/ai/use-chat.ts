@@ -30,9 +30,10 @@ export function useChat(url: string, target: Record<string, string>) {
   // Leaving the page stops the reply; the server keeps what it had written.
   useEffect(() => () => abort.current?.abort(), []);
 
-  async function send(text: string) {
+  /** Resolves with the whole reply, or null if there is none to show for it. */
+  async function send(text: string): Promise<string | null> {
     const question = text.trim();
-    if (!question || busy || !online) return;
+    if (!question || busy || !online) return null;
     const before = messages ?? [];
     const asked: Message[] = [...before, { role: "user", content: question }];
     setMessages(asked);
@@ -41,6 +42,7 @@ export function useChat(url: string, target: Record<string, string>) {
     setBusy(true);
     abort.current = new AbortController();
     let reply = "";
+    let complete = false;
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -58,8 +60,9 @@ export function useChat(url: string, target: Record<string, string>) {
         reply += part.value;
         setMessages([...asked, { role: "assistant", content: reply }]);
       }
+      complete = true;
     } catch (e) {
-      if (abort.current.signal.aborted) return;
+      if (abort.current.signal.aborted) return null;
       setProblem(e instanceof Error && e.message === "not_configured" ? "not_configured" : "failed");
       if (!reply) {
         setMessages(before);
@@ -67,6 +70,7 @@ export function useChat(url: string, target: Record<string, string>) {
       }
     }
     setBusy(false);
+    return complete && reply ? reply : null;
   }
 
   /** Clear the screen; the server opens a new conversation with the next message. */

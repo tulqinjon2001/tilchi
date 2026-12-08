@@ -148,6 +148,8 @@ Darsning "Gapirish" bosqichida o'quvchi ovozini yozadi (ko'pi bilan 30 soniya). 
 
 **AI suhbat** (`/{til}/suhbat`): o'quvchi darajasi va ochilgan darslaridagi so'zlarga mos erkin suhbat, matn yoki mikrofon orqali. Shu tilda boshlangan kitob kerak. Aytilgan gap avval yozuv maydoniga tushadi, o'quvchi ko'rib yuboradi. Javobni brauzer ovozida tinglash va undagi so'zlarni lug'atga qo'shish mumkin (manba `ai`). Ovoz Groq'ga, matn Gemini'ga yuboriladi; ovoz saqlanmaydi, yozishma saqlanadi. Hozircha suhbat va ovoz so'rovlariga kunlik chegara yo'q.
 
+**Qo'lsiz suhbat** (shu sahifadagi tugma): gapirib bo'lgach 3 soniya jim tursangiz, gap o'zi yuboriladi, javob brauzer ovozida o'qiladi va yana tinglanadi. Jimlik brauzerda ovoz balandligi bo'yicha aniqlanadi (`apps/web/src/lib/voice`); ovoz serverga faqat gap eshitilganda yuboriladi. AI gapirayotganda mikrofon tinglamaydi (gapini bo'lib bo'lmaydi). Taxminan 30 soniya hech narsa eshitilmasa yoki sahifa yashirilsa, rejim to'xtaydi. Shovqinli joyda va ba'zi telefonlarda sezgirlikni sozlash kerak bo'lishi mumkin.
+
 ## Fayllar
 
 - Ochiq (muqova, audio): `/api/media/...`, o'zgarmas va keshlanadi, Range qo'llab-quvvatlanadi.

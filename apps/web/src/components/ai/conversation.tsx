@@ -7,6 +7,7 @@ import { speakText } from "@/lib/speak";
 import { spokenPart } from "@/lib/spoken-part";
 import { useRecorder, type RecordProblem } from "@/lib/voice-recorder";
 import type { SuggestedWord } from "@/server/ai/words";
+import { HandsFree } from "./hands-free";
 import { useChat } from "./use-chat";
 
 /** Things to open with, in the language being learned. */
@@ -22,19 +23,24 @@ export function Conversation({ lang, profileId }: { lang: string; profileId: str
   const { online, messages, draft, setDraft, busy, problem, send, startOver } = useChat("/api/ai/conversation", { profileId, lang });
   const [voiceProblem, setVoiceProblem] = useState<RecordProblem | "failed" | "nothing" | null>(null);
   const [transcribing, setTranscribing] = useState(false);
+  const [handsFree, setHandsFree] = useState(false);
   const list = useRef<HTMLDivElement>(null);
 
-  // What was said lands in the text box, so the learner can check it before sending.
-  const recorder = useRecorder(async (audio) => {
-    setTranscribing(true);
+  async function transcribe(audio: Blob): Promise<string> {
     const form = new FormData();
     form.set("profileId", profileId);
     form.set("lang", lang);
     form.set("audio", audio, "speech");
+    const res = await fetch("/api/ai/stt", { method: "POST", body: form });
+    if (!res.ok) throw new Error(String(res.status));
+    return ((await res.json()) as { text: string }).text;
+  }
+
+  // From the microphone button, what was said lands in the text box to be checked before sending.
+  const recorder = useRecorder(async (audio) => {
+    setTranscribing(true);
     try {
-      const res = await fetch("/api/ai/stt", { method: "POST", body: form });
-      if (!res.ok) throw new Error(String(res.status));
-      const { text } = (await res.json()) as { text: string };
+      const text = await transcribe(audio);
       if (text) setDraft((d) => `${d} ${text}`.trim().slice(0, 1000));
       else setVoiceProblem("nothing");
     } catch {
@@ -57,7 +63,7 @@ export function Conversation({ lang, profileId }: { lang: string; profileId: str
     <div className="mx-auto max-w-3xl space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-title font-black">{t("title")}</h1>
-        {!!messages?.length && <button type="button" className="btn btn-secondary" disabled={busy} onClick={startOver}>{t("new")}</button>}
+        {!!messages?.length && <button type="button" className="btn btn-secondary" disabled={busy || handsFree} onClick={startOver}>{t("new")}</button>}
       </header>
 
       <div className="card space-y-3 p-4">
@@ -66,7 +72,7 @@ export function Conversation({ lang, profileId }: { lang: string; profileId: str
             <div className="space-y-2">
               <p className="text-fg-muted">{t("empty")}</p>
               {OPENERS[lang]?.map((text) => (
-                <button key={text} type="button" lang={lang} disabled={!online} onClick={() => void send(text)}
+                <button key={text} type="button" lang={lang} disabled={!online || handsFree} onClick={() => void send(text)}
                   className="block min-h-11 w-full rounded-control border-2 border-line px-3 text-left font-semibold enabled:hover:bg-surface-sunken disabled:opacity-50">
                   {text}
                 </button>
@@ -77,7 +83,7 @@ export function Conversation({ lang, profileId }: { lang: string; profileId: str
             m.role === "user" ? (
               <p key={i} className="ml-8 rounded-card bg-primary-soft p-3 font-semibold whitespace-pre-line text-primary-soft-fg">{m.content}</p>
             ) : (
-              <Reply key={i} text={m.content} lang={lang} profileId={profileId} done={!busy || i < messages.length - 1} />
+              <Reply key={i} text={m.content} lang={lang} profileId={profileId} done={!busy || i < messages.length - 1} canPlay={!handsFree} />
             ),
           )}
           {busy && messages?.at(-1)?.role === "user" && <p role="status" className="text-sm text-fg-muted">{ta("thinking")}</p>}
@@ -90,7 +96,10 @@ export function Conversation({ lang, profileId }: { lang: string; profileId: str
           <p role="status" className="text-sm font-semibold text-fg-muted">{t(transcribing ? "transcribing" : "listening")}</p>
         )}
 
-        <form onSubmit={submit} className="flex items-end gap-2">
+        <HandsFree lang={lang} ready={online && !busy && messages !== null && recorder.state === "idle" && !transcribing}
+          transcribe={transcribe} send={send} onActive={setHandsFree} />
+
+        <form onSubmit={submit} className={handsFree ? "hidden" : "flex items-end gap-2"}>
           {recorder.state === "recording" ? (
             <button type="button" className="btn btn-primary shrink-0 px-3.5" aria-label={t("stopRecording")} onClick={recorder.stop}>
               <span aria-hidden="true" className="block size-5 animate-pulse rounded-sm bg-current" />
@@ -119,7 +128,7 @@ export function Conversation({ lang, profileId }: { lang: string; profileId: str
 type Added = "adding" | "added" | "duplicate" | "failed";
 
 /** One reply: read it aloud, or pick words from it for the vocabulary. */
-function Reply({ text, lang, profileId, done }: { text: string; lang: string; profileId: string; done: boolean }) {
+function Reply({ text, lang, profileId, done, canPlay }: { text: string; lang: string; profileId: string; done: boolean; canPlay: boolean }) {
   const t = useTranslations("conversation");
   const [words, setWords] = useState<SuggestedWord[] | "loading" | "failed" | null>(null);
   const [added, setAdded] = useState<Record<string, Added>>({});
@@ -145,7 +154,7 @@ function Reply({ text, lang, profileId, done }: { text: string; lang: string; pr
       <Markdown text={text} className="text-base" />
       {done && (
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="min-h-11 rounded-full bg-surface px-4 text-sm font-bold" onClick={() => speakText(spokenPart(text), lang)}>{t("listen")}</button>
+          <button type="button" className="min-h-11 rounded-full bg-surface px-4 text-sm font-bold disabled:opacity-50" disabled={!canPlay} onClick={() => void speakText(spokenPart(text), lang)}>{t("listen")}</button>
           <button type="button" className="min-h-11 rounded-full bg-surface px-4 text-sm font-bold disabled:opacity-50" disabled={Array.isArray(words) || words === "loading"} onClick={() => void pick()}>
             {words === "loading" ? t("picking") : t("pickWords")}
           </button>

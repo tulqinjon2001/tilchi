@@ -395,6 +395,19 @@
     "offline": "AI suhbat internet bilan ishlaydi.",
     "privacy": "Matn Google’ning Gemini xizmatiga, ovoz esa matnga aylantirish uchun Groq’ga yuboriladi. Shaxsiy maʼlumot aytmang. AI xato qilishi mumkin.",
     "needBook": "Suhbat sizning darajangiz va oʻtgan soʻzlaringizga moslashadi. Avval shu tilda bitta kitobni boshlang.",
-    "chooseBook": "Kitob tanlash"
+    "chooseBook": "Kitob tanlash",
+    "handsFree": "Qoʻlsiz suhbat",
+    "handsFreeStop": "Toʻxtatish",
+    "phase_starting": "Mikrofon yoqilmoqda…",
+    "phase_listening": "Tinglayapman, gapiring",
+    "phase_hearing": "Eshityapman… (3 soniya jim tursangiz yuboriladi)",
+    "phase_transcribing": "Matnga aylantirilmoqda…",
+    "phase_thinking": "AI oʻylayapti…",
+    "phase_speaking": "AI gapiryapti",
+    "noVoice": "Qurilmangizda bu til uchun ovoz yoʻq, javobni ekrandan oʻqing.",
+    "handsFree_quiet": "Ovoz eshitilmadi, qoʻlsiz suhbat toʻxtatildi.",
+    "handsFree_sttFailed": "Ovozni matnga aylantirib boʻlmadi, qoʻlsiz suhbat toʻxtatildi.",
+    "handsFree_noMic": "Mikrofonga ruxsat berilmadi yoki mikrofon topilmadi.",
+    "handsFree_unsupported": "Bu brauzerda qoʻlsiz suhbat ishlamaydi."
   }
 }
