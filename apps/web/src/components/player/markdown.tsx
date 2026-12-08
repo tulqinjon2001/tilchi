@@ -17,7 +17,7 @@ const BULLET = /^\s*[-*]\s+/;
 const NUMBER = /^\s*\d+[.)]\s+/;
 const HEADING = /^#{1,4}\s+/;
 
-export function Markdown({ text }: { text: string }) {
+export function Markdown({ text, className = "text-lesson" }: { text: string; className?: string }) {
   const out: ReactNode[] = [];
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   const plain = (l: string) => l.trim() !== "" && !BULLET.test(l) && !NUMBER.test(l) && !HEADING.test(l);
@@ -44,5 +44,5 @@ export function Markdown({ text }: { text: string }) {
       out.push(<p key={i} className="whitespace-pre-line">{inline(para.join("\n"))}</p>);
     }
   }
-  return <div className="space-y-3 text-lesson">{out}</div>;
+  return <div className={`space-y-3 ${className}`}>{out}</div>;
 }

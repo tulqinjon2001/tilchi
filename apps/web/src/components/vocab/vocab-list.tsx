@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { SpeakButton } from "@/components/player/audio";
 import { warmOfflinePages } from "@/lib/offline/caches";
@@ -7,6 +7,7 @@ import { getDb, type CardRow } from "@/lib/offline/db";
 import { syncOnce } from "@/lib/offline/sync";
 import { shortDuration } from "@/lib/review/queue";
 import { useLive } from "@/lib/use-live";
+import { useOnline } from "@/lib/use-online";
 import { cardBack, cardFront, listWords, wordStatus, type WordStatus } from "@/lib/vocab/list";
 
 const PAGE = 100;
@@ -17,17 +18,11 @@ const BADGE: Record<WordStatus, string> = {
   known: "bg-success-soft text-success-soft-fg",
 };
 
-function subscribeOnline(cb: () => void) {
-  window.addEventListener("online", cb);
-  window.addEventListener("offline", cb);
-  return () => { window.removeEventListener("online", cb); window.removeEventListener("offline", cb); };
-}
-
 /** Every word this learner has cards for, read from the device (so it works offline). */
 export function VocabList({ lang, profileId }: { lang: string; profileId: string }) {
   const t = useTranslations("vocab");
   const db = useMemo(() => getDb(profileId), [profileId]);
-  const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
+  const online = useOnline();
   const [synced, setSynced] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");

@@ -191,7 +191,11 @@
     "step_quiz": "Yakuniy test",
     "state_done": "Tugatilgan",
     "state_open": "Ochiq",
-    "state_locked": "Yopiq"
+    "state_locked": "Yopiq",
+    "view": "Koʻrinish",
+    "tabLesson": "Dars",
+    "tabAssistant": "AI yordamchi",
+    "quizNoHelp": "Yakuniy test paytida yordamchi oʻchiriladi. Testni topshirgach savol bering."
   },
   "review": {
     "title": "Takrorlash",
@@ -336,5 +340,19 @@
     "type": "Tasdiqlash uchun yozing: {word}",
     "staff": "Xodim hisobini faqat administrator oʻchiradi.",
     "failed": "Oʻchirib boʻlmadi. Internetni tekshirib, qayta urinib koʻring."
+  },
+  "assistant": {
+    "empty": "Shu dars boʻyicha savol bering.",
+    "suggestExplain": "Bu darsni qisqacha tushuntiring",
+    "suggestExamples": "Yana bir nechta misol bering",
+    "suggestMistakes": "Xatolarimni tushuntiring",
+    "question": "Savolingizni yozing",
+    "send": "Yuborish",
+    "thinking": "Oʻylayapti…",
+    "offTextbook": "Darslikdan tashqari",
+    "offline": "AI yordamchi internet bilan ishlaydi.",
+    "failed": "Javob olib boʻlmadi. Birozdan keyin qayta urinib koʻring.",
+    "not_configured": "AI yordamchi hozircha sozlanmagan.",
+    "privacy": "Yozganlaringiz Google’ning Gemini xizmatiga yuboriladi, shaxsiy maʼlumot yozmang. AI xato qilishi mumkin."
   }
 }

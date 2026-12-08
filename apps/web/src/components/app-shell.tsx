@@ -75,7 +75,7 @@ export function AppShell({
           <ProfileSwitcher profiles={profiles} currentId={currentProfileId} compact />
         </header>
 
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-3 pb-32 sm:px-6 lg:px-10 lg:pt-10 lg:pb-10">{children}</main>
+        <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-3 pb-32 sm:px-6 lg:px-10 lg:pt-10 lg:pb-10 xl:has-[[data-wide]]:max-w-[88rem] xl:has-[[data-wide]]:px-6">{children}</main>
 
         <nav
           aria-label={t("label")}

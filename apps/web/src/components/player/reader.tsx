@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChatPanel } from "@/components/ai/chat-panel";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { EditionContent, OfflineLesson } from "@/lib/content-types";
@@ -98,6 +99,10 @@ export function Reader({ lang, profileId }: { lang: string; profileId: string })
     setAddress({ editionId, lessonId: chosenId });
   }, [chosenId, editionId, address?.lessonId]);
 
+  // Below the wide layout the lesson and the assistant share the space as two tabs.
+  const [tab, setTab] = useState<"lesson" | "assistant">("lesson");
+  const [stepType, setStepType] = useState<string | null>(null);
+
   const loading = <p role="status" className="text-fg-muted">{t("loading")}</p>;
   if (load && "error" in load) return <Notice text={t(load.error === "offline" ? "needDownload" : "noBook")} lang={lang} />;
   if (progress === null) return synced ? <Notice text={t("notStarted")} lang={lang} /> : loading;
@@ -106,25 +111,52 @@ export function Reader({ lang, profileId }: { lang: string; profileId: string })
   const saved = progress.byLesson.get(lesson.id);
   const next = lessons[lessons.indexOf(lesson) + 1];
 
+  const unlocked = saved && lessonState(saved) !== "locked" ? saved : null;
+  const showAssistant = !!unlocked && tab === "assistant";
+
   return (
-    <div className="space-y-5 xl:grid xl:grid-cols-[15rem_1fr] xl:items-start xl:gap-6 xl:space-y-0">
+    // data-wide: the shell gives this page more room for the three columns.
+    <div data-wide className="space-y-5 xl:grid xl:grid-cols-[13rem_minmax(0,1fr)_19rem] xl:items-start xl:gap-4 xl:space-y-0">
       <Contents content={content} lessons={lessons} progress={progress.byLesson} currentId={lesson.id} onOpen={open} />
       <article className="min-w-0 space-y-5">
         <header>
           <p className="text-sm font-semibold text-fg-muted">{content.bookTitle}</p>
           <h1 className="text-title font-black">{lesson.title}</h1>
         </header>
-        {!saved || lessonState(saved) === "locked"
-          ? <p className="card p-5 font-semibold text-fg-muted">🔒 {t("locked")}</p>
-          : <Steps key={lesson.id} db={db} profileId={profileId} content={content} lesson={lesson} saved={saved}
-              next={next && lessonState(progress.byLesson.get(next.id)) !== "locked" ? () => open(next.id) : undefined} />}
+        {unlocked && (
+          <div role="tablist" aria-label={t("view")} className="flex gap-2 xl:hidden">
+            {(["lesson", "assistant"] as const).map((k) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+                className={`min-h-11 flex-1 rounded-full border-2 px-4 text-sm font-extrabold ${tab === k ? "border-primary bg-primary-soft text-primary-soft-fg" : "border-line bg-surface"}`}>
+                {t(k === "lesson" ? "tabLesson" : "tabAssistant")}
+              </button>
+            ))}
+          </div>
+        )}
+        {/* Both stay mounted, so switching tabs loses neither answers nor the conversation. */}
+        <div className={showAssistant ? "hidden xl:block" : undefined}>
+          {!unlocked
+            ? <p className="card p-5 font-semibold text-fg-muted">🔒 {t("locked")}</p>
+            : <Steps key={lesson.id} db={db} profileId={profileId} content={content} lesson={lesson} saved={unlocked} onStep={setStepType}
+                next={next && lessonState(progress.byLesson.get(next.id)) !== "locked" ? () => open(next.id) : undefined} />}
+        </div>
       </article>
+      {unlocked && (
+        <aside aria-label={t("tabAssistant")}
+          className={`card flex-col gap-3 p-4 xl:sticky xl:top-6 xl:flex xl:h-[calc(100dvh-3rem)] ${showAssistant ? "flex" : "hidden"}`}>
+          <h2 className="hidden font-extrabold xl:block">{t("tabAssistant")}</h2>
+          {stepType === "quiz"
+            ? <p className="text-sm font-semibold text-fg-muted">{t("quizNoHelp")}</p>
+            : <ChatPanel key={lesson.id} profileId={profileId} enrollmentId={unlocked.enrollmentId} lessonId={lesson.id} />}
+        </aside>
+      )}
     </div>
   );
 }
 
-function Steps({ db, profileId, content, lesson, saved, next }: {
+function Steps({ db, profileId, content, lesson, saved, next, onStep }: {
   db: TilchiDb; profileId: string; content: EditionContent; lesson: OfflineLesson; saved: LessonProgressRow; next?: () => void;
+  onStep: (type: string) => void;
 }) {
   const t = useTranslations("reader");
   const last = lesson.steps.length - 1;
@@ -136,6 +168,8 @@ function Steps({ db, profileId, content, lesson, saved, next }: {
   useEffect(() => { void recordStep(db, enrollmentId, lesson.id, index); }, [db, enrollmentId, lesson.id, index]);
 
   const step = lesson.steps[index];
+  const type = step?.type;
+  useEffect(() => { if (type) onStep(type); }, [type, onStep]);
   if (!step) return <p className="card p-5 text-fg-muted">{t("emptyLesson")}</p>;
   const go = (i: number) => { setIndex(i); top.current?.scrollIntoView({ block: "nearest" }); };
 

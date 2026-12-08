@@ -140,7 +140,7 @@ Darsning "Gapirish" bosqichida o'quvchi ovozini yozadi (ko'pi bilan 30 soniya). 
 
 ## AI dars yordamchisi
 
-`/api/ai/chat`: ochilgan dars bo'yicha savol-javob, javob oqim bilan keladi va `AiSession`/`AiMessage` ga saqlanadi. Modelga dars matni, so'zlar, AI qo'llanma, o'quvchi darajasi va oxirgi mashq xatolari beriladi. **Javob kalitlari va yakuniy test savollari berilmaydi.** AI baho va dars ochilishiga ta'sir qilmaydi. Hozircha so'rovlar soniga limit yo'q (production'dan oldin qo'shilsin). O'quvchi yozgan matn Google'ga yuboriladi.
+`/api/ai/chat`: ochilgan dars bo'yicha savol-javob, javob oqim bilan keladi va `AiSession`/`AiMessage` ga saqlanadi. Modelga dars matni, so'zlar, AI qo'llanma, o'quvchi darajasi va oxirgi mashq xatolari beriladi. **Javob kalitlari va yakuniy test savollari berilmaydi.** AI baho va dars ochilishiga ta'sir qilmaydi. O'quv xonasida panel keng ekranda o'ngda, kichik ekranda alohida tabda; yakuniy test bosqichida o'chiriladi. Hozircha so'rovlar soniga limit yo'q (production'dan oldin qo'shilsin). O'quvchi yozgan matn Google'ga yuboriladi.
 
 ## Fayllar
 
