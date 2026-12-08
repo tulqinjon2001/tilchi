@@ -145,7 +145,7 @@ export function Reader({ lang, profileId }: { lang: string; profileId: string })
       </article>
       {unlocked && (
         <aside aria-label={t("tabAssistant")}
-          className={`card flex-col gap-3 p-4 xl:sticky xl:top-6 xl:flex xl:h-[calc(100dvh-3rem)] ${showAssistant ? "flex" : "hidden"}`}>
+          className={`card flex-col gap-3 p-4 xl:sticky xl:top-10 xl:flex xl:h-[calc(100dvh-5rem)] ${showAssistant ? "flex" : "hidden"}`}>
           <h2 className="hidden font-extrabold xl:block">{t("tabAssistant")}</h2>
           {stepType === "quiz"
             ? <p className="text-sm font-semibold text-fg-muted">{t("quizNoHelp")}</p>
@@ -237,13 +237,13 @@ function Contents({ content, lessons, progress, currentId, onOpen }: {
     if (top < box.scrollTop || top + item.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 3;
   }, [currentId, expanded]);
   return (
-    <aside className="card p-3 xl:sticky xl:top-6 xl:flex xl:max-h-[calc(100dvh-3rem)] xl:flex-col">
+    <aside className="card p-3 xl:sticky xl:top-10 xl:flex xl:max-h-[calc(100dvh-5rem)] xl:flex-col">
       <button type="button" className="flex min-h-11 w-full shrink-0 items-center justify-between gap-3 px-2 font-extrabold xl:pointer-events-none"
         aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         <span>{t("contents")}</span>
         <span className="text-sm font-semibold text-fg-muted">{done}/{lessons.length} <span aria-hidden="true" className="xl:hidden">{expanded ? "▲" : "▼"}</span></span>
       </button>
-      <div ref={list} className={`${expanded ? "block" : "hidden"} max-h-[60dvh] space-y-3 overflow-y-auto overscroll-contain pt-2 xl:block xl:max-h-none xl:min-h-0`}>
+      <div ref={list} className={`${expanded ? "block" : "hidden"} relative max-h-[60dvh] space-y-3 overflow-y-auto overscroll-contain pt-2 xl:block xl:max-h-none xl:min-h-0`}>
         {[...content.chapters].sort((a, b) => a.order - b.order).map((c) => (
           <div key={c.id}>
             <p className="px-2 text-xs font-extrabold text-fg-subtle uppercase">{c.title}</p>
