@@ -21,6 +21,8 @@ const withSerwist = withSerwistInit({
 export default withSerwist(
   withNextIntl({
     transpilePackages: ["@tilchi/db", "@tilchi/content-schema", "@tilchi/lang-en", "@tilchi/lang-ru"],
+    // The floating "N" button of `next dev` covers the profile switcher. Errors still show as before.
+    devIndicators: false,
     async redirects() {
       return [{ source: "/", destination: "/en", permanent: false }];
     },
