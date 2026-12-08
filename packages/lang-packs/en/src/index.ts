@@ -1,1 +1,21 @@
-export {};
+/** Mistake topics for English. Tags are stored on attempts, so rename a label freely but never a tag. */
+export const topics = [
+  { tag: "to_be", label: "“to be” feʼli (am, is, are)" },
+  { tag: "present_simple", label: "Present Simple" },
+  { tag: "present_continuous", label: "Present Continuous" },
+  { tag: "past_simple", label: "Past Simple" },
+  { tag: "present_perfect", label: "Present Perfect" },
+  { tag: "future", label: "Kelasi zamon" },
+  { tag: "modals", label: "Modal feʼllar (can, must, should)" },
+  { tag: "questions", label: "Soʻroq gap" },
+  { tag: "negation", label: "Inkor gap" },
+  { tag: "word_order", label: "Gapda soʻz tartibi" },
+  { tag: "articles", label: "Artikllar (a, an, the)" },
+  { tag: "plurals", label: "Koʻplik shakli" },
+  { tag: "pronouns", label: "Olmoshlar" },
+  { tag: "possessives", label: "Egalik (my, your, ’s)" },
+  { tag: "prepositions", label: "Predloglar" },
+  { tag: "comparatives", label: "Qiyosiy va orttirma daraja" },
+  { tag: "vocabulary", label: "Soʻz maʼnosi" },
+  { tag: "spelling", label: "Imlo" },
+] as const;

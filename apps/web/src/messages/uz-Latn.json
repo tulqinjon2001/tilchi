@@ -278,7 +278,13 @@
     "levelUnknown": "Darajangiz hali aniqlanmagan",
     "takeTest": "Test topshirish",
     "retest": "Qayta topshirish",
-    "results": "Test natijalari"
+    "results": "Test natijalari",
+    "weak": "Zaif mavzular",
+    "weakNone": "Oxirgi 30 kunda mashqlarda takrorlangan xato mavzusi topilmadi.",
+    "weakOffline": "Zaif mavzularni koʻrish uchun internet kerak.",
+    "weakFailed": "Zaif mavzularni yuklab boʻlmadi.",
+    "weakCount": "Oxirgi 30 kunda {n} ta xato",
+    "weakOpen": "Darsni takrorlash: {lesson}"
   },
   "settings": {
     "title": "Sozlamalar",

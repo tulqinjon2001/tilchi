@@ -5,7 +5,7 @@ import { fail, ok, parseInput, type Result } from "../admin/result";
 import { chatTarget, unlockedLesson } from "./chat";
 import { loadLessonContext } from "./context";
 import type { Llm } from "./llm";
-import { recentMistakes } from "./mistakes";
+import { recentMistakes, rightAnswer } from "./mistakes";
 import { PRACTICE_SYSTEM, practicePrompt } from "./prompts";
 
 const MODE = "teacher";
@@ -105,13 +105,6 @@ export async function newPractice(profileId: string, input: unknown, llm: Llm): 
 
 const checkInput = z.object({ setId: z.string().max(64), itemIndex: z.number().int().min(0).max(SET_SIZE), answer: itemAnswer });
 
-/** The key in words, shown after the learner has tried. */
-function solution(item: ItemPrivate): string {
-  if (item.kind === "choice") return item.answer.map((i) => item.options[i]).join(", ");
-  if (item.kind === "order") return item.answer.join(" ");
-  return item.kind === "match" ? "" : item.answers[0]!;
-}
-
 export async function checkPractice(profileId: string, input: unknown): Promise<Result<{ correct: boolean; solution: string }>> {
   const p = parseInput(checkInput, input);
   if (!p.ok) return fail("invalid");
@@ -121,5 +114,5 @@ export async function checkPractice(profileId: string, input: unknown): Promise<
   });
   const item = set && (JSON.parse(set.content) as ItemPrivate[])[p.data.itemIndex];
   if (!item) return fail("not_allowed");
-  return ok({ correct: gradeItem(item, p.data.answer), solution: solution(item) });
+  return ok({ correct: gradeItem(item, p.data.answer), solution: rightAnswer(item) });
 }

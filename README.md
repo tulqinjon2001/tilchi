@@ -144,6 +144,8 @@ Darsning "Gapirish" bosqichida o'quvchi ovozini yozadi (ko'pi bilan 30 soniya). 
 
 **Qo'shimcha mashqlar** (panelning "Mashqlar" qismi): AI darsning ochiq matni va o'quvchining xatolari asosida 5 tagacha mashq tuzadi. Javob kalitlari serverda qoladi, tekshirish ham serverda; urinishdan keyin to'g'ri javob ko'rsatiladi. XP va dars progressiga ta'sir qilmaydi. AI tuzgan savolni hech kim oldindan tekshirmaydi, xato bo'lishi mumkin.
 
+**Zaif mavzular** (progress sahifasi): oxirgi 30 kundagi xato javoblar grammatika mavzulariga ajratiladi va eng ko'p xato qilingan 5 tasi darsga havola bilan ko'rsatiladi. Mavzular ro'yxati `packages/lang-packs/{en,ru}` da; teg nomi bazada saqlanadi, shuning uchun uni o'zgartirmang. Belgilash sahifa ochilganda bajariladi (bir ochilishda 20 tagacha xato). Faqat mashq va tinglash qadamlari hisoblanadi, quiz va AI tuzgan mashqlar emas.
+
 ## Fayllar
 
 - Ochiq (muqova, audio): `/api/media/...`, o'zgarmas va keshlanadi, Range qo'llab-quvvatlanadi.

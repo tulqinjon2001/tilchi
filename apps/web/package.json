@@ -14,6 +14,8 @@
     "@serwist/next": "^9.6.0",
     "@tilchi/content-schema": "workspace:*",
     "@tilchi/db": "workspace:*",
+    "@tilchi/lang-en": "workspace:*",
+    "@tilchi/lang-ru": "workspace:*",
     "@tilchi/srs": "workspace:*",
     "ai": "^7.1.1",
     "aws4fetch": "^1.0.20",

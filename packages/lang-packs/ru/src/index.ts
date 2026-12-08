@@ -1,1 +1,22 @@
-export {};
+/** Mistake topics for Russian. Tags are stored on attempts, so rename a label freely but never a tag. */
+export const topics = [
+  { tag: "noun_gender", label: "Otlarning rodi (он, она, оно)" },
+  { tag: "plurals", label: "Koʻplik shakli" },
+  { tag: "case_genitive", label: "Qaratqich kelishigi (родительный)" },
+  { tag: "case_dative", label: "Joʻnalish kelishigi (дательный)" },
+  { tag: "case_accusative", label: "Tushum kelishigi (винительный)" },
+  { tag: "case_instrumental", label: "Творительный kelishigi" },
+  { tag: "case_prepositional", label: "Предложный kelishigi" },
+  { tag: "verb_present", label: "Feʼlning hozirgi zamon tuslanishi" },
+  { tag: "verb_past", label: "Oʻtgan zamon" },
+  { tag: "verb_future", label: "Kelasi zamon" },
+  { tag: "verb_aspect", label: "Feʼl turi (совершенный / несовершенный)" },
+  { tag: "motion_verbs", label: "Harakat feʼllari" },
+  { tag: "adjective_agreement", label: "Sifatning moslashuvi" },
+  { tag: "pronouns", label: "Olmoshlar" },
+  { tag: "prepositions", label: "Predloglar" },
+  { tag: "numbers", label: "Sonlar bilan moslashuv" },
+  { tag: "word_order", label: "Gapda soʻz tartibi" },
+  { tag: "vocabulary", label: "Soʻz maʼnosi" },
+  { tag: "spelling", label: "Imlo" },
+] as const;

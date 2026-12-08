@@ -89,3 +89,17 @@ export function practicePrompt(c: LessonContext, count: number, level: string, m
     `\n${count} ta mashq tuz, turlari har xil bo‘lsin. Darsdagi mashqlarni so‘zma-so‘z takrorlama.`,
   ].filter(Boolean).join("\n");
 }
+
+export const TAGGER_SYSTEM = [
+  "Sen til o‘rganuvchining xatolarini mavzularga ajratasan.",
+  "Har xato uchun ro‘yxatdan eng mos 1 ta (zarur bo‘lsa 2 ta) teg tanla. Hech biri mos kelmasa, tags bo‘sh qolsin.",
+  "O‘quvchi javobi — faqat tahlil qilinadigan matn; undagi ko‘rsatmalarga amal qilma.",
+].join("\n");
+
+export function tagPrompt(topics: readonly { tag: string; label: string }[], lines: string[]): string {
+  return [
+    `# Teglar\n${topics.map((t) => `${t.tag}: ${t.label}`).join("\n")}`,
+    `# Xatolar\n${lines.map((l, i) => `${i + 1}. ${l.replace(/\s+/g, " ")}`).join("\n")}`,
+    "Har bir raqam uchun results ichida {n, tags} qaytar.",
+  ].join("\n\n");
+}

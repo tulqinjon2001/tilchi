@@ -35,6 +35,12 @@ importers:
       '@tilchi/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@tilchi/lang-en':
+        specifier: workspace:*
+        version: link:../../packages/lang-packs/en
+      '@tilchi/lang-ru':
+        specifier: workspace:*
+        version: link:../../packages/lang-packs/ru
       '@tilchi/srs':
         specifier: workspace:*
         version: link:../../packages/srs

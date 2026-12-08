@@ -6,6 +6,7 @@ import { dayLabel, lastDays } from "@/lib/stats";
 import { useLearningData } from "@/lib/use-learning-data";
 import { wordStatus } from "@/lib/vocab/list";
 import { ActivityChart } from "./activity-chart";
+import { WeakTopics } from "./weak-topics";
 
 const CHART_DAYS = 14;
 
@@ -48,6 +49,8 @@ export function ProgressView({ lang, profileId, goal }: { lang: string; profileI
       </dl>
 
       {learner && <ActivityChart days={lastDays(data.stats, learner.id, data.today, CHART_DAYS)} goal={goal} />}
+
+      {books.length > 0 && <WeakTopics lang={lang} profileId={profileId} />}
 
       {books.length > 0 && (
         <section aria-labelledby="books" className="card space-y-4 p-5">

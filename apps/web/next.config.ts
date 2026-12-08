@@ -20,7 +20,7 @@ const withSerwist = withSerwistInit({
 
 export default withSerwist(
   withNextIntl({
-    transpilePackages: ["@tilchi/db", "@tilchi/content-schema"],
+    transpilePackages: ["@tilchi/db", "@tilchi/content-schema", "@tilchi/lang-en", "@tilchi/lang-ru"],
     async redirects() {
       return [{ source: "/", destination: "/en", permanent: false }];
     },
