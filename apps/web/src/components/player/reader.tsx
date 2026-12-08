@@ -228,14 +228,22 @@ function Contents({ content, lessons, progress, currentId, onOpen }: {
   const t = useTranslations("reader");
   const [expanded, setExpanded] = useState(false);
   const done = lessons.filter((l) => progress.get(l.id)?.completedAt).length;
+  const list = useRef<HTMLDivElement>(null);
+  // A long book scrolls inside its own column; keep the open lesson in sight there, without moving the page.
+  useEffect(() => {
+    const box = list.current, item = box?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!box || !item) return;
+    const top = item.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + item.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 3;
+  }, [currentId, expanded]);
   return (
-    <aside className="card p-3 xl:sticky xl:top-6">
-      <button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 px-2 font-extrabold xl:pointer-events-none"
+    <aside className="card p-3 xl:sticky xl:top-6 xl:flex xl:max-h-[calc(100dvh-3rem)] xl:flex-col">
+      <button type="button" className="flex min-h-11 w-full shrink-0 items-center justify-between gap-3 px-2 font-extrabold xl:pointer-events-none"
         aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         <span>{t("contents")}</span>
         <span className="text-sm font-semibold text-fg-muted">{done}/{lessons.length} <span aria-hidden="true" className="xl:hidden">{expanded ? "▲" : "▼"}</span></span>
       </button>
-      <div className={`${expanded ? "block" : "hidden"} space-y-3 pt-2 xl:block`}>
+      <div ref={list} className={`${expanded ? "block" : "hidden"} max-h-[60dvh] space-y-3 overflow-y-auto overscroll-contain pt-2 xl:block xl:max-h-none xl:min-h-0`}>
         {[...content.chapters].sort((a, b) => a.order - b.order).map((c) => (
           <div key={c.id}>
             <p className="px-2 text-xs font-extrabold text-fg-subtle uppercase">{c.title}</p>
