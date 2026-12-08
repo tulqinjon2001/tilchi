@@ -5,6 +5,16 @@ import { currentStreak } from "../learning/streak";
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 
+/** Grouped by kind, easiest first: the order the progress screen lists them in. */
+const KINDS = ["lessons", "chapters", "books", "quiz_score", "streak", "xp", "reviews", "placement"];
+function sortCatalog(rows: { code: string; title: string; description: string; rule: unknown }[]) {
+  const key = (r: unknown) => {
+    const { type, value } = r as { type: string; value: number };
+    return KINDS.indexOf(type) * 1e6 + value;
+  };
+  return [...rows].sort((a, b) => key(a.rule) - key(b.rule)).map(({ code, title, description }) => ({ code, title, description }));
+}
+
 /**
  * Snapshot of server-owned progress for one profile. `since` is the cursor from the
  * previous pull. The new cursor is taken BEFORE querying, so a row written while we
@@ -13,10 +23,20 @@ const iso = (d: Date | null) => (d ? d.toISOString() : null);
 export async function pullState(profileId: string, since: Date | null, now = new Date()): Promise<PullPayload> {
   const cursor = now.toISOString();
   const changed = since ? { gt: since } : undefined;
-  const statsFrom = new Date(now.getTime() - 14 * 864e5);
+  const statsFrom = new Date(now.getTime() - 35 * 864e5);
 
-  const [enrollments, lessonProgress, cards, learners, dailyStats, cardIds] = await Promise.all([
-    prisma.bookEnrollment.findMany({ where: { profileId } }),
+  const [enrollments, lessonProgress, cards, learners, dailyStats, cardIds, catalog, unlocked] = await Promise.all([
+    prisma.bookEnrollment.findMany({
+      where: { profileId },
+      include: {
+        edition: {
+          select: {
+            book: { select: { title: true, slug: true, languageCode: true } },
+            chapters: { select: { _count: { select: { lessons: { where: { status: "PUBLISHED" } } } } } },
+          },
+        },
+      },
+    }),
     prisma.lessonProgress.findMany({ where: { enrollment: { profileId }, updatedAt: changed } }),
     prisma.userCard.findMany({
       where: { learner: { profileId }, updatedAt: changed },
@@ -25,13 +45,21 @@ export async function pullState(profileId: string, since: Date | null, now = new
     prisma.languageLearner.findMany({ where: { profileId } }),
     prisma.dailyStat.findMany({ where: { learner: { profileId }, day: { gte: statsFrom } } }),
     prisma.userCard.findMany({ where: { learner: { profileId } }, select: { id: true } }),
+    prisma.achievement.findMany(),
+    prisma.userAchievement.findMany({ where: { learner: { profileId } } }),
   ]);
 
   return {
     cursor,
     cardIds: cardIds.map((c) => c.id),
+    achievements: {
+      catalog: sortCatalog(catalog),
+      unlocked: unlocked.map((u) => ({ learnerId: u.learnerId, code: u.code, unlockedAt: u.unlockedAt.toISOString() })),
+    },
     enrollments: enrollments.map((e) => ({
       id: e.id, editionId: e.editionId, startedAt: e.startedAt.toISOString(), completedAt: iso(e.completedAt),
+      book: e.edition.book,
+      lessons: e.edition.chapters.reduce((n, c) => n + c._count.lessons, 0),
     })),
     lessonProgress: lessonProgress.map((p) => ({
       id: p.id, enrollmentId: p.enrollmentId, lessonId: p.lessonId, stepIndex: p.stepIndex,

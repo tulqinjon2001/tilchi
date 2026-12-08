@@ -1,7 +1,7 @@
 export const achievements = [
   ["first_lesson", "Birinchi qadam", "Birinchi darsni tugatdingiz", { type: "lessons", value: 1 }],
   ["lessons_5", "Besh dars", "5 ta darsni tugatdingiz", { type: "lessons", value: 5 }],
-  ["lessons_25", "Ikki o'n besh", "25 ta darsni tugatdingiz", { type: "lessons", value: 25 }],
+  ["lessons_25", "Yigirma besh dars", "25 ta darsni tugatdingiz", { type: "lessons", value: 25 }],
   ["chapter_done", "Bob tugadi", "Birinchi bobni yakunladingiz", { type: "chapters", value: 1 }],
   ["book_done", "Kitob tugadi", "Kitobni oxirigacha o'qib chiqdingiz", { type: "books", value: 1 }],
   ["streak_3", "3 kun ketma-ket", "3 kun ketma-ket o'rgandingiz", { type: "streak", value: 3 }],

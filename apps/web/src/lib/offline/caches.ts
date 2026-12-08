@@ -12,8 +12,8 @@ export const PAGE_CACHE = "tilchi-pages"; // same name as in src/app/sw.ts
 
 /** Keep copies of the study pages, so lessons and review open with no network at all. */
 export async function warmOfflinePages(languageCode: string) {
-  if (typeof caches === "undefined" || !navigator.onLine) return;
-  for (const url of ["oqish", "takrorlash", "lugat"].map((p) => `/${languageCode}/${p}`)) {
+  if (process.env.NODE_ENV !== "production" || typeof caches === "undefined" || !navigator.onLine) return;
+  for (const url of ["", "/oqish", "/takrorlash", "/lugat", "/progress"].map((p) => `/${languageCode}${p}`)) {
     try {
       const res = await fetch(url, { headers: { accept: "text/html" } });
       if (res.ok && !res.redirected) await (await caches.open(PAGE_CACHE)).put(url, res);

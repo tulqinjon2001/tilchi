@@ -37,7 +37,7 @@ const serwist = new Serwist({
     // Study pages read their data from the device database (and the address), so a cached copy of
     // the page serves every lesson and review (see lib/offline/caches.ts: warmOfflinePages).
     {
-      matcher: ({ request, url }) => request.mode === "navigate" && /^\/(en|ru)\/(oqish|takrorlash|lugat)\/?$/.test(url.pathname),
+      matcher: ({ request, url }) => request.mode === "navigate" && /^\/(en|ru)(\/(oqish|takrorlash|lugat|progress))?\/?$/.test(url.pathname),
       handler: new NetworkFirst({ cacheName: "tilchi-pages", networkTimeoutSeconds: 5, matchOptions: { ignoreSearch: true, ignoreVary: true } }),
     },
     ...defaultCache,

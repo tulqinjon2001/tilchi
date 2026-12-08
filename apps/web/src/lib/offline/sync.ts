@@ -65,6 +65,7 @@ export async function applyPull(db: TilchiDb, pull: PullPayload) {
       });
     }
 
+    await db.meta.put({ key: "achievements", value: pull.achievements });
     await db.meta.put({ key: CURSOR, value: pull.cursor });
   });
 }

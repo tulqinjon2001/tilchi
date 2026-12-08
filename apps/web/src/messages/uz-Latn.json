@@ -31,7 +31,10 @@
     "myBook": "Mening kitobim",
     "empty": "Hali kitob tanlanmagan",
     "emptyHint": "Darajangizga mos kitobni tanlang — Tilchi har kuni nimani oʻqish va takrorlashni oʻzi aytib turadi.",
-    "chooseBook": "Kitob tanlash"
+    "chooseBook": "Kitob tanlash",
+    "waiting": "{n} ta soʻz takrorlashni kutmoqda",
+    "lessonsDone": "{done} / {total} dars tugatildi",
+    "continueBook": "Davom etish"
   },
   "nav": {
     "label": "Asosiy menyu",
@@ -237,5 +240,39 @@
     "needOnline": "Soʻz qoʻshish va oʻchirish uchun internet kerak.",
     "delete": "{word} soʻzini oʻchirish",
     "confirmDelete": "“{word}” lugʻatdan oʻchirilsinmi?"
+  },
+  "progress": {
+    "title": "Progress",
+    "loading": "Yuklanmoqda…",
+    "xp": "Jami XP",
+    "streak": "Seriya (kun)",
+    "freeze": "Muzlatish: {n}",
+    "lessons": "Tugatilgan dars",
+    "words": "Yodlangan soʻz",
+    "ofWords": "jami {n} tadan",
+    "activity": "Oʻqish vaqti, oxirgi {n} kun (daqiqa)",
+    "chartHint": "Kun ustiga bosing yoki sichqonchani olib boring.",
+    "dayDetail": "{day}: {minutes} daqiqa, {reviews} ta takrorlash, {xp} XP",
+    "goalLine": "maqsad {n} daq",
+    "today": "bugun",
+    "asTable": "Jadval koʻrinishida",
+    "colDay": "Kun",
+    "colMinutes": "Daqiqa",
+    "colReviews": "Takrorlash",
+    "books": "Kitoblarim",
+    "achievements": "Yutuqlar: {n} / {total}",
+    "earned": "Olingan: {date}",
+    "notYet": "Hali olinmagan"
+  },
+  "settings": {
+    "title": "Sozlamalar",
+    "goal": "Kunlik maqsad",
+    "minutes": "{n} daqiqa",
+    "newWords": "Kuniga yangi soʻzlar",
+    "words": "{n} ta",
+    "autoPronounce": "Javob ochilganda soʻzni avtomatik talaffuz qilish",
+    "save": "Saqlash",
+    "saved": "Saqlandi.",
+    "failed": "Saqlab boʻlmadi. Internetni tekshiring."
   }
 }

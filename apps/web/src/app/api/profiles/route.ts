@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from "@/lib/settings";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@tilchi/db";
@@ -9,7 +10,6 @@ const createSchema = z.object({
   avatar: z.string().max(200).optional(),
 });
 
-const DEFAULT_SETTINGS = { dailyGoalMinutes: 10, newWordsPerDay: 10, autoPronounce: true };
 
 export async function GET() {
   const session = await getSession();

@@ -70,7 +70,15 @@ export interface OpResult {
 /** Server -> client snapshot. Dates are ISO strings. */
 export interface PullPayload {
   cursor: string;
-  enrollments: { id: string; editionId: string; startedAt: string; completedAt: string | null }[];
+  enrollments: {
+    id: string; editionId: string; startedAt: string; completedAt: string | null;
+    book?: { title: string; slug: string; languageCode: string };
+    lessons?: number; // published lessons in the edition
+  }[];
+  achievements: {
+    catalog: { code: string; title: string; description: string }[];
+    unlocked: { learnerId: string; code: string; unlockedAt: string }[];
+  };
   lessonProgress: {
     id: string; enrollmentId: string; lessonId: string; stepIndex: number;
     unlockedAt: string | null; completedAt: string | null; bestScore: number | null; updatedAt: string;

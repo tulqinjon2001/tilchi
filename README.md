@@ -104,6 +104,8 @@ O'quvchilarga ko'rinadigan joylar: `/{til}/kitoblar` (katalog) va `/{til}/kitobl
 
 `/{til}/lugat`: o'quvchining so'zlari, holati, qidiruv va talaffuz (internetsiz ham). Qo'lda so'z qo'shish va o'chirish `/api/cards` orqali, faqat internet borida: `/api/sync` ning yozish yuzasi ataylab kengaytirilmagan.
 
+Bosh sahifa va `/{til}/progress` sonlarni qurilmadagi bazadan oladi (internetsiz ham). Kunlik maqsad, yangi so'z limiti va avtotalaffuz `/profil` da sozlanadi. Internet qaytganda sahifa qayta yuklanmaydi (`reloadOnOnline: false`), sinxron o'zi davom etadi.
+
 Dev bazada ekranlarni sinash uchun demo kitoblarni nashr qilish (nashr shartlarini chetlab o'tadi, faqat lokal bazada ishlaydi):
 
 ```bash
