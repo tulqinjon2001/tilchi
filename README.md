@@ -177,6 +177,10 @@ Darsning "Gapirish" bosqichida o'quvchi ovozini yozadi (ko'pi bilan 30 soniya). 
 
 **Qo'lsiz suhbat** (shu sahifadagi tugma): gapirib bo'lgach 3 soniya jim tursangiz, gap o'zi yuboriladi, javob brauzer ovozida o'qiladi va yana tinglanadi. Jimlik brauzerda ovoz balandligi bo'yicha aniqlanadi (`apps/web/src/lib/voice`); ovoz serverga faqat gap eshitilganda yuboriladi. AI gapirayotganda mikrofon tinglamaydi (gapini bo'lib bo'lmaydi). Taxminan 30 soniya hech narsa eshitilmasa yoki sahifa yashirilsa, rejim to'xtaydi. Shovqinli joyda va ba'zi telefonlarda sezgirlikni sozlash kerak bo'lishi mumkin.
 
+## Statistika
+
+`/admin/statistika` (faqat ADMIN), 7 yoki 30 kun: faol va yangi profillar, kunlik faollik, tugatilgan darslar, to'g'ri javoblar ulushi, har bir dars bo'yicha ochgan/boshlagan/tugatganlar va o'rtacha test balli, AI ishlatilishi. Faqat sonlar ko'rsatiladi (ism, telefon, javob matni va yozishmalar yo'q), xodim hisoblari hisobga olinmaydi. "Faol" degani shu kuni dars, mashq yoki takrorlash qilgan profil.
+
 ## AI limitlari
 
 Bir akkauntga bir kunda (Toshkent vaqti, barcha profillar birga): 100 ta AI xabari (dars yordamchisi, suhbat, so'z tanlash), 20 ta mashq to'plami, 100 ta ovozli xabar, 50 ta xato belgilash so'rovi. Gapirish mashqining 100 talik chegarasi alohida. Xato bilan tugagan so'rov sanalmaydi. O'zgartirish: `AI_LIMIT_MESSAGE`, `AI_LIMIT_PRACTICE`, `AI_LIMIT_VOICE`, `AI_LIMIT_TAGGING`. Admin paneldagi AI qoralama va sinovga chegara yo'q.

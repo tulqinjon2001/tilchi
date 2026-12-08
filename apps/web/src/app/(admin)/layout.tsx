@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/admin/daraja-testi", label: "Daraja testi", admin: false },
   { href: "/admin/sozlar", label: "So‘zlar", admin: false },
   { href: "/admin/tillar", label: "Tillar", admin: true },
+  { href: "/admin/statistika", label: "Statistika", admin: true },
 ];
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
