@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireStaff } from "./guard";
 import * as cat from "./catalog-admin";
+import * as placement from "./placement-admin";
 import * as st from "./structure";
 import { changeEditionStatus, createNewVersion } from "./editions";
 import type { PublishIssue } from "./publish-rules";
@@ -240,4 +241,14 @@ export async function runEvalAction(lessonId: string): Promise<{ error?: string;
     revalidatePath(aip(lessonId));
     return r.data;
   } catch (e) { return { error: aiError(e) }; }
+}
+
+// ----- placement test questions (staff) -----
+export async function savePlacementAction(id: string | null, _: FormState, fd: FormData): Promise<FormState> {
+  await requireStaff();
+  return done(await placement.savePlacementQuestion(id, fields(fd)), ["/admin/daraja-testi"]);
+}
+export async function deletePlacementAction(id: string, _: FormState): Promise<FormState> {
+  await requireStaff();
+  return done(await placement.deletePlacementQuestion(id), ["/admin/daraja-testi"]);
 }

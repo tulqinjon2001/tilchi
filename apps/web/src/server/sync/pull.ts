@@ -73,7 +73,7 @@ export async function pullState(profileId: string, since: Date | null, now = new
     learners: learners.map((l) => {
       const last = l.lastActiveOn?.toISOString().slice(0, 10) ?? null;
       const s = currentStreak({ streak: l.streakDays, freeze: l.streakFreeze, last }, dayOf(now));
-      return { id: l.id, languageCode: l.languageCode, level: l.level, xpTotal: l.xpTotal, streakDays: s.streak, streakFreeze: s.freeze };
+      return { id: l.id, languageCode: l.languageCode, level: l.level, xpTotal: l.xpTotal, streakDays: s.streak, streakFreeze: s.freeze, placed: l.placementAt !== null };
     }),
     dailyStats: dailyStats.map((s) => ({
       learnerId: s.learnerId, day: s.day.toISOString().slice(0, 10), xp: s.xp, cardsReviewed: s.cardsReviewed, minutes: s.minutes,

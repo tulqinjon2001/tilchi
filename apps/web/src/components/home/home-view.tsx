@@ -56,6 +56,17 @@ export function HomeView({ lang, profileId, name, goal, newPerDay }: { lang: str
         </div>
       </section>
 
+      {data && !data.learner?.placed && (
+        <Link href={`/${lang}/daraja`} className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5">
+          <IconTile icon="progress" tone="blue" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-extrabold">{t("placement")}</span>
+            <span className="block text-sm text-fg-muted">{t("placementHint")}</span>
+          </span>
+          <icons.arrowRight width={20} height={20} />
+        </Link>
+      )}
+
       {waiting > 0 && (
         <Link href={`/${lang}/takrorlash`} className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5">
           <IconTile icon="takrorlash" tone="orange" />

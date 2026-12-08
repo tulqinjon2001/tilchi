@@ -34,7 +34,9 @@
     "chooseBook": "Kitob tanlash",
     "waiting": "{n} ta soʻz takrorlashni kutmoqda",
     "lessonsDone": "{done} / {total} dars tugatildi",
-    "continueBook": "Davom etish"
+    "continueBook": "Davom etish",
+    "placement": "Darajangizni aniqlang",
+    "placementHint": "Qisqa test, soʻng mos kitob tavsiya qilamiz."
   },
   "nav": {
     "label": "Asosiy menyu",
@@ -133,7 +135,8 @@
     "dlOffline": "Internet yoʻq. Ulanganda qayta urining.",
     "dlAuth": "Qaytadan kiring.",
     "dlFail": "Yuklab boʻlmadi. Qayta urinib koʻring.",
-    "dlSaved": "Yuklangan: {date}"
+    "dlSaved": "Yuklangan: {date}",
+    "placement": "Darajangizni bilmaysizmi? Test topshiring"
   },
   "reader": {
     "loading": "Yuklanmoqda…",
@@ -262,7 +265,11 @@
     "books": "Kitoblarim",
     "achievements": "Yutuqlar: {n} / {total}",
     "earned": "Olingan: {date}",
-    "notYet": "Hali olinmagan"
+    "notYet": "Hali olinmagan",
+    "level": "Daraja: {level}",
+    "levelUnknown": "Darajangiz hali aniqlanmagan",
+    "takeTest": "Test topshirish",
+    "retest": "Qayta topshirish"
   },
   "settings": {
     "title": "Sozlamalar",
@@ -274,5 +281,29 @@
     "save": "Saqlash",
     "saved": "Saqlandi.",
     "failed": "Saqlab boʻlmadi. Internetni tekshiring."
+  },
+  "placement": {
+    "title": "Daraja testi",
+    "intro": "Savollar javobingizga qarab osonlashadi yoki qiyinlashadi, koʻpi bilan 15 ta. Bilmagan savolingizda taxmin qilmang, “Bilmayman” tugmasini bosing. Test uchun internet kerak.",
+    "start": "Boshlash",
+    "loading": "Yuklanmoqda…",
+    "question": "{n}-savol",
+    "answer": "Javob berish",
+    "dontKnow": "Bilmayman",
+    "yourLevel": "Sizning darajangiz",
+    "level_A0": "Endi boshlayapsiz.",
+    "level_A1": "Oddiy soʻz va gaplarni tushunasiz.",
+    "level_A2": "Kundalik mavzularda gaplasha olasiz.",
+    "level_B1": "Tanish mavzularda erkin muloqot qila olasiz.",
+    "level_B2": "Murakkab matn va suhbatlarni tushunasiz.",
+    "recommended": "Sizga mos kitoblar",
+    "noBooks": "Bu til uchun hozircha kitob yoʻq.",
+    "retake": "Qayta topshirish",
+    "restart": "Boshidan boshlash",
+    "error_offline": "Internet yoʻq. Ulanib, qayta urinib koʻring.",
+    "error_no_questions": "Bu til uchun test savollari hali tayyor emas.",
+    "error_restart": "Test savollari yangilandi. Boshidan boshlang.",
+    "error_failed": "Xatolik yuz berdi. Qayta urinib koʻring.",
+    "nearest": "Darajangizga aniq mos kitob hozircha yoʻq. Eng yaqinlari:"
   }
 }

@@ -10,6 +10,7 @@ export const metadata = { title: "Tilchi admin", robots: { index: false, follow:
 const LINKS = [
   { href: "/admin", label: "Kitoblar", admin: false },
   { href: "/admin/huquq-egalari", label: "Huquq egalari", admin: true },
+  { href: "/admin/daraja-testi", label: "Daraja testi", admin: false },
   { href: "/admin/sozlar", label: "So‘zlar", admin: false },
   { href: "/admin/tillar", label: "Tillar", admin: true },
 ];

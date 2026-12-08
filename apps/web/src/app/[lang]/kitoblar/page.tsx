@@ -21,6 +21,10 @@ export default async function BooksPage({ params, searchParams }: { params: Prom
         <p className="mt-1 font-medium text-fg-muted">{t("subtitle")}</p>
       </header>
 
+      <p className="text-sm">
+        <Link href={`/${lang}/daraja`} className="font-semibold text-brand-700 underline">{t("placement")}</Link>
+      </p>
+
       <nav aria-label={t("level")} className="flex flex-wrap gap-2">
         {[null, ...LEVELS].map((l) => (
           <Link key={l ?? "all"} href={l ? `?daraja=${l}` : `/${lang}/kitoblar`} aria-current={l === level ? "page" : undefined}

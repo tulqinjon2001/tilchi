@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { dayOf } from "@/lib/day";
 import { dayLabel, lastDays } from "@/lib/stats";
@@ -30,6 +31,11 @@ export function ProgressView({ lang, profileId, goal }: { lang: string; profileI
   return (
     <div className="space-y-5">
       <h1 className="text-title font-black">{t("title")}</h1>
+
+      <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
+        <p className="font-extrabold">{learner?.placed ? t("level", { level: learner.level }) : t("levelUnknown")}</p>
+        <Link href={`/${lang}/daraja`} className="btn btn-secondary">{learner?.placed ? t("retest") : t("takeTest")}</Link>
+      </div>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((s) => (

@@ -113,6 +113,10 @@ pnpm --filter @tilchi/db publish-demo          # nashr qilish
 pnpm --filter @tilchi/db publish-demo --undo   # qoralamaga qaytarish
 ```
 
+## Daraja testi
+
+`/{til}/daraja`: moslashuvchan test (A0–B2). A1 dan boshlanadi, har darajada 3 tagacha savol; o'tsa yuqoriga, o'tmasa pastga. Javoblarni server baholaydi (kalitlar klientga yuborilmaydi), natija o'quvchi darajasiga yoziladi va mos kitob tavsiya qilinadi. Test uchun internet kerak. Savollar `/admin/daraja-testi` da tahrirlanadi; har darajada kamida 3 ta savol bo'lsin.
+
 ## Fayllar
 
 - Ochiq (muqova, audio): `/api/media/...`, o'zgarmas va keshlanadi, Range qo'llab-quvvatlanadi.
