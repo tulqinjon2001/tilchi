@@ -1,9 +1,9 @@
 import { prisma } from "@tilchi/db";
-import { requireSession } from "@/server/auth/session";
+import { requireConsent } from "@/server/auth/session";
 import { ProfilePicker } from "./profile-picker";
 
 export default async function ProfilesPage() {
-  const session = await requireSession();
+  const session = await requireConsent();
   const profiles = await prisma.profile.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "asc" },

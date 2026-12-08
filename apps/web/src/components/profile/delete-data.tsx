@@ -45,6 +45,11 @@ function Confirm({ title, warning, expected, action, next }: {
   );
 }
 
+export function AccountDelete({ accountWord }: { accountWord: string }) {
+  const t = useTranslations("danger");
+  return <Confirm title={t("account")} warning={t("accountWarning")} expected={accountWord} action={deleteAccountAction} next="/kirish" />;
+}
+
 export function DeleteData({ profileName, accountWord }: { profileName: string; accountWord: string }) {
   const t = useTranslations("danger");
   return (
@@ -52,8 +57,7 @@ export function DeleteData({ profileName, accountWord }: { profileName: string; 
       <h2 id="danger" className="text-xl font-extrabold">{t("title")}</h2>
       <Confirm title={t("profile")} warning={t("profileWarning", { name: profileName })} expected={profileName}
         action={deleteProfileAction} next="/profillar" />
-      <Confirm title={t("account")} warning={t("accountWarning")} expected={accountWord}
-        action={deleteAccountAction} next="/kirish" />
+      <AccountDelete accountWord={accountWord} />
     </section>
   );
 }

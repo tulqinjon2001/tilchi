@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
@@ -117,7 +118,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
             </>
           )}
 
-          <p className="mt-6 text-center text-caption text-fg-subtle">{t("terms")}</p>
+          <p className="mt-6 text-center text-caption text-fg-subtle">{t.rich("terms", { link: (chunks) => <Link href="/maxfiylik" target="_blank" className="font-bold underline">{chunks}</Link> })}</p>
         </form>
       ) : (
         <form

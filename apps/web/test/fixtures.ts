@@ -1,4 +1,5 @@
 import { prisma } from "@tilchi/db";
+import { PRIVACY_VERSION } from "../src/lib/privacy";
 
 let n = 0;
 const uniq = (p: string) => `${p}-${Date.now()}-${++n}`;
@@ -8,9 +9,9 @@ const uniq = (p: string) => `${p}-${Date.now()}-${++n}`;
  * (server-only state). Lesson 1 has: an exercise (choice) step and a quiz step (2 items).
  */
 export async function makeWorld() {
-  const user = await prisma.user.create({ data: { name: "T", email: `${uniq("u")}@x.test` } });
+  const user = await prisma.user.create({ data: { name: "T", email: `${uniq("u")}@x.test`, consentVersion: PRIVACY_VERSION } });
   const profile = await prisma.profile.create({ data: { userId: user.id, name: "P", settings: {} } });
-  const otherUser = await prisma.user.create({ data: { name: "O", email: `${uniq("o")}@x.test` } });
+  const otherUser = await prisma.user.create({ data: { name: "O", email: `${uniq("o")}@x.test`, consentVersion: PRIVACY_VERSION } });
   const other = await prisma.profile.create({ data: { userId: otherUser.id, name: "Other", settings: {} } });
 
   const code = uniq("l").slice(0, 20);

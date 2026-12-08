@@ -271,3 +271,11 @@ export async function importLessonAction(editionId: string, _: FormState, fd: Fo
     return `${page}?${q}`;
   });
 }
+
+// ----- feedback from learners (admin) -----
+export async function markFeedbackAction(id: string, handled: boolean, _: FormState): Promise<FormState> {
+  await requireAdmin();
+  await prisma.feedback.updateMany({ where: { id }, data: { handledAt: handled ? new Date() : null } });
+  revalidatePath("/admin/fikrlar");
+  return {};
+}

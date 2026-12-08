@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@tilchi/db";
+import { hasConsent } from "../consent";
 import { auth } from "./index";
 
 export const PROFILE_COOKIE = "tilchi_profile";
@@ -23,8 +24,15 @@ export async function getCurrentProfile(userId: string) {
   return prisma.profile.findFirst({ where: { id, userId } });
 }
 
-export async function requireProfile() {
+/** Signed in and agreed to the current terms. */
+export async function requireConsent() {
   const session = await requireSession();
+  if (!(await hasConsent(session.user.id))) redirect("/rozilik");
+  return session;
+}
+
+export async function requireProfile() {
+  const session = await requireConsent();
   const profile = await getCurrentProfile(session.user.id);
   if (!profile) redirect("/profillar");
   return { session, profile };

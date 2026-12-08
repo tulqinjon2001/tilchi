@@ -65,7 +65,7 @@
     "resendIn": "Kodni qayta yuborish — {time}",
     "or": "yoki",
     "google": "Google orqali kirish",
-    "terms": "Davom etish orqali foydalanish shartlariga rozilik bildirasiz."
+    "terms": "Davom etish orqali <link>maxfiylik shartlari</link> bilan tanishganingizni bildirasiz."
   },
   "profiles": {
     "title": "Kim oʻrganadi?",
@@ -295,7 +295,8 @@
     "autoPronounce": "Javob ochilganda soʻzni avtomatik talaffuz qilish",
     "save": "Saqlash",
     "saved": "Saqlandi.",
-    "failed": "Saqlab boʻlmadi. Internetni tekshiring."
+    "failed": "Saqlab boʻlmadi. Internetni tekshiring.",
+    "privacy": "Maxfiylik shartlari"
   },
   "placement": {
     "title": "Daraja testi",
@@ -414,5 +415,25 @@
     "voice_limit": "Bugungi ovozli xabarlar chegarasiga yetdingiz. Yozib davom etishingiz mumkin.",
     "pickLimit": "Bugungi AI chegarasiga yetdingiz.",
     "handsFree_limit": "Bugungi ovozli xabarlar chegarasiga yetdingiz, qoʻlsiz suhbat toʻxtatildi."
+  },
+  "consent": {
+    "title": "Rozilik",
+    "subtitle": "Davom etishdan oldin hisob egasi (katta yoshli) tanishib chiqsin",
+    "stored": "Telefon raqami, profil nomi va oʻqish natijalari saqlanadi.",
+    "ai": "AI yordamchi va suhbatda yozilgan matn Google’ga, mikrofon ovozi Groq’ga yuboriladi. Bu xizmatlar chet elda boʻlishi mumkin.",
+    "delete": "Profil yoki hisobni istalgan vaqtda oʻchira olasiz.",
+    "read": "Maxfiylik shartlarini toʻliq oʻqish",
+    "agree": "Men 18 yoshdan kattaman va oʻzim yoki vasiyligimdagi bola uchun shu shartlarga roziman.",
+    "accept": "Roziman va davom etaman",
+    "refuse": "Rozi emasman, hisobdan chiqish"
+  },
+  "feedback": {
+    "title": "Fikr bildirish",
+    "label": "Nima yoqdi, nima ishlamadi yoki nima yetishmayapti?",
+    "send": "Yuborish",
+    "sent": "Rahmat, fikringiz yuborildi.",
+    "invalid": "Kamida 3 ta belgi yozing.",
+    "limit": "Bugun yetarlicha fikr yubordingiz. Ertaga davom eting.",
+    "failed": "Yuborib boʻlmadi. Internetni tekshiring."
   }
 }

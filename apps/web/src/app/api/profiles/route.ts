@@ -2,6 +2,7 @@ import { DEFAULT_SETTINGS } from "@/lib/settings";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@tilchi/db";
+import { hasConsent } from "@/server/consent";
 import { getSession } from "@/server/auth/session";
 
 const MAX_PROFILES = 6;
@@ -25,6 +26,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await hasConsent(session.user.id))) return NextResponse.json({ error: "consent" }, { status: 403 });
   const parsed = createSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
 

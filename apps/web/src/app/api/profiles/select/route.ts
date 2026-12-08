@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@tilchi/db";
+import { hasConsent } from "@/server/consent";
 import { getSession, PROFILE_COOKIE } from "@/server/auth/session";
 
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await hasConsent(session.user.id))) return NextResponse.json({ error: "consent" }, { status: 403 });
   const parsed = z.object({ profileId: z.string().min(1) }).safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
 

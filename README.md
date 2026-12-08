@@ -181,6 +181,26 @@ Darsning "Gapirish" bosqichida o'quvchi ovozini yozadi (ko'pi bilan 30 soniya). 
 
 `/admin/statistika` (faqat ADMIN), 7 yoki 30 kun: faol va yangi profillar, kunlik faollik, tugatilgan darslar, to'g'ri javoblar ulushi, har bir dars bo'yicha ochgan/boshlagan/tugatganlar va o'rtacha test balli, AI ishlatilishi. Faqat sonlar ko'rsatiladi (ism, telefon, javob matni va yozishmalar yo'q), xodim hisoblari hisobga olinmaydi. "Faol" degani shu kuni dars, mashq yoki takrorlash qilgan profil.
 
+## Maxfiylik, rozilik va fikr-mulohaza
+
+- `/maxfiylik` hammaga ochiq. Javobgar va aloqa `apps/web/.env.local` dagi `PRIVACY_OPERATOR`, `PRIVACY_CONTACT` dan olinadi; bo'sh bo'lsa sahifada "hali ko'rsatilmagan" chiqadi. **Matnni pilotdan oldin huquqshunosga ko'rsating.**
+- Hisob egasi `/rozilik` da rozi bo'lmaguncha profil yaratilmaydi va ochilmaydi, matn va ovoz AI xizmatlariga yuborilmaydi. Maxfiylik shartlari mazmunan o'zgarsa, `apps/web/src/lib/privacy.ts` dagi `PRIVACY_VERSION` ni yangilang: hammadan qayta so'raladi.
+- Fikr bildirish profil sahifasida (kuniga 10 tagacha), admin uchun `/admin/fikrlar`.
+
+## Zaxira nusxa
+
+```bash
+pnpm --filter @tilchi/db backup
+```
+
+Bazani (va `STORAGE_DRIVER=local` bo'lsa yuklangan fayllarni) `~/tilchi-backups` ga saqlaydi (`BACKUP_DIR`); 14 kundan eski nusxalarni o'chiradi (`BACKUP_KEEP_DAYS`). Papkada shaxsiy ma'lumot bor: uni bulut bilan sinxronlanadigan joyga qo'ymang. Serverda buni **har kuni** avtomatik ishga tushiring (cron yoki Task Scheduler) va nusxani boshqa diskka ham ko'chiring.
+
+Tiklash (avval bo'sh bazada sinab ko'ring):
+
+```bash
+pg_restore --clean --if-exists --no-owner -h <host> -p <port> -U <user> -d <baza> tilchi-....dump
+```
+
 ## AI limitlari
 
 Bir akkauntga bir kunda (Toshkent vaqti, barcha profillar birga): 100 ta AI xabari (dars yordamchisi, suhbat, so'z tanlash), 20 ta mashq to'plami, 100 ta ovozli xabar, 50 ta xato belgilash so'rovi. Gapirish mashqining 100 talik chegarasi alohida. Xato bilan tugagan so'rov sanalmaydi. O'zgartirish: `AI_LIMIT_MESSAGE`, `AI_LIMIT_PRACTICE`, `AI_LIMIT_VOICE`, `AI_LIMIT_TAGGING`. Admin paneldagi AI qoralama va sinovga chegara yo'q.
