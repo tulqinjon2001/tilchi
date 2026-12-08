@@ -7,7 +7,7 @@ import { WORDS_SYSTEM } from "./prompts";
 
 const MAX_WORDS = 8;
 const input = z.object({ lang: z.string().max(20), text: z.string().trim().min(1).max(3000) });
-const picked = z.object({ words: z.array(z.object({ word: z.string(), translation: z.string() })) });
+export const picked = z.object({ words: z.array(z.object({ word: z.string(), translation: z.string() })) });
 
 export type SuggestedWord = { word: string; translation: string };
 

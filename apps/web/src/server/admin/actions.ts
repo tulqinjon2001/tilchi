@@ -1,6 +1,8 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { prisma } from "@tilchi/db";
+import { importLesson } from "./import-lesson";
 import { requireAdmin, requireStaff } from "./guard";
 import * as cat from "./catalog-admin";
 import * as placement from "./placement-admin";
@@ -251,4 +253,21 @@ export async function savePlacementAction(id: string | null, _: FormState, fd: F
 export async function deletePlacementAction(id: string, _: FormState): Promise<FormState> {
   await requireStaff();
   return done(await placement.deletePlacementQuestion(id), ["/admin/daraja-testi"]);
+}
+
+// ----- lesson import from the source PDF (admin only, like the PDF) -----
+export async function importLessonAction(editionId: string, _: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const chapterId = String(fd.get("chapterId") ?? "");
+  // The chapter comes from the form: it must belong to the edition whose page this is.
+  if (!(await prisma.chapter.count({ where: { id: chapterId, editionId } }))) return { error: "Bob topilmadi" };
+  let r: Awaited<ReturnType<typeof importLesson>>;
+  try {
+    r = await importLesson(chapterId, Number(fd.get("from")), Number(fd.get("to")), getLlm());
+  } catch (e) { return { error: aiError(e) }; }
+  const page = `/admin/nashrlar/${editionId}/import`;
+  return done(r, [page, tz(editionId), `/admin/nashrlar/${editionId}`], (d) => {
+    const q = new URLSearchParams({ dars: d.lessonId, yangi: String(d.newWords), tashlandi: String(d.dropped), bor: d.knownWords.join(", ") });
+    return `${page}?${q}`;
+  });
 }

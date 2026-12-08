@@ -53,6 +53,7 @@ export async function conversationTurn(profileId: string, input: unknown, llm: C
     select: { title: true, words: { select: { word: { select: { lemma: true } } } } },
   });
   const system = buildConversationSystem({
+    code: lang,
     language: book.edition.book.language.name,
     level: learner?.level ?? "A0",
     topics: lessons.map((l) => l.title),

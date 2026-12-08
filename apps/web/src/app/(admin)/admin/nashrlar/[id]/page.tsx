@@ -95,6 +95,9 @@ export default async function EditionPage({ params }: { params: Promise<{ id: st
           <ActionForm action={setEditionSourceAction.bind(null, id)} submit="Saqlash">
             <UploadField label="PDF fayl" name="sourceFileUrl" kind="source" defaultValue={edition.sourceFileUrl} disabled={!editable} />
           </ActionForm>
+          {edition.sourceFileUrl && editable && (
+            <Link href={`/admin/nashrlar/${id}/import`} className="text-sm underline">PDF’dan dars tuzish →</Link>
+          )}
         </Section>
       )}
 

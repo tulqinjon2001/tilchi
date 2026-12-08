@@ -64,6 +64,7 @@ Haqiqiy parol va kalitlar faqat `packages/db/.env` va `apps/web/.env.local` ga y
 | `STORAGE_DRIVER` | web | `local` (standart, `apps/web/.storage`) yoki `r2` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | web | `STORAGE_DRIVER=r2` bo'lsa. Bucket **yopiq** bo'lsin: fayllar ilova orqali uzatiladi |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | web | AI qoralama, AI sinovi, dars yordamchisi, mashqlar, zaif mavzular va suhbat uchun (standart model `gemini-3.5-flash-lite`) |
+| `GEMINI_IMPORT_MODEL` | web | PDF sahifalaridan dars tuzish uchun (standart `gemini-3.5-flash`) |
 | `GROQ_API_KEY`, `STT_MODEL` | web | Gapirish mashqi va suhbatdagi ovoz uchun (standart model `whisper-large-v3`) |
 
 Telefon raqami faqat `+998` bilan qabul qilinadi. Dev rejimida SMS kodi server konsolida chiqadi.
@@ -90,6 +91,17 @@ pnpm test
 
 Integratsion testlar `DATABASE_URL` (muhit yoki `apps/web/.env.local`) dagi bazada vaqtinchalik schema yaratadi va oxirida o'chiradi, mavjud ma'lumotga tegmaydi. CI (`.github/workflows/ci.yml`) Postgres xizmati bilan ishlaydi.
 
+### AI sifat sinovi
+
+```bash
+pnpm --filter @tilchi/web eval            # hammasi, 5–8 daqiqa
+pnpm --filter @tilchi/web eval safety     # bitta to'plam: safety, conversation, practice, topics
+```
+
+Haqiqiy Gemini'ga murojaat qiladi (kvota sarflaydi), shuning uchun `test` va CI ichida emas. Xavfsizlik va so'z tanlash 100%, suhbat, mashq va xato mavzusi kamida 80% o'tishi kerak; natija `apps/web/evals/last-report.md` ga yoziladi. **AI ko'rsatmasi (`server/ai/prompts.ts`) yoki model o'zgarsa, qayta ishga tushiring.**
+
+Model javobi har safar har xil, bitta yurish kafolat emas. Mashq sifatini ham model baholaydi (kuchliroq baholovchi: `EVAL_JUDGE_MODEL`), shuning uchun u odam tekshiruvining o'rnini bosmaydi. Dars yordamchisining dars bo'yicha sifati admin paneldagi "AI sinovi" bilan tekshiriladi.
+
 ## Yangi kitob qo'shish
 
 Hammasi `/admin` dan:
@@ -106,6 +118,19 @@ Hammasi `/admin` dan:
 Nashr qilingan nashrni tahrirlab bo'lmaydi: **Yangi versiya yaratish** tugmasi nusxa ochadi (sinov natijalari saqlanadi), foydalanuvchilar esa eski nashrda davom etadi.
 
 O'quvchilarga ko'rinadigan joylar: `/{til}/kitoblar` (katalog) va `/{til}/kitoblar/{slug}` ("Kitob egasi" bloki bilan). Faqat nashr qilingan kitoblar chiqadi. Litsenziya, hujjat, manba fayl, AI qo'llanma va javob kalitlari ommaviy API'da yo'q (testlar bilan tekshiriladi).
+
+### PDF sahifalaridan dars qoralamasi
+
+Darsni qo'lda kiritish o'rniga (4–6-qadamlar) uni manba PDF'dan tuzdirish mumkin. Faqat **ADMIN**, nashr qoralama yoki tekshiruvda bo'lsin.
+
+1. Nashrga manba PDF yuklab saqlang va **Tuzilma** da bob qo'shing.
+2. Nashr sahifasida **PDF'dan dars tuzish**: bob va bitta darsning sahifalari (ko'pi bilan 10 ta; raqam PDF ko'ruvchidagidek).
+3. Bob oxiriga qoralama dars qo'shiladi: matn, o'zbekcha tushuntirish, yangi so'zlar, grammatika, gapirish, mashqlar va test. Lug'atda bor so'zning tarjimasi o'zgartirilmaydi.
+4. **Hammasini tekshiring.** Model tarjimada va savol tuzishda xato qiladi. Audio va rasmlar olinmaydi, kitob sahifasi (`pageRef`) bo'sh qoladi. Keyin AI qo'llanma va sinov odatdagidek.
+
+Faqat tanlangan sahifalar Google'ga (Gemini) yuboriladi; bepul kalitda Google ulardan o'z xizmatini yaxshilash uchun foydalanishi mumkin. Huquq egasining ruxsatisiz kitobni nashr qilmang.
+
+Sifat bitta rus tili darsligining bitta darsida sinab ko'rilgan.
 
 ## Yangi til qo'shish
 

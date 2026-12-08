@@ -57,14 +57,17 @@ export async function recentMistakes(enrollmentId: string, lessonId: string, tak
   });
 }
 
-const TOPICS: Record<string, readonly { tag: string; label: string }[]> = { en, ru };
+/** One mistake as the tagger sees it. */
+export const tagLine = (prompt: string, right: string, said: string) => `Topshiriq: ${prompt} | To‘g‘ri javob: ${right} | O‘quvchi javobi: ${said}`;
+
+export const TOPICS: Record<string, readonly { tag: string; label: string }[]> = { en, ru };
 /** Marks an answer that fits no topic, so it is not sent to the model again. */
 const NO_TOPIC = "other";
 const WINDOW_MS = 30 * 864e5;
 const TAG_BATCH = 20;
 const SHOWN = 5;
 
-const tagged = z.object({ results: z.array(z.object({ n: z.number(), tags: z.array(z.string()) })) });
+export const tagged = z.object({ results: z.array(z.object({ n: z.number(), tags: z.array(z.string()) })) });
 
 export type WeakTopic = { tag: string; label: string; count: number; editionId: string; lessonId: string; lessonTitle: string };
 
@@ -93,7 +96,7 @@ export async function weakTopics(profileId: string, languageCode: string, llm: L
     .filter((w) => !w.mistakeTags.length)
     .flatMap((w) => {
       const a = answered(steps, w);
-      return a ? [{ row: w, line: `Topshiriq: ${a.prompt} | To‘g‘ri javob: ${rightAnswer(a.item)} | O‘quvchi javobi: ${a.said}` }] : [];
+      return a ? [{ row: w, line: tagLine(a.prompt, rightAnswer(a.item), a.said) }] : [];
     })
     .slice(0, TAG_BATCH);
   if (llm && untagged.length) {

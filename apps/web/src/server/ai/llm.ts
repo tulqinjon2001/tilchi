@@ -5,7 +5,8 @@ import type { z } from "zod";
 /** The only thing the rest of the app knows about the model, so tests (and a later provider swap) stay easy. */
 export interface Llm {
   text(o: { system: string; prompt: string }): Promise<string>;
-  object<T>(o: { system: string; prompt: string; schema: z.ZodType<T> }): Promise<T>;
+  /** `file` is a PDF the model reads together with the prompt (textbook pages). */
+  object<T>(o: { system: string; prompt: string; schema: z.ZodType<T>; file?: Uint8Array }): Promise<T>;
 }
 
 export class AiNotConfigured extends Error {
@@ -20,13 +21,15 @@ export interface ChatLlm {
 }
 
 const TIMEOUT_MS = 90_000;
+/** Reading pages and writing a whole lesson takes much longer than a chat reply. */
+const FILE_TIMEOUT_MS = 240_000;
 /** Keeps one runaway reply from costing much. */
 const MAX_REPLY_TOKENS = 1500;
 
-function geminiModel() {
+function geminiModel(name = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite") {
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   if (!apiKey) throw new AiNotConfigured();
-  return createGoogleGenerativeAI({ apiKey })(process.env.GEMINI_MODEL || "gemini-3.5-flash-lite");
+  return createGoogleGenerativeAI({ apiKey })(name);
 }
 
 export function getChatLlm(): ChatLlm {
@@ -51,8 +54,18 @@ export function getLlm(): Llm {
       const r = await generateText({ model, system, prompt, abortSignal: AbortSignal.timeout(TIMEOUT_MS) });
       return r.text;
     },
-    async object({ system, prompt, schema }) {
-      const r = await generateText({ model, system, prompt, output: Output.object({ schema }), abortSignal: AbortSignal.timeout(TIMEOUT_MS) });
+    async object({ system, prompt, schema, file }) {
+      const output = Output.object({ schema });
+      const r = file
+        ? await generateText({
+            // Book import uses a stronger model than chat: the small one mistranslated words into Uzbek.
+            model: geminiModel(process.env.GEMINI_IMPORT_MODEL || "gemini-3.5-flash"),
+            system,
+            messages: [{ role: "user", content: [{ type: "file", data: file, mediaType: "application/pdf" }, { type: "text", text: prompt }] }],
+            output,
+            abortSignal: AbortSignal.timeout(FILE_TIMEOUT_MS),
+          })
+        : await generateText({ model, system, prompt, output, abortSignal: AbortSignal.timeout(TIMEOUT_MS) });
       return r.output as never;
     },
   };

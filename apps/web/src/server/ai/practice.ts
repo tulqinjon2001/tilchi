@@ -12,7 +12,7 @@ const MODE = "teacher";
 export const SET_SIZE = 5;
 
 /** Flat on purpose: models fill one simple shape far more reliably than a union of item kinds. */
-const generated = z.object({
+export const generated = z.object({
   items: z.array(z.object({
     kind: z.enum(["choice", "fill", "translate", "order"]),
     prompt: z.string(),

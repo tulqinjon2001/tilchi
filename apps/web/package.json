@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval": "vitest run --config vitest.evals.config.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.133",
@@ -23,6 +24,7 @@
     "dexie": "^4.4.7",
     "next": "^15.1.0",
     "next-intl": "^3.26.0",
+    "pdf-lib": "^1.17.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "serwist": "^9.6.0",
