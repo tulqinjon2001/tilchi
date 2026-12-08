@@ -317,7 +317,7 @@
     "tryAgain": "Yana bir urinib koʻring.",
     "score": "Moslik: {pct}%",
     "heard": "Eshitilgani:",
-    "privacy": "Yozuv matnga aylantirish uchun tashqi xizmatga (OpenAI) yuboriladi. Tilchi uni saqlamaydi, faqat matni va natijasini saqlaydi.",
+    "privacy": "Yozuv matnga aylantirish uchun tashqi xizmatga (Groq) yuboriladi. Tilchi uni saqlamaydi, faqat matni va natijasini saqlaydi.",
     "error_noMic": "Mikrofonga ruxsat berilmadi yoki mikrofon topilmadi.",
     "error_unsupported": "Bu brauzerda ovoz yozib boʻlmaydi.",
     "error_offline": "Tekshirish uchun internet kerak. Yozuvingizni eshitib koʻrishingiz mumkin.",

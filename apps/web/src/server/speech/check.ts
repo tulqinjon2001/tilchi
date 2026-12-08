@@ -8,7 +8,7 @@ import { fail, ok, parseInput, type Result } from "../admin/result";
 import { audioExtension, SttNotConfigured, whisper, type Transcribe } from "./stt";
 
 export const MAX_AUDIO_BYTES = 2_000_000;
-/** Each check costs money, so one account gets this many per learning day. */
+/** Each check uses the provider's paid or rate-limited quota, so one account gets this many per learning day. */
 export const DAILY_LIMIT = 100;
 
 const ids = z.object({ enrollmentId: z.string().max(64), lessonId: z.string().max(64), stepId: z.string().max(64) });

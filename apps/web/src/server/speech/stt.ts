@@ -8,15 +8,15 @@ const EXTENSION: Record<string, string> = { "audio/webm": "webm", "audio/ogg": "
 /** The provider reads the format from the file name. Null for formats we do not accept. */
 export const audioExtension = (type: string): string | null => EXTENSION[type.split(";")[0]!.trim().toLowerCase()] ?? null;
 
-/** OpenAI Whisper. The target sentence is deliberately not sent: it would bias what is "heard". */
+/** Whisper on Groq (an OpenAI-compatible endpoint). The target sentence is deliberately not sent: it would bias what is "heard". */
 export const whisper: Transcribe = async (audio, languageCode) => {
-  const key = process.env.OPENAI_API_KEY;
+  const key = process.env.GROQ_API_KEY;
   if (!key) throw new SttNotConfigured();
   const form = new FormData();
   form.set("file", audio, `speech.${audioExtension(audio.type) ?? "webm"}`);
-  form.set("model", process.env.STT_MODEL || "whisper-1");
+  form.set("model", process.env.STT_MODEL || "whisper-large-v3");
   if (/^[a-z]{2}$/.test(languageCode)) form.set("language", languageCode);
-  const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+  const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
     method: "POST",
     headers: { authorization: `Bearer ${key}` },
     body: form,
@@ -24,8 +24,8 @@ export const whisper: Transcribe = async (audio, languageCode) => {
   });
   if (!res.ok) {
     // Only status and code: provider error messages can echo part of the key.
-    const code = ((await res.json().catch(() => null)) as { error?: { code?: string } } | null)?.error?.code;
-    throw new Error(`transcription failed: ${res.status} ${code ?? ""}`);
+    const error = ((await res.json().catch(() => null)) as { error?: { code?: string; type?: string } } | null)?.error;
+    throw new Error(`transcription failed: ${res.status} ${error?.code ?? error?.type ?? ""}`);
   }
   return ((await res.json()) as { text: string }).text;
 };

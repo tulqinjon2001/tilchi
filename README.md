@@ -47,7 +47,7 @@ Haqiqiy parol va kalitlar faqat `packages/db/.env` va `apps/web/.env.local` ga y
 | `STORAGE_DRIVER` | web | `local` (standart, `apps/web/.storage`) yoki `r2` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | web | `STORAGE_DRIVER=r2` bo'lsa. Bucket **yopiq** bo'lsin: fayllar ilova orqali uzatiladi |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | web | AI qoralama va AI sinovi uchun (standart model `gemini-2.5-flash`) |
-| `OPENAI_API_KEY`, `STT_MODEL` | web | Gapirish mashqini tekshirish uchun (standart model `whisper-1`) |
+| `GROQ_API_KEY`, `STT_MODEL` | web | Gapirish mashqini tekshirish uchun (standart model `whisper-large-v3`) |
 
 Telefon raqami faqat `+998` bilan qabul qilinadi. Dev rejimida SMS kodi server konsolida chiqadi.
 
@@ -120,7 +120,7 @@ pnpm --filter @tilchi/db publish-demo --undo   # qoralamaga qaytarish
 
 ## Gapirish mashqi
 
-Darsning "Gapirish" bosqichida o'quvchi ovozini yozadi (ko'pi bilan 30 soniya). Server yozuvni OpenAI Whisper orqali matnga aylantirib, bosqichdagi gap bilan so'zma-so'z solishtiradi (80% dan o'tsa to'g'ri). Yozuv saqlanmaydi; matn va natija `AttemptLog` ga yoziladi. Har tekshiruv pullik, shuning uchun bir akkauntga kuniga 100 ta. Yozish va qayta eshitish internetsiz ham ishlaydi, tekshirish uchun internet kerak.
+Darsning "Gapirish" bosqichida o'quvchi ovozini yozadi (ko'pi bilan 30 soniya). Server yozuvni Groq'dagi Whisper orqali matnga aylantirib, bosqichdagi gap bilan so'zma-so'z solishtiradi (80% dan o'tsa to'g'ri). Yozuv saqlanmaydi; matn va natija `AttemptLog` ga yoziladi. Xizmat limiti cheklangan (yoki pullik), shuning uchun bir akkauntga kuniga 100 ta. Yozish va qayta eshitish internetsiz ham ishlaydi, tekshirish uchun internet kerak.
 
 ## Fayllar
 
