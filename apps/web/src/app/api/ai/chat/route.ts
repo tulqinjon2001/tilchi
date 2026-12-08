@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { chatHistory, chatTurn } from "@/server/ai/chat";
 import { AiNotConfigured, getChatLlm, type ChatLlm } from "@/server/ai/llm";
 import { apiError as error, ownProfile } from "@/server/ai/own-profile";
+import { streamReply } from "@/server/ai/stream-response";
 
 export async function GET(req: Request) {
   const query = Object.fromEntries(new URL(req.url).searchParams);
@@ -27,28 +28,5 @@ export async function POST(req: Request) {
   const r = await chatTurn(profile.id, body, llm);
   if (!r.ok) return error(r.error, r.error === "invalid" ? 400 : 403);
 
-  // Wait for the first piece, so a model failure is an error status and not an empty reply.
-  const reply = r.data;
-  let first: IteratorResult<string>;
-  try {
-    first = await reply.next();
-  } catch (e) {
-    console.error("assistant failed:", e instanceof Error ? e.message : e);
-    return error("ai_failed", 502);
-  }
-  if (first.done) return error("ai_failed", 502);
-
-  const encoder = new TextEncoder();
-  const stream = new ReadableStream<Uint8Array>({
-    start: (c) => c.enqueue(encoder.encode(first.value)),
-    async pull(c) {
-      const next = await reply.next();
-      if (next.done) c.close();
-      else c.enqueue(encoder.encode(next.value));
-    },
-    async cancel() {
-      await reply.return(undefined);
-    },
-  });
-  return new Response(stream, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  return streamReply(r.data, "assistant");
 }

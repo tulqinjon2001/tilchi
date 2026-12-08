@@ -368,5 +368,33 @@
     "practiceMaking": "Tuzilmoqda…",
     "practiceFailed": "Mashq tuzib boʻlmadi. Birozdan keyin qayta urinib koʻring.",
     "solution": "Toʻgʻri javob: {answer}"
+  },
+  "conversation": {
+    "title": "AI suhbat",
+    "new": "Yangi suhbat",
+    "empty": "Oʻrganayotgan tilingizda yozing yoki mikrofonga gapiring. Boshlash uchun:",
+    "message": "Xabaringizni yozing",
+    "record": "Mikrofon orqali aytish",
+    "stopRecording": "Yozishni toʻxtatish",
+    "listening": "Gapiring (koʻpi bilan 30 soniya)…",
+    "transcribing": "Matnga aylantirilmoqda…",
+    "voice_noMic": "Mikrofonga ruxsat berilmadi yoki mikrofon topilmadi.",
+    "voice_unsupported": "Bu brauzerda ovoz yozib boʻlmaydi.",
+    "voice_failed": "Ovozni matnga aylantirib boʻlmadi. Qayta urinib koʻring.",
+    "voice_nothing": "Ovoz eshitilmadi. Qayta urinib koʻring.",
+    "listen": "Tinglash",
+    "pickWords": "Soʻzlarini olish",
+    "picking": "Tanlanmoqda…",
+    "pickFailed": "Soʻzlarni ajratib boʻlmadi.",
+    "noWords": "Yangi soʻz topilmadi.",
+    "add": "Qoʻshish",
+    "addWord": "{word} soʻzini lugʻatga qoʻshish",
+    "added": "Qoʻshildi",
+    "duplicate": "Lugʻatda bor",
+    "retry": "Qayta urinish",
+    "offline": "AI suhbat internet bilan ishlaydi.",
+    "privacy": "Matn Google’ning Gemini xizmatiga, ovoz esa matnga aylantirish uchun Groq’ga yuboriladi. Shaxsiy maʼlumot aytmang. AI xato qilishi mumkin.",
+    "needBook": "Suhbat sizning darajangiz va oʻtgan soʻzlaringizga moslashadi. Avval shu tilda bitta kitobni boshlang.",
+    "chooseBook": "Kitob tanlash"
   }
 }

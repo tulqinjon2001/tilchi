@@ -24,7 +24,7 @@ export async function unlockedLesson(profileId: string, enrollmentId: string, le
 const latestSession = (enrollmentId: string, lessonId: string) =>
   prisma.aiSession.findFirst({ where: { enrollmentId, lessonId, mode: MODE }, orderBy: { createdAt: "desc" }, select: { id: true } });
 
-const messagesOf = async (sessionId: string, take: number): Promise<ChatMessage[]> => {
+export const messagesOf = async (sessionId: string, take: number): Promise<ChatMessage[]> => {
   const rows = await prisma.aiMessage.findMany({
     where: { sessionId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take, select: { role: true, content: true },
   });
@@ -39,10 +39,7 @@ export async function chatHistory(profileId: string, input: unknown): Promise<Re
   return ok(session ? await messagesOf(session.id, 100) : []);
 }
 
-/**
- * One question to the lesson assistant. The reply is yielded as it arrives and saved when the
- * stream ends (also when the learner leaves midway). A question that got no reply is not kept.
- */
+/** One question to the lesson assistant. */
 export async function chatTurn(profileId: string, input: unknown, llm: ChatLlm): Promise<Result<AsyncGenerator<string>>> {
   const p = parseInput(chatInput, input);
   if (!p.ok) return fail("invalid");
@@ -59,8 +56,16 @@ export async function chatTurn(profileId: string, input: unknown, llm: ChatLlm):
 
   const session = (await latestSession(enrollmentId, lessonId))
     ?? (await prisma.aiSession.create({ data: { enrollmentId, lessonId, mode: MODE }, select: { id: true } }));
-  const history = await messagesOf(session.id, HISTORY);
-  const question = await prisma.aiMessage.create({ data: { sessionId: session.id, role: "user", content: message }, select: { id: true } });
+  return ok(await replyInSession(session.id, system, message, llm));
+}
+
+/**
+ * Add a message to a conversation and answer it. The reply is yielded as it arrives and saved when
+ * the stream ends (also when the learner leaves midway). A message that got no reply is not kept.
+ */
+export async function replyInSession(sessionId: string, system: string, message: string, llm: ChatLlm): Promise<AsyncGenerator<string>> {
+  const history = await messagesOf(sessionId, HISTORY);
+  const question = await prisma.aiMessage.create({ data: { sessionId, role: "user", content: message }, select: { id: true } });
 
   async function* reply() {
     let text = "";
@@ -70,9 +75,9 @@ export async function chatTurn(profileId: string, input: unknown, llm: ChatLlm):
         yield chunk;
       }
     } finally {
-      if (text) await prisma.aiMessage.create({ data: { sessionId: session.id, role: "assistant", content: text } });
+      if (text) await prisma.aiMessage.create({ data: { sessionId, role: "assistant", content: text } });
       else await prisma.aiMessage.delete({ where: { id: question.id } });
     }
   }
-  return ok(reply());
+  return reply();
 }

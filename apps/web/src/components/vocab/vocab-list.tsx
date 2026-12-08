@@ -92,7 +92,7 @@ export function VocabList({ lang, profileId }: { lang: string; profileId: string
                   {status !== "new" && <span>{wait <= 0 ? t("dueNow") : t("dueIn", { time: shortDuration(wait) })}</span>}
                 </p>
               </div>
-              {c.source === "manual" && (
+              {(c.source === "manual" || c.source === "ai") && (
                 <button type="button" disabled={!online} onClick={() => void remove(c)} aria-label={t("delete", { word: cardFront(c) })}
                   className="grid size-11 shrink-0 place-items-center rounded-full text-fg-subtle enabled:hover:bg-danger-soft enabled:hover:text-danger-soft-fg disabled:opacity-40">✕</button>
               )}

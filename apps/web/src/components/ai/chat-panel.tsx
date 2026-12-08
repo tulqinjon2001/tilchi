@@ -1,80 +1,21 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { icons } from "@/components/icons";
 import { Markdown } from "@/components/player/markdown";
-import { useOnline } from "@/lib/use-online";
+import { useChat } from "./use-chat";
 
-type Message = { role: "user" | "assistant"; content: string };
-type Problem = "failed" | "not_configured";
 const SUGGESTIONS = ["suggestExplain", "suggestExamples", "suggestMistakes"] as const;
 
 /** The lesson assistant. Online only: the model runs on the server side of the app. */
 export function ChatPanel({ profileId, enrollmentId, lessonId }: { profileId: string; enrollmentId: string; lessonId: string }) {
   const t = useTranslations("assistant");
-  const online = useOnline();
-  const [messages, setMessages] = useState<Message[] | null>(null);
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const { online, messages, draft, setDraft, busy, problem, send } = useChat("/api/ai/chat", { profileId, enrollmentId, lessonId });
   const list = useRef<HTMLDivElement>(null);
-  const abort = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    if (!online) return;
-    let stale = false;
-    void fetch(`/api/ai/chat?${new URLSearchParams({ profileId, enrollmentId, lessonId })}`)
-      .then((r) => (r.ok ? (r.json() as Promise<{ messages: Message[] }>) : { messages: [] }))
-      .catch(() => ({ messages: [] }))
-      // Never overwrite a conversation that has already started on screen.
-      .then((r) => { if (!stale) setMessages((m) => m ?? r.messages); });
-    return () => { stale = true; };
-  }, [profileId, enrollmentId, lessonId, online]);
-
-  // Leaving the lesson stops the reply; the server keeps what it had written.
-  useEffect(() => () => abort.current?.abort(), []);
 
   useEffect(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
   }, [messages, busy]);
-
-  async function send(text: string) {
-    const question = text.trim();
-    if (!question || busy || !online) return;
-    const before = messages ?? [];
-    const asked: Message[] = [...before, { role: "user", content: question }];
-    setMessages(asked);
-    setDraft("");
-    setProblem(null);
-    setBusy(true);
-    abort.current = new AbortController();
-    let reply = "";
-    try {
-      const res = await fetch("/api/ai/chat", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ profileId, enrollmentId, lessonId, message: question }),
-        signal: abort.current.signal,
-      });
-      if (!res.ok || !res.body) {
-        const { error } = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(error);
-      }
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-      for (let part = await reader.read(); !part.done; part = await reader.read()) {
-        reply += part.value;
-        setMessages([...asked, { role: "assistant", content: reply }]);
-      }
-    } catch (e) {
-      if (abort.current.signal.aborted) return;
-      setProblem(e instanceof Error && e.message === "not_configured" ? "not_configured" : "failed");
-      if (!reply) {
-        setMessages(before);
-        setDraft(question); // so it can simply be sent again
-      }
-    }
-    setBusy(false);
-  }
 
   const submit = (e: FormEvent) => { e.preventDefault(); void send(draft); };
 

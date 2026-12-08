@@ -1,12 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { SpeechResult } from "@/lib/speech/compare";
+import { MAX_RECORD_SECONDS, useRecorder, type RecordProblem } from "@/lib/voice-recorder";
 import type { Where } from "./graded";
 
-const MAX_SECONDS = 30;
-type Phase = "idle" | "starting" | "recording" | "checking";
-type Problem = "noMic" | "unsupported" | "offline" | "limit" | "failed";
+type Problem = RecordProblem | "offline" | "limit" | "failed";
 
 /**
  * Record, play back, and have the server compare it with the target sentence. Recording and
@@ -14,61 +13,26 @@ type Problem = "noMic" | "unsupported" | "offline" | "limit" | "failed";
  */
 export function SpeakCheck({ profileId, enrollmentId, lessonId, stepId, lang }: Omit<Where, "db"> & { lang: string }) {
   const t = useTranslations("speak");
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [checking, setChecking] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [result, setResult] = useState<SpeechResult | null>(null);
   const [mine, setMine] = useState<string | null>(null);
-  const recorder = useRef<MediaRecorder | null>(null);
-  const gone = useRef(false);
-
-  // Leaving the step releases the microphone and sends nothing.
-  useEffect(() => {
-    gone.current = false;
-    return () => {
-      gone.current = true;
-      if (recorder.current?.state === "recording") recorder.current.stop();
-    };
-  }, []);
+  const recorder = useRecorder((audio) => {
+    setMine(URL.createObjectURL(audio));
+    void check(audio);
+  });
+  const phase = checking ? "checking" : recorder.state;
   useEffect(() => () => { if (mine) URL.revokeObjectURL(mine); }, [mine]);
 
   async function start() {
     setProblem(null);
     setResult(null);
-    if (!navigator.mediaDevices || typeof MediaRecorder === "undefined") return setProblem("unsupported");
-    setPhase("starting");
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      setPhase("idle");
-      return setProblem("noMic");
-    }
-    const release = () => stream.getTracks().forEach((track) => track.stop());
-    if (gone.current) return release();
-
-    const chunks: Blob[] = [];
-    const rec = new MediaRecorder(stream, { audioBitsPerSecond: 64_000 });
-    recorder.current = rec;
-    const timer = setTimeout(() => rec.state === "recording" && rec.stop(), MAX_SECONDS * 1000);
-    rec.ondataavailable = (e) => chunks.push(e.data);
-    rec.onstop = () => {
-      clearTimeout(timer);
-      release();
-      if (gone.current) return;
-      const audio = new Blob(chunks, { type: rec.mimeType });
-      setMine(URL.createObjectURL(audio));
-      void check(audio);
-    };
-    rec.start();
-    setPhase("recording");
+    setProblem(await recorder.start());
   }
 
   async function check(audio: Blob) {
-    if (!navigator.onLine) {
-      setPhase("idle");
-      return setProblem("offline");
-    }
-    setPhase("checking");
+    if (!navigator.onLine) return setProblem("offline");
+    setChecking(true);
     const form = new FormData();
     for (const [k, v] of Object.entries({ profileId, enrollmentId, lessonId, stepId })) form.set(k, v);
     form.set("audio", audio, "speech");
@@ -79,14 +43,14 @@ export function SpeakCheck({ profileId, enrollmentId, lessonId, stepId, lang }: 
     } catch {
       setProblem("offline");
     }
-    setPhase("idle");
+    setChecking(false);
   }
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         {phase === "recording" ? (
-          <button type="button" className="btn btn-primary" onClick={() => recorder.current?.stop()}>
+          <button type="button" className="btn btn-primary" onClick={recorder.stop}>
             <span aria-hidden="true" className="size-3 animate-pulse rounded-sm bg-current" />
             {t("stop")}
           </button>
@@ -95,7 +59,7 @@ export function SpeakCheck({ profileId, enrollmentId, lessonId, stepId, lang }: 
             {phase === "checking" ? t("checking") : result || mine ? t("again") : t("record")}
           </button>
         )}
-        {phase === "recording" && <span role="status" className="text-sm font-semibold text-fg-muted">{t("listening", { n: MAX_SECONDS })}</span>}
+        {phase === "recording" && <span role="status" className="text-sm font-semibold text-fg-muted">{t("listening", { n: MAX_RECORD_SECONDS })}</span>}
       </div>
 
       {mine && phase !== "recording" && (

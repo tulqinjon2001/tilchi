@@ -146,6 +146,8 @@ Darsning "Gapirish" bosqichida o'quvchi ovozini yozadi (ko'pi bilan 30 soniya). 
 
 **Zaif mavzular** (progress sahifasi): oxirgi 30 kundagi xato javoblar grammatika mavzulariga ajratiladi va eng ko'p xato qilingan 5 tasi darsga havola bilan ko'rsatiladi. Mavzular ro'yxati `packages/lang-packs/{en,ru}` da; teg nomi bazada saqlanadi, shuning uchun uni o'zgartirmang. Belgilash sahifa ochilganda bajariladi (bir ochilishda 20 tagacha xato). Faqat mashq va tinglash qadamlari hisoblanadi, quiz va AI tuzgan mashqlar emas.
 
+**AI suhbat** (`/{til}/suhbat`): o'quvchi darajasi va ochilgan darslaridagi so'zlarga mos erkin suhbat, matn yoki mikrofon orqali. Shu tilda boshlangan kitob kerak. Aytilgan gap avval yozuv maydoniga tushadi, o'quvchi ko'rib yuboradi. Javobni brauzer ovozida tinglash va undagi so'zlarni lug'atga qo'shish mumkin (manba `ai`). Ovoz Groq'ga, matn Gemini'ga yuboriladi; ovoz saqlanmaydi, yozishma saqlanadi. Hozircha suhbat va ovoz so'rovlariga kunlik chegara yo'q.
+
 ## Fayllar
 
 - Ochiq (muqova, audio): `/api/media/...`, o'zgarmas va keshlanadi, Range qo'llab-quvvatlanadi.
