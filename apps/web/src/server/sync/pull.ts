@@ -32,7 +32,10 @@ export async function pullState(profileId: string, since: Date | null, now = new
         edition: {
           select: {
             book: { select: { title: true, slug: true, languageCode: true } },
-            chapters: { select: { _count: { select: { lessons: { where: { status: "PUBLISHED" } } } } } },
+            chapters: {
+              orderBy: { order: "asc" },
+              select: { title: true, lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" }, select: { id: true, title: true } } },
+            },
           },
         },
       },
@@ -59,7 +62,8 @@ export async function pullState(profileId: string, since: Date | null, now = new
     enrollments: enrollments.map((e) => ({
       id: e.id, editionId: e.editionId, startedAt: e.startedAt.toISOString(), completedAt: iso(e.completedAt),
       book: e.edition.book,
-      lessons: e.edition.chapters.reduce((n, c) => n + c._count.lessons, 0),
+      lessons: e.edition.chapters.reduce((n, c) => n + c.lessons.length, 0),
+      outline: e.edition.chapters,
     })),
     lessonProgress: lessonProgress.map((p) => ({
       id: p.id, enrollmentId: p.enrollmentId, lessonId: p.lessonId, stepIndex: p.stepIndex,

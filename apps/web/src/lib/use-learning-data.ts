@@ -29,6 +29,14 @@ export function useLearningData(profileId: string, lang: string) {
     const books = enrollments.map((e) => ({
       editionId: e.editionId, title: e.book.title, total: e.lessons ?? 0,
       done: progress.filter((p) => p.enrollmentId === e.id && p.completedAt).length,
+      // Only chapters with a taken quiz, and only those lessons.
+      results: (e.outline ?? []).flatMap((c) => {
+        const lessons = c.lessons.flatMap((l) => {
+          const p = progress.find((x) => x.enrollmentId === e.id && x.lessonId === l.id);
+          return p?.bestScore == null ? [] : [{ id: l.id, title: l.title, score: p.bestScore, passed: !!p.completedAt }];
+        });
+        return lessons.length ? [{ title: c.title, lessons }] : [];
+      }),
     }));
     return {
       learner,

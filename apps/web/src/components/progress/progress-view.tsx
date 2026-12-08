@@ -58,6 +58,24 @@ export function ProgressView({ lang, profileId, goal }: { lang: string; profileI
               <div className="h-2 overflow-hidden rounded-full bg-surface-sunken">
                 <div className="h-full rounded-full bg-primary" style={{ width: `${b.total ? (b.done / b.total) * 100 : 0}%` }} />
               </div>
+              {b.results.length > 0 && (
+                <details className="pt-1">
+                  <summary className="cursor-pointer text-sm font-bold text-primary-soft-fg">{t("results")}</summary>
+                  {b.results.map((c) => (
+                    <div key={c.title} className="mt-2">
+                      <p className="text-sm font-extrabold text-fg-muted">{c.title}</p>
+                      <ul>
+                        {c.lessons.map((l) => (
+                          <li key={l.id} className="flex justify-between gap-3 py-1">
+                            <span className="min-w-0 truncate">{l.title}</span>
+                            <span className={`shrink-0 font-bold ${l.passed ? "text-success" : "text-danger"}`}>{Math.round(l.score * 100)}%</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </details>
+              )}
             </div>
           ))}
         </section>

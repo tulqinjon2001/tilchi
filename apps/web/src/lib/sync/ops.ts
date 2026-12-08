@@ -74,6 +74,7 @@ export interface PullPayload {
     id: string; editionId: string; startedAt: string; completedAt: string | null;
     book?: { title: string; slug: string; languageCode: string };
     lessons?: number; // published lessons in the edition
+    outline?: { title: string; lessons: { id: string; title: string }[] }[];
   }[];
   achievements: {
     catalog: { code: string; title: string; description: string }[];

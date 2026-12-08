@@ -1,7 +1,9 @@
 import { getTranslations } from "next-intl/server";
+import { DeleteData } from "@/components/profile/delete-data";
 import { SettingsForm } from "@/components/profile/settings-form";
 import { readSettings } from "@/lib/settings";
 import { requireProfile } from "@/server/auth/session";
+import { ACCOUNT_CONFIRM } from "@/server/profile/delete";
 
 export default async function ProfilePage() {
   const t = await getTranslations("settings");
@@ -13,6 +15,7 @@ export default async function ProfilePage() {
         <p className="text-fg-muted">{profile.name}</p>
       </header>
       <SettingsForm initial={readSettings(profile.settings)} />
+      <DeleteData profileName={profile.name} accountWord={ACCOUNT_CONFIRM} />
     </div>
   );
 }

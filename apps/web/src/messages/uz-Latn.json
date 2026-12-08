@@ -208,7 +208,9 @@
     "sessionDone": "Barakalla! {n} ta javob berdingiz.",
     "nothingDue": "Hozir takrorlanadigan soʻz yoʻq",
     "nextIn": "Keyingi kartochkagacha: {time}.",
-    "comeTomorrow": "Ertaga yangi soʻzlar bilan qayting."
+    "comeTomorrow": "Ertaga yangi soʻzlar bilan qayting.",
+    "fromWord": "Soʻzdan tarjimaga",
+    "fromTranslation": "Tarjimadan soʻzga"
   },
   "vocab": {
     "title": "Lugʻat",
@@ -269,7 +271,8 @@
     "level": "Daraja: {level}",
     "levelUnknown": "Darajangiz hali aniqlanmagan",
     "takeTest": "Test topshirish",
-    "retest": "Qayta topshirish"
+    "retest": "Qayta topshirish",
+    "results": "Test natijalari"
   },
   "settings": {
     "title": "Sozlamalar",
@@ -323,5 +326,15 @@
     "error_offline": "Tekshirish uchun internet kerak. Yozuvingizni eshitib koʻrishingiz mumkin.",
     "error_limit": "Bugungi tekshirishlar chegarasiga yetdingiz. Ertaga davom eting.",
     "error_failed": "Tekshirib boʻlmadi. Birozdan keyin qayta urinib koʻring."
+  },
+  "danger": {
+    "title": "Maʼlumotni oʻchirish",
+    "profile": "Shu profilni oʻchirish",
+    "profileWarning": "“{name}” profilining darslari, soʻzlari, XP va yutuqlari butunlay oʻchadi. Qaytarib boʻlmaydi.",
+    "account": "Hisobni oʻchirish",
+    "accountWarning": "Hisobingiz va undagi barcha profillar butunlay oʻchadi. Qaytarib boʻlmaydi.",
+    "type": "Tasdiqlash uchun yozing: {word}",
+    "staff": "Xodim hisobini faqat administrator oʻchiradi.",
+    "failed": "Oʻchirib boʻlmadi. Internetni tekshirib, qayta urinib koʻring."
   }
 }

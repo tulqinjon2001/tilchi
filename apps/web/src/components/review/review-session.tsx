@@ -21,6 +21,9 @@ const RATINGS: { value: RatingValue; key: "again" | "hard" | "good" | "easy"; to
   { value: 4, key: "easy", tone: "bg-info-soft text-info-soft-fg" },
 ];
 
+/** Meta key: ask for the word from its translation instead (per device). */
+const REVERSE = "review:reverse";
+
 /** Spaced repetition from the device database: instant, and the same with or without a network. */
 export function ReviewSession({ lang, profileId, newPerDay, autoPronounce }: {
   lang: string; profileId: string; newPerDay: number; autoPronounce: boolean;
@@ -43,13 +46,15 @@ export function ReviewSession({ lang, profileId, newPerDay, autoPronounce }: {
     const cards = await db.cards.where("learnerId").equals(learner.id).toArray();
     const key = `new:${learner.id}:${dayOf(new Date())}`;
     const introduced = ((await db.meta.get(key))?.value as string[] | undefined) ?? [];
-    return { learnerId: learner.id, cards, key, introduced };
+    const reverse = (await db.meta.get(REVERSE))?.value === true;
+    return { learnerId: learner.id, cards, key, introduced, reverse };
   }, [db, lang]);
   useStudyTime(db, data?.learnerId);
 
   const now = new Date();
   const queue = data ? buildQueue(data.cards, now, newPerDay - data.introduced.length) : null;
   const card = queue?.next ?? null;
+  const reverse = data?.reverse ?? false;
   const finished = !!queue && !card;
 
   // Send the session's answers as soon as it is over (the background loop also does).
@@ -94,6 +99,11 @@ export function ReviewSession({ lang, profileId, newPerDay, autoPronounce }: {
     <header className="flex flex-wrap items-baseline justify-between gap-2">
       <h1 className="text-title font-black">{t("title")}</h1>
       {queue && !finished && <p className="text-sm font-bold text-fg-muted">{t("left", { due: queue.due, fresh: queue.fresh })}</p>}
+      {data && !finished && (
+        <button type="button" className="btn btn-secondary w-full sm:w-auto" onClick={() => { setShown(false); void db.meta.put({ key: REVERSE, value: !reverse }); }}>
+          ⇄ {reverse ? t("fromTranslation") : t("fromWord")}
+        </button>
+      )}
     </header>
   );
 
@@ -117,11 +127,13 @@ export function ReviewSession({ lang, profileId, newPerDay, autoPronounce }: {
       {header}
       <section className="card flex min-h-72 flex-col items-center justify-center gap-4 p-6 text-center">
         {card.state === 0 && <p className="rounded-full bg-primary-soft px-3 py-1 text-sm font-bold text-primary-soft-fg">{t("newWord")}</p>}
-        <p lang={lang} className="text-flashcard font-black break-words">{cardFront(card)}</p>
-        <SpeakButton text={cardFront(card)} audioUrl={card.word?.audioUrl} lang={lang} />
+        <p lang={reverse ? undefined : lang} className="text-flashcard font-black break-words">{reverse ? cardBack(card) : cardFront(card)}</p>
+        {/* Reversed, the word is the answer: hearing it early would give it away. */}
+        {!reverse && <SpeakButton text={cardFront(card)} audioUrl={card.word?.audioUrl} lang={lang} />}
         {shown && (
           <div className="w-full space-y-2 border-t pt-4">
-            <p className="text-title font-extrabold">{cardBack(card)}</p>
+            <p lang={reverse ? lang : undefined} className="text-title font-extrabold">{reverse ? cardFront(card) : cardBack(card)}</p>
+            {reverse && <div className="flex justify-center"><SpeakButton text={cardFront(card)} audioUrl={card.word?.audioUrl} lang={lang} /></div>}
             {card.word?.example && <p lang={lang} className="text-fg-muted">{card.word.example}</p>}
           </div>
         )}
