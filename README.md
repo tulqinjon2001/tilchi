@@ -29,7 +29,7 @@ Asosiy g'oyalar:
 | `/{til}/takrorlash` | Kartochkalar | ha |
 | `/{til}/lugat` | Lug'at | ha (qo'shish va o'chirish yo'q) |
 | `/{til}/progress` | Natijalar va yutuqlar | ha |
-| `/profil` | Sozlamalar | yo'q |
+| `/profil` | Sozlamalar, profil yoki hisobni o'chirish (xodim hisobi o'zini o'chira olmaydi) | yo'q |
 
 "Internetsiz" sahifalar production build'da, ilova bir marta internet bilan ochilgandan keyin ishlaydi.
 
@@ -62,7 +62,7 @@ Haqiqiy parol va kalitlar faqat `packages/db/.env` va `apps/web/.env.local` ga y
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | web | Ixtiyoriy; bo'lmasa Google tugmasi yashirinadi |
 | `STORAGE_DRIVER` | web | `local` (standart, `apps/web/.storage`) yoki `r2` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | web | `STORAGE_DRIVER=r2` bo'lsa. Bucket **yopiq** bo'lsin: fayllar ilova orqali uzatiladi |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | web | AI qoralama va AI sinovi uchun (standart model `gemini-2.5-flash`) |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | web | AI qoralama, AI sinovi va dars yordamchisi uchun (standart model `gemini-3.5-flash-lite`) |
 | `GROQ_API_KEY`, `STT_MODEL` | web | Gapirish mashqini tekshirish uchun (standart model `whisper-large-v3`) |
 
 Telefon raqami faqat `+998` bilan qabul qilinadi. Dev rejimida SMS kodi server konsolida chiqadi.
@@ -117,7 +117,7 @@ O'quvchilarga ko'rinadigan joylar: `/{til}/kitoblar` (katalog) va `/{til}/kitobl
 
 `/{til}/oqish?nashr={id}&dars={id}`: dars bosqichlari, mundarija, mashq va yakuniy test. Dars tanlovi manzil parametrida turadi, shunda keshlangan bitta sahifa hamma darsni internetsiz ochadi.
 
-`/{til}/takrorlash`: FSRS kartochkalari. Darsning "Yangi so'zlar" bosqichiga yetilganda (yoki dars tugatilganda) server so'zlarni kartochkaga aylantiradi; kunlik yangi so'z limiti profil sozlamasidan olinadi (standart 10). Internetsiz ham ishlaydi.
+`/{til}/takrorlash`: FSRS kartochkalari. Darsning "Yangi so'zlar" bosqichiga yetilganda (yoki dars tugatilganda) server so'zlarni kartochkaga aylantiradi; kunlik yangi so'z limiti profil sozlamasidan olinadi (standart 10). Internetsiz ham ishlaydi. Yo'nalishni almashtirish mumkin (so'zdan tarjimaga yoki aksincha).
 
 `/{til}/lugat`: o'quvchining so'zlari, holati, qidiruv va talaffuz (internetsiz ham). Qo'lda so'z qo'shish va o'chirish `/api/cards` orqali, faqat internet borida: `/api/sync` ning yozish yuzasi ataylab kengaytirilmagan.
 
@@ -137,6 +137,10 @@ pnpm --filter @tilchi/db publish-demo --undo   # qoralamaga qaytarish
 ## Gapirish mashqi
 
 Darsning "Gapirish" bosqichida o'quvchi ovozini yozadi (ko'pi bilan 30 soniya). Server yozuvni Groq'dagi Whisper orqali matnga aylantirib, bosqichdagi gap bilan so'zma-so'z solishtiradi (80% dan o'tsa to'g'ri). Yozuv saqlanmaydi; matn va natija `AttemptLog` ga yoziladi. Xizmat limiti cheklangan (yoki pullik), shuning uchun bir akkauntga kuniga 100 ta. Yozish va qayta eshitish internetsiz ham ishlaydi, tekshirish uchun internet kerak.
+
+## AI dars yordamchisi
+
+`/api/ai/chat`: ochilgan dars bo'yicha savol-javob, javob oqim bilan keladi va `AiSession`/`AiMessage` ga saqlanadi. Modelga dars matni, so'zlar, AI qo'llanma, o'quvchi darajasi va oxirgi mashq xatolari beriladi. **Javob kalitlari va yakuniy test savollari berilmaydi.** AI baho va dars ochilishiga ta'sir qilmaydi. Hozircha so'rovlar soniga limit yo'q (production'dan oldin qo'shilsin). O'quvchi yozgan matn Google'ga yuboriladi.
 
 ## Fayllar
 
