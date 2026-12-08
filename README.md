@@ -9,7 +9,7 @@ apps/web                 Next.js 15 (App Router), foydalanuvchi ilovasi + admin 
 packages/db              Prisma 6 sxema, migratsiyalar, seed, set-role skripti
 packages/content-schema  Dars bosqichlari va savollar sxemalari (Zod), javob tekshirish
 packages/srs             FSRS (ts-fsrs) asosida takrorlash mantig'i
-packages/lang-packs      Tilga xos qoidalar uchun joy (en, ru); hozircha bo'sh
+packages/lang-packs      Tilga xos ma'lumot (en, ru): xato mavzulari ro'yxati
 ```
 
 Asosiy g'oyalar:
@@ -27,8 +27,9 @@ Asosiy g'oyalar:
 | `/{til}/daraja` | Daraja testi | yo'q |
 | `/{til}/oqish` | Dars | ha (yuklab olingan kitob) |
 | `/{til}/takrorlash` | Kartochkalar | ha |
+| `/{til}/suhbat` | AI bilan suhbat | yo'q |
 | `/{til}/lugat` | Lug'at | ha (qo'shish va o'chirish yo'q) |
-| `/{til}/progress` | Natijalar va yutuqlar | ha |
+| `/{til}/progress` | Natijalar va yutuqlar | ha (zaif mavzular yo'q) |
 | `/profil` | Sozlamalar, profil yoki hisobni o'chirish (xodim hisobi o'zini o'chira olmaydi) | yo'q |
 
 "Internetsiz" sahifalar production build'da, ilova bir marta internet bilan ochilgandan keyin ishlaydi.
@@ -62,8 +63,8 @@ Haqiqiy parol va kalitlar faqat `packages/db/.env` va `apps/web/.env.local` ga y
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | web | Ixtiyoriy; bo'lmasa Google tugmasi yashirinadi |
 | `STORAGE_DRIVER` | web | `local` (standart, `apps/web/.storage`) yoki `r2` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | web | `STORAGE_DRIVER=r2` bo'lsa. Bucket **yopiq** bo'lsin: fayllar ilova orqali uzatiladi |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | web | AI qoralama, AI sinovi va dars yordamchisi uchun (standart model `gemini-3.5-flash-lite`) |
-| `GROQ_API_KEY`, `STT_MODEL` | web | Gapirish mashqini tekshirish uchun (standart model `whisper-large-v3`) |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | web | AI qoralama, AI sinovi, dars yordamchisi, mashqlar, zaif mavzular va suhbat uchun (standart model `gemini-3.5-flash-lite`) |
+| `GROQ_API_KEY`, `STT_MODEL` | web | Gapirish mashqi va suhbatdagi ovoz uchun (standart model `whisper-large-v3`) |
 
 Telefon raqami faqat `+998` bilan qabul qilinadi. Dev rejimida SMS kodi server konsolida chiqadi.
 
@@ -111,7 +112,8 @@ O'quvchilarga ko'rinadigan joylar: `/{til}/kitoblar` (katalog) va `/{til}/kitobl
 1. `/admin/tillar` da tilni qo'shing (kod, nom, TTS ovozi, faol).
 2. `apps/web/src/i18n/routing.ts` dagi `LEARN_LANGS` ga kodni qo'shing (URL prefiksi va til almashtirgich shundan olinadi).
 3. `apps/web/src/components/language-switcher.tsx` dagi `FLAG` ga qisqa belgi qo'shing.
-4. Shu tilda kitob qo'shing (yuqoridagi tartibda). UI matni o'zgarmaydi, doim o'zbekcha.
+4. AI qismlari uchun: `packages/lang-packs/{kod}` (xato mavzulari) yarating va `apps/web/src/server/ai/mistakes.ts` ga ulang; `server/ai/hear.ts` dagi `LANGUAGES`, `components/ai/conversation.tsx` dagi `OPENERS` va `lib/speak.ts` dagi `VOICE` ga kodni qo'shing.
+5. Shu tilda kitob qo'shing (yuqoridagi tartibda). UI matni o'zgarmaydi, doim o'zbekcha.
 
 ## O'quv xonasi
 
@@ -168,9 +170,11 @@ Kitob sahifasida (kitob boshlangach) **Oflayn yuklab olish**: dars matnlari Inde
 - Mashq va test savollari admin panelda faqat JSON ko'rinishida tahrirlanadi.
 - Kitobning yangi versiyasi chiqsa, o'quvchi eski nashrda qoladi (ko'chirish yo'q).
 - Demo kitoblarda haqiqiy audio yo'q.
+- AI so'rovlariga limit yo'q (gapirish mashqidan tashqari). Ommaga ochishdan oldin qo'shilishi kerak.
+- Admin paneldagi "AI sinovi" faqat dars yordamchisini tekshiradi; mashq, mavzu belgilash va suhbat sifati avtomatik sinalmaydi.
 
 ## Muammolar
 
 - **Dev server birinchi so'rovda sekin**: har bir yangi marshrut birinchi ochilganda kompilyatsiya qilinadi (Windows va OneDrive papkasida bir necha daqiqagacha). Kuting yoki production build ishlating.
 - **`magic-string` xatosi**: `package.json` dagi `pnpm.overrides` shuni hal qiladi, olib tashlamang.
-- **AI tugmalari ko'rinmaydi**: `apps/web/.env.local` da `GEMINI_API_KEY` yo'q.
+- **"AI sozlanmagan" yoki AI javob bermaydi**: `apps/web/.env.local` da `GEMINI_API_KEY` (ovoz uchun `GROQ_API_KEY`) borligini tekshiring.
