@@ -9,6 +9,7 @@ apps/web                 Next.js 15 (App Router), foydalanuvchi ilovasi + admin 
 packages/db              Prisma 6 sxema, migratsiyalar, seed, set-role skripti
 packages/content-schema  Dars bosqichlari va savollar sxemalari (Zod), javob tekshirish
 packages/srs             FSRS (ts-fsrs) asosida takrorlash mantig'i
+packages/lang-packs      Tilga xos qoidalar uchun joy (en, ru); hozircha bo'sh
 ```
 
 Asosiy g'oyalar:
@@ -16,6 +17,21 @@ Asosiy g'oyalar:
 - **Oflayn birinchi.** Qurilmada Dexie (IndexedDB) nusxasi va navbat (outbox); `/api/sync` bitta so'rovda push + pull qiladi. Serwist service worker (faqat production) ilova qobig'i va audioni keshlaydi.
 - **Server haqiqat manbai.** Test javoblarini tekshirish, dars ochilishi, tugatilgani server tomonda. Javob kalitlari mijozga hech qachon yuborilmaydi.
 - **Nashr qoidalari.** Nashr faqat shartlar bajarilganda ochiladi (quyida "Kitob qo'shish").
+
+## O'quvchi sahifalari
+
+| Manzil | Vazifasi | Internetsiz |
+| --- | --- | --- |
+| `/{til}` | Bugungi maqsad, takrorlash, joriy kitob | ha |
+| `/{til}/kitoblar`, `/{til}/kitoblar/{slug}` | Katalog, kitobni boshlash va yuklab olish | yo'q |
+| `/{til}/daraja` | Daraja testi | yo'q |
+| `/{til}/oqish` | Dars | ha (yuklab olingan kitob) |
+| `/{til}/takrorlash` | Kartochkalar | ha |
+| `/{til}/lugat` | Lug'at | ha (qo'shish va o'chirish yo'q) |
+| `/{til}/progress` | Natijalar va yutuqlar | ha |
+| `/profil` | Sozlamalar | yo'q |
+
+"Internetsiz" sahifalar production build'da, ilova bir marta internet bilan ochilgandan keyin ishlaydi.
 
 ## Talablar
 
@@ -132,6 +148,14 @@ Darsning "Gapirish" bosqichida o'quvchi ovozini yozadi (ko'pi bilan 30 soniya). 
 ## Oflayn rejim
 
 Kitob sahifasida (kitob boshlangach) **Oflayn yuklab olish**: dars matnlari IndexedDB'ga, audio Cache Storage'ga tushadi. Javob kalitlari qurilmaga yuborilmaydi. Yangilanish bor bo'lsa tugma ko'rinadi. Yuklab olingan darslar internetsiz ham ochiladi; mashq va test javoblari saqlanadi, natija va keyingi darsning ochilishi internetga ulanganda keladi. Service worker faqat production build'da ishlaydi (`pnpm --filter @tilchi/web build && pnpm --filter @tilchi/web start`).
+
+## Hozircha cheklovlar
+
+- Internetsiz paytda seriya (streak) oxirgi sinxrondagi qiymatni ko'rsatadi.
+- Kunlik yangi so'z limiti har qurilmada alohida sanaladi.
+- Mashq va test savollari admin panelda faqat JSON ko'rinishida tahrirlanadi.
+- Kitobning yangi versiyasi chiqsa, o'quvchi eski nashrda qoladi (ko'chirish yo'q).
+- Demo kitoblarda haqiqiy audio yo'q.
 
 ## Muammolar
 
