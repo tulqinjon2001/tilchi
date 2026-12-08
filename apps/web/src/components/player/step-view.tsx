@@ -7,6 +7,7 @@ import type { EditionContent, OfflineLesson } from "@/lib/content-types";
 import { AudioPlayer, SpeakButton } from "./audio";
 import { Exercise, Quiz, type Where } from "./graded";
 import { Markdown } from "./markdown";
+import { SpeakCheck } from "./speak";
 
 type P = { [K in keyof typeof publicPayload]: z.infer<(typeof publicPayload)[K]> };
 
@@ -97,6 +98,7 @@ export function StepView({ content, lesson, step, where }: {
             <p lang={lang} className="text-lesson font-bold text-primary-soft-fg">{p.targetText}</p>
           </div>
           <p className="text-sm text-fg-muted">{t("sayAloud")}</p>
+          <SpeakCheck key={step.id} {...where} lang={lang} />
         </div>
       );
     }

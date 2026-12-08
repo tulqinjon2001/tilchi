@@ -305,5 +305,23 @@
     "error_restart": "Test savollari yangilandi. Boshidan boshlang.",
     "error_failed": "Xatolik yuz berdi. Qayta urinib koʻring.",
     "nearest": "Darajangizga aniq mos kitob hozircha yoʻq. Eng yaqinlari:"
+  },
+  "speak": {
+    "record": "Ovoz yozish",
+    "stop": "Toʻxtatish",
+    "again": "Qayta yozish",
+    "checking": "Tekshirilmoqda…",
+    "listening": "Gapiring (koʻpi bilan {n} soniya)…",
+    "yourRecording": "Sizning yozuvingiz",
+    "passed": "Ajoyib!",
+    "tryAgain": "Yana bir urinib koʻring.",
+    "score": "Moslik: {pct}%",
+    "heard": "Eshitilgani:",
+    "privacy": "Yozuv matnga aylantirish uchun tashqi xizmatga (OpenAI) yuboriladi. Tilchi uni saqlamaydi, faqat matni va natijasini saqlaydi.",
+    "error_noMic": "Mikrofonga ruxsat berilmadi yoki mikrofon topilmadi.",
+    "error_unsupported": "Bu brauzerda ovoz yozib boʻlmaydi.",
+    "error_offline": "Tekshirish uchun internet kerak. Yozuvingizni eshitib koʻrishingiz mumkin.",
+    "error_limit": "Bugungi tekshirishlar chegarasiga yetdingiz. Ertaga davom eting.",
+    "error_failed": "Tekshirib boʻlmadi. Birozdan keyin qayta urinib koʻring."
   }
 }

@@ -32,7 +32,7 @@ const serwist = new Serwist({
   navigationPreload: true,
   // Never cache auth or sync traffic: it is user-specific and must always hit the server.
   runtimeCaching: [
-    { matcher: ({ url }) => url.pathname.startsWith("/api/auth") || url.pathname.startsWith("/api/sync"), handler: new NetworkOnly() },
+    { matcher: ({ url }) => url.pathname.startsWith("/api/auth") || url.pathname.startsWith("/api/sync") || url.pathname.startsWith("/api/speech"), handler: new NetworkOnly() },
     audioRule,
     // Study pages read their data from the device database (and the address), so a cached copy of
     // the page serves every lesson and review (see lib/offline/caches.ts: warmOfflinePages).
