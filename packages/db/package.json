@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "echo \"no tests yet\"",
     "seed": "tsx prisma/seed.ts",
+    "import-a1": "tsx scripts/import-a1.ts",
     "set-role": "tsx scripts/set-role.ts",
     "backup": "tsx scripts/backup.ts",
     "publish-demo": "tsx scripts/publish-demo.ts"

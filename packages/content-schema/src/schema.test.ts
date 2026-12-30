@@ -55,3 +55,12 @@ describe("gradeItem", () => {
     expect(gradeItem(itemPrivate.parse(choice), { kind: "fill", text: "am" })).toBe(false);
   });
 });
+
+describe("stress marks", () => {
+  it("do not count as a mistake, while accented letters stay different", () => {
+    const item = itemPrivate.parse({ kind: "fill", prompt: "___", answers: ["приве\u0301т"] });
+    expect(gradeItem(item, { kind: "fill", text: "Привет" })).toBe(true);
+    const cafe = itemPrivate.parse({ kind: "fill", prompt: "___", answers: ["café"] });
+    expect(gradeItem(cafe, { kind: "fill", text: "cafe" })).toBe(false);
+  });
+});

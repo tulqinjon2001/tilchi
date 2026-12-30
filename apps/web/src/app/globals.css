@@ -142,6 +142,7 @@
 /* 3) Expose as utilities */
 @theme inline {
   --font-sans: var(--font-onest), "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-stress: var(--font-rubik), var(--font-sans);
   --font-ui: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-bg: var(--bg);

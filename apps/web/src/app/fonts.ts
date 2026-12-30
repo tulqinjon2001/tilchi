@@ -1,4 +1,4 @@
-import { Inter, Onest } from "next/font/google";
+import { Inter, Rubik, Onest } from "next/font/google";
 
 /**
  * App font: variable, covers Uzbek ʻ (U+02BB), ʼ (U+02BC) and Cyrillic.
@@ -16,6 +16,14 @@ export const onest = Onest({
 export const inter = Inter({
   subsets: ["latin", "cyrillic"],
   variable: "--font-inter",
+  display: "swap",
+  preload: false,
+});
+
+/** Only for Russian words with a stress mark: Onest and Inter put U+0301 beside the vowel, Rubik above it. */
+export const rubik = Rubik({
+  subsets: ["cyrillic"],
+  variable: "--font-rubik",
   display: "swap",
   preload: false,
 });
