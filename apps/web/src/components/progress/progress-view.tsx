@@ -1,6 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { icons } from "@/components/icons";
+import { CountUp } from "@/components/motion/count-up";
+import { stagger } from "@/lib/stagger";
 import { dayOf } from "@/lib/day";
 import { dayLabel, lastDays } from "@/lib/stats";
 import { useLearningData } from "@/lib/use-learning-data";
@@ -31,18 +34,21 @@ export function ProgressView({ lang, profileId, goal }: { lang: string; profileI
 
   return (
     <div className="space-y-5">
-      <h1 className="text-title font-black">{t("title")}</h1>
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-[1.75rem] leading-tight font-black">{t("title")}</h1>
+        <Link href="/profil" className="btn btn-secondary px-4"><icons.settings width={20} height={20} />{t("settings")}</Link>
+      </header>
 
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
         <p className="font-extrabold">{learner?.placed ? t("level", { level: learner.level }) : t("levelUnknown")}</p>
         <Link href={`/${lang}/daraja`} className="btn btn-secondary">{learner?.placed ? t("retest") : t("takeTest")}</Link>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {tiles.map((s) => (
-          <div key={s.label} className="card p-4">
+      <dl className="card grid grid-cols-2 gap-x-4 gap-y-6 p-5 sm:grid-cols-4">
+        {tiles.map((s, i) => (
+          <div key={s.label} className="rise" style={stagger(i)}>
             <dt className="text-sm font-semibold text-fg-muted">{s.label}</dt>
-            <dd className="text-flashcard font-black">{s.value}</dd>
+            <dd className="text-flashcard font-black"><CountUp value={s.value} /></dd>
             {s.note && <dd className="text-xs font-semibold text-fg-subtle">{s.note}</dd>}
           </div>
         ))}
@@ -91,8 +97,8 @@ export function ProgressView({ lang, profileId, goal }: { lang: string; profileI
             {badges.map((a) => {
               const at = unlocked.get(a.code);
               return (
-                <li key={a.code} className={`card flex gap-3 p-4 ${at ? "" : "opacity-60"}`}>
-                  <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-full text-xl ${at ? "bg-accent-soft" : "bg-surface-sunken"}`}>{at ? "🏆" : "🔒"}</span>
+                <li key={a.code} className={`card flex gap-3 p-4 ${at ? "" : "bg-transparent"}`}>
+                  <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-full ${at ? "bg-accent text-accent-fg" : "bg-surface-sunken text-fg-subtle"}`}>{at ? <icons.check strokeWidth={3} /> : <icons.lock width={18} height={18} />}</span>
                   <div className="min-w-0">
                     <p className="font-extrabold">{a.title}</p>
                     <p className="text-sm text-fg-muted">{a.description}</p>

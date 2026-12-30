@@ -1,20 +1,30 @@
+import type { IconName } from "./icons";
+
 export const SECTIONS = ["kitoblar", "takrorlash", "lugat", "suhbat", "progress"] as const;
 export type Section = (typeof SECTIONS)[number];
 
-export type NavItem = { key: "home" | Section | "profile"; href: (lang: string) => string };
+/** The five places of the app; the same on a phone and on a computer. */
+export type NavItem = {
+  key: "home" | "kitoblar" | "sozlar" | "suhbat" | "men";
+  icon: IconName;
+  href: (lang: string) => string;
+  /** Pages that belong to this place. */
+  owns: (lang: string) => string[];
+};
 
-const item = (key: NavItem["key"], href: NavItem["href"]): NavItem => ({ key, href });
-
-/** Desktop sidebar: everything. */
-export const SIDEBAR: NavItem[] = [
-  item("home", (l) => `/${l}`),
-  item("kitoblar", (l) => `/${l}/kitoblar`),
-  item("takrorlash", (l) => `/${l}/takrorlash`),
-  item("lugat", (l) => `/${l}/lugat`),
-  item("suhbat", (l) => `/${l}/suhbat`),
-  item("progress", (l) => `/${l}/progress`),
-  item("profile", () => "/profil"),
+export const NAV: NavItem[] = [
+  { key: "home", icon: "home", href: (l) => `/${l}`, owns: () => [] },
+  { key: "kitoblar", icon: "kitoblar", href: (l) => `/${l}/kitoblar`, owns: (l) => [`/${l}/kitoblar`] },
+  { key: "sozlar", icon: "lugat", href: (l) => `/${l}/lugat`, owns: (l) => [`/${l}/lugat`, `/${l}/takrorlash`] },
+  { key: "suhbat", icon: "suhbat", href: (l) => `/${l}/suhbat`, owns: (l) => [`/${l}/suhbat`] },
+  { key: "men", icon: "profile", href: (l) => `/${l}/progress`, owns: (l) => [`/${l}/progress`, "/profil"] },
 ];
 
-/** Phone bottom tabs: five slots; Lug'at and Progress live in the sidebar and on the home screen. */
-export const TABS: NavItem[] = [SIDEBAR[0]!, SIDEBAR[1]!, SIDEBAR[2]!, SIDEBAR[4]!, SIDEBAR[6]!];
+const inside = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
+
+/** Index in NAV of the place this page belongs to, or -1. */
+export const activeIndex = (pathname: string, lang: string) =>
+  NAV.findIndex((n) => pathname === n.href(lang) || n.owns(lang).some((p) => inside(pathname, p)));
+
+/** A lesson and a review fill the screen on their own: no menu to wander off to. */
+export const isFocusPage = (pathname: string) => /^\/[^/]+\/(oqish|takrorlash)\/?$/.test(pathname);

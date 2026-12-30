@@ -8,6 +8,7 @@ import { spokenPart } from "@/lib/spoken-part";
 import { useRecorder, type RecordProblem } from "@/lib/voice-recorder";
 import type { SuggestedWord } from "@/server/ai/words";
 import { HandsFree } from "./hands-free";
+import { Typing } from "./typing";
 import { useChat } from "./use-chat";
 
 /** Things to open with, in the language being learned. */
@@ -81,12 +82,12 @@ export function Conversation({ lang, profileId }: { lang: string; profileId: str
           )}
           {messages?.map((m, i) =>
             m.role === "user" ? (
-              <p key={i} className="ml-8 rounded-card bg-primary-soft p-3 font-semibold whitespace-pre-line text-primary-soft-fg">{m.content}</p>
+              <p key={i} className="from-right ml-auto w-fit max-w-[85%] rounded-[1.35rem] rounded-br-md bg-hero px-4 py-3 font-semibold break-words whitespace-pre-line text-white">{m.content}</p>
             ) : (
               <Reply key={i} text={m.content} lang={lang} profileId={profileId} done={!busy || i < messages.length - 1} canPlay={!handsFree} />
             ),
           )}
-          {busy && messages?.at(-1)?.role === "user" && <p role="status" className="text-sm text-fg-muted">{ta("thinking")}</p>}
+          {busy && messages?.at(-1)?.role === "user" && <Typing label={ta("thinking")} />}
         </div>
 
         {!online && <p role="status" className="text-sm font-semibold text-fg-muted">{t("offline")}</p>}
@@ -112,7 +113,7 @@ export function Conversation({ lang, profileId }: { lang: string; profileId: str
               </svg>
             </button>
           )}
-          <textarea className="field min-h-12 min-w-0 flex-1 resize-none" rows={2} maxLength={1000} lang={lang} value={draft} disabled={!online}
+          <textarea className="field min-h-12 min-w-0 py-2.5 flex-1 resize-none" rows={2} maxLength={1000} lang={lang} value={draft} disabled={!online}
             aria-label={t("message")} placeholder={t("message")} onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(draft); } }} />
           <button type="submit" className="btn btn-primary shrink-0 px-3.5" aria-label={ta("send")} disabled={busy || !online || !draft.trim()}>
@@ -150,7 +151,7 @@ function Reply({ text, lang, profileId, done, canPlay }: { text: string; lang: s
   }
 
   return (
-    <div className="mr-4 space-y-2 rounded-card bg-surface-sunken p-3 break-words">
+    <div className="from-left w-fit max-w-[92%] space-y-2 rounded-[1.35rem] rounded-bl-md bg-surface-sunken px-4 py-3 break-words">
       <Markdown text={text} className="text-base" />
       {done && (
         <div className="flex flex-wrap gap-2">

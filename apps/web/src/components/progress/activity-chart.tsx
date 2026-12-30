@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { stagger } from "@/lib/stagger";
 import { dayLabel, type DayTotal } from "@/lib/stats";
 
 /** One series (study minutes per day) against the daily goal: no legend, the title names it. */
@@ -26,8 +27,8 @@ export function ActivityChart({ days, goal }: { days: DayTotal[]; goal: number }
             <button key={d.day} type="button" onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)} onBlur={() => setActive(null)}
               aria-label={t("dayDetail", { day: dayLabel(d.day), minutes: d.minutes, reviews: d.cardsReviewed, xp: d.xp })}
               className="flex h-full flex-1 items-end justify-center">
-              <span className={`block w-full max-w-6 rounded-t bg-primary ${active !== null && active !== i ? "opacity-50" : ""}`}
-                style={{ height: d.minutes ? `max(${(d.minutes / max) * 100}%, 4px)` : 0 }} />
+              <span className={`grow-up block w-full max-w-5 rounded-t-full bg-primary ${active !== null && active !== i ? "opacity-50" : ""}`}
+                style={{ ...stagger(i), height: d.minutes ? `max(${(d.minutes / max) * 100}%, 4px)` : 0 }} />
             </button>
           ))}
         </div>

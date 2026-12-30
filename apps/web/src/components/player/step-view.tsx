@@ -4,7 +4,10 @@ import { useTranslations } from "next-intl";
 import type { z } from "zod";
 import type { publicPayload } from "@tilchi/content-schema";
 import type { EditionContent, OfflineLesson } from "@/lib/content-types";
+import { stagger } from "@/lib/stagger";
+import { parseDialog } from "@/lib/player/dialog";
 import { AudioPlayer, SpeakButton } from "./audio";
+import { Dialog } from "./dialog";
 import { Exercise, Quiz, type Where } from "./graded";
 import { Markdown } from "./markdown";
 import { SpeakCheck } from "./speak";
@@ -23,6 +26,15 @@ export function StepView({ content, lesson, step, where }: {
   switch (step.type) {
     case "material": {
       const p = step.payload as P["material"];
+      const dialog = p.text ? parseDialog(p.text) : null;
+      if (dialog) {
+        return (
+          <>
+            <Dialog lines={dialog} lang={lang} />
+            <StepView content={content} lesson={lesson} step={{ ...step, payload: { ...p, text: undefined } }} where={where} />
+          </>
+        );
+      }
       return (
         <div className="space-y-4">
           {p.pageRef && <p className="text-sm font-semibold text-fg-muted">{t("page", { ref: p.pageRef })}</p>}
@@ -48,8 +60,8 @@ export function StepView({ content, lesson, step, where }: {
       const words = listed.length ? listed : content.words.filter((w) => lesson.wordIds.includes(w.id));
       return (
         <ul className="space-y-2">
-          {words.map((w) => (
-            <li key={w.id} className="flex items-center gap-3 rounded-control border-2 border-line p-3">
+          {words.map((w, i) => (
+            <li key={w.id} style={stagger(i)} className="card rise flex items-center gap-3 p-3">
               <SpeakButton text={w.lemma} audioUrl={w.audioUrl} lang={lang} />
               <div className="min-w-0">
                 <p><span lang={lang} className="text-lesson font-extrabold">{w.lemma}</span> <span className="text-fg-muted">— {w.translation}</span></p>
@@ -93,9 +105,9 @@ export function StepView({ content, lesson, step, where }: {
       return (
         <div className="space-y-4">
           <p className="text-prompt font-extrabold">{p.prompt}</p>
-          <div className="flex items-center gap-3 rounded-card bg-primary-soft p-4">
+          <div className="flex items-center gap-3 rounded-sheet bg-primary-soft p-5">
             <SpeakButton text={p.targetText} audioUrl={p.audioUrl} lang={lang} />
-            <p lang={lang} className="text-lesson font-bold text-primary-soft-fg">{p.targetText}</p>
+            <p lang={lang} className="text-title font-extrabold text-primary-soft-fg">{p.targetText}</p>
           </div>
           <p className="text-sm text-fg-muted">{t("sayAloud")}</p>
           <SpeakCheck key={step.id} {...where} lang={lang} />

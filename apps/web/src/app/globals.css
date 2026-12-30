@@ -75,27 +75,28 @@
   --text-flashcard: 2rem;
   --text-flashcard--line-height: 2.375rem;
 
-  --shadow-card: 0 1px 2px 0 oklch(0.3 0.04 250 / 0.05), 0 10px 28px -12px oklch(0.35 0.06 250 / 0.22);
+  --shadow-card: 0 12px 32px -20px oklch(0.35 0.03 85 / 0.45);
+
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* 2) Semantic tokens (swap in dark mode) */
 :root {
-  --bg: oklch(97.4% 0.014 240);
+  --bg: #fdfaf4;
   --surface: oklch(100% 0 0);
-  --surface-sunken: oklch(95.5% 0.016 240);
+  --surface-sunken: #f5f0e6;
   --fg: var(--color-ink-900);
   --fg-muted: var(--color-ink-600);
   --fg-subtle: var(--color-ink-500);
-  --line: oklch(91.5% 0.018 240);
+  --line: #e3ddd0;
   --line-strong: var(--color-ink-500);
   --primary: var(--color-brand-700);
   --primary-hover: var(--color-brand-800);
-  --primary-edge: var(--color-brand-900);
   --primary-fg: oklch(100% 0 0);
   --primary-soft: var(--color-brand-50);
   --primary-soft-fg: var(--color-brand-800);
   --accent: var(--color-sun-400);
-  --accent-edge: var(--color-sun-600);
   --accent-fg: var(--color-ink-900);
   --accent-soft: var(--color-sun-100);
   --accent-text: var(--color-sun-800);
@@ -121,7 +122,6 @@
   --line-strong: oklch(56% 0.014 206.4);
   --primary: var(--color-brand-300);
   --primary-hover: var(--color-brand-200);
-  --primary-edge: var(--color-brand-500);
   --primary-fg: var(--color-ink-950);
   --primary-soft: oklch(28% 0.04 206.4);
   --primary-soft-fg: var(--color-brand-200);
@@ -172,10 +172,6 @@
   --color-info-soft-fg: var(--info-soft-fg);
   --color-focus: var(--focus);
 
-  --shadow-button: 0 4px 0 0 var(--primary-edge);
-  --shadow-button-pressed: 0 2px 0 0 var(--primary-edge);
-  --shadow-button-accent: 0 4px 0 0 var(--accent-edge);
-  --shadow-button-accent-pressed: 0 2px 0 0 var(--accent-edge);
 }
 
 @layer base {
@@ -207,36 +203,32 @@
   font-weight: 800;
   font-size: 1rem;
   line-height: 1.5rem;
-  transition: transform 80ms, box-shadow 80ms, background-color 120ms;
+  transition: transform 350ms var(--ease-spring), background-color 160ms;
   cursor: pointer;
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.96);
+    transition-duration: 80ms;
+  }
   &:disabled {
     cursor: not-allowed;
     background: var(--color-ink-200);
     color: var(--color-ink-500);
-    box-shadow: none;
     transform: none;
   }
 }
 @utility btn-primary {
   background: var(--primary);
   color: var(--primary-fg);
-  box-shadow: var(--shadow-button);
   &:hover:not(:disabled) {
     background: var(--primary-hover);
-  }
-  &:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: var(--shadow-button-pressed);
   }
 }
 @utility btn-accent {
   background: var(--accent);
   color: var(--accent-fg);
-  box-shadow: var(--shadow-button-accent);
-  &:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: var(--shadow-button-accent-pressed);
-  }
 }
 @utility btn-secondary {
   background: var(--surface);
@@ -270,24 +262,17 @@
 @utility card {
   border-radius: var(--radius-card);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--line);
 }
 
-/* Soft cool wash behind app and account screens: brand teal top-left, periwinkle top-right. */
+/* Paper behind every app and account screen. */
 @utility bg-app {
   background-color: var(--bg);
-  background-image:
-    radial-gradient(60rem 28rem at -10% -12%, oklch(90% 0.06 206 / 0.55), transparent 70%),
-    radial-gradient(50rem 30rem at 110% -5%, oklch(88% 0.07 275 / 0.45), transparent 70%);
-  background-attachment: fixed;
-}
-.dark .bg-app {
-  background-image: none;
 }
 
-/* Hero/stat card: brand gradient with a soft glow. */
+/* Hero panels: one flat brand color. */
 @utility bg-hero {
-  background-image: linear-gradient(135deg, oklch(52% 0.09 206) 0%, oklch(44.1% 0.074 206.4) 55%, oklch(40% 0.08 240) 100%);
+  background-color: var(--color-brand-700);
 }
 
 /*
@@ -303,3 +288,80 @@
     @media (max-height: 500px) { zoom: 0.62; }
   }
 }
+
+/* ---- Motion. The finished look is always the base state; an animation only describes the start. ---- */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.75); } }
+@keyframes grow-up { from { transform: scaleY(0); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-32px) scale(0.95); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(32px) scale(0.95); } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@keyframes ping-out { to { opacity: 0; transform: scale(1.7); } }
+@keyframes hover-book { from { transform: translateY(5px) rotate(-1deg); } to { transform: translateY(-7px) rotate(1.5deg); } }
+@keyframes typing { to { opacity: 0.4; transform: translateY(-7px); } }
+@keyframes equalize { from { height: 5px; } to { height: 20px; } }
+@keyframes draw-line { from { stroke-dashoffset: 1; } }
+
+/* `--i` staggers a group: style={{ "--i": n }}. */
+@utility rise { animation: rise 0.65s var(--ease-glide) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@utility pop { animation: pop 0.5s var(--ease-spring) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@utility grow-up { transform-origin: bottom; animation: grow-up 0.8s var(--ease-spring) backwards; animation-delay: calc(var(--i, 0) * 50ms + 200ms); }
+@utility from-left { animation: from-left 0.55s var(--ease-spring) backwards; animation-delay: calc(var(--i, 0) * 160ms); }
+@utility from-right { animation: from-right 0.55s var(--ease-spring) backwards; animation-delay: calc(var(--i, 0) * 160ms); }
+@utility sheet-up { animation: sheet-up 0.5s var(--ease-glide); }
+@utility shake { animation: shake 0.4s; }
+@utility hover-book { animation: hover-book 5s ease-in-out infinite alternate; }
+
+/* Three bars from the logo; they dance while something is being said. */
+.eq { display: flex; align-items: center; justify-content: center; gap: 3px; width: 22px; height: 22px; flex: none; }
+.eq i { width: 4px; height: 8px; border-radius: 2px; background: currentColor; }
+.eq i:nth-child(2) { height: 14px; }
+.eq i:nth-child(3) { height: 20px; }
+.eq[data-on="true"] i { animation: equalize 0.5s ease-in-out infinite alternate; }
+.eq[data-on="true"] i:nth-child(2) { animation-delay: -0.2s; }
+.eq[data-on="true"] i:nth-child(3) { animation-delay: -0.38s; }
+
+/* A hardcover book in plain CSS 3D. --w: width, --rx/--ry: turn in degrees, --open: 0 to 1. */
+@property --open { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --rx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --ry { syntax: "<number>"; inherits: true; initial-value: 0; }
+.book {
+  --d: calc(var(--w) * 0.15);
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * 1.36);
+  transform-style: preserve-3d;
+  transition: --rx 0.3s, --ry 0.3s, --open 0.85s var(--ease-glide);
+}
+.book-body { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg)); }
+.book-body > * { position: absolute; display: block; }
+.book-front { inset: 0; transform-style: preserve-3d; transform-origin: left; transform: translateZ(calc(var(--d) / 2)) rotateY(calc(var(--open) * -156deg)); }
+.book-front > * { position: absolute; inset: 0; overflow: hidden; border-radius: 2px 7px 7px 2px; backface-visibility: hidden; }
+.book-cover { background: var(--cover); }
+.book-cover > svg, .book-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.book-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0002 2%, #fff3 3.5%, #0002 6%, #0000 8%), linear-gradient(112deg, #fff0 32%, #fff5 47%, #fff0 60%);
+  background-size: 100%, 260% 100%;
+  background-position: 0 0, calc(50% + var(--ry) * 1.6%) 0;
+}
+.book-title { position: absolute; left: 11%; right: 8%; bottom: 6%; font-size: calc(var(--w) * 0.095); font-weight: 700; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.book-lining { background: var(--color-sun-100); transform: rotateY(180deg); }
+.book-back { inset: 0; background: var(--cover); filter: brightness(0.8); transform: translateZ(calc(var(--d) / -2)) rotateY(180deg); border-radius: 7px 2px 2px 7px; }
+.book-spine { top: 0; bottom: 0; left: calc(var(--d) / -2); width: var(--d); background: linear-gradient(90deg, #0003, #fff2 45%, #0002), var(--cover); transform: rotateY(-90deg); }
+.book-edge { top: 1.5%; bottom: 1.5%; right: calc(var(--d) / -2 + 3px); width: var(--d); background: repeating-linear-gradient(90deg, #fffaf0 0 2px, #ddd3bf 2px 3px); transform: rotateY(90deg); }
+.book-top, .book-bottom { left: 1%; right: 2.5%; height: var(--d); background: repeating-linear-gradient(0deg, #fffaf0 0 2px, #ddd3bf 2px 3px); }
+.book-top { top: calc(var(--d) / -2 + 3px); transform: rotateX(90deg); }
+.book-bottom { bottom: calc(var(--d) / -2 + 3px); transform: rotateX(-90deg); }
+.book-page { inset: 1.5% 2% 1.5% 0; padding: 14% 10% 0 14%; background: linear-gradient(90deg, #d8cdb7, #fdfaf4 12%); color: #065e67; transform: translateZ(calc(var(--d) / 2 - 1px)); border-radius: 0 5px 5px 0; font-size: calc(var(--w) * 0.095); font-weight: 700; line-height: 1.25; overflow: hidden; }
+.book-page i { display: block; height: 3%; margin-top: 8%; border-radius: 4px; background: #e3ddd0; }
+
+/* The system setting, and the learner's own switch in the settings. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
+.calm *, .calm ::before, .calm ::after { animation: none !important; transition: none !important; }

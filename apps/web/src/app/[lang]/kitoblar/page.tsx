@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { IconTile } from "@/components/icon-tile";
+import { Shelf } from "@/components/catalog/shelf";
+import { icons } from "@/components/icons";
 import { listPublishedBooks } from "@/server/catalog/public";
 
 const LEVELS = ["A0", "A1", "A2", "B1", "B2", "C1"];
@@ -16,48 +17,45 @@ export default async function BooksPage({ params, searchParams }: { params: Prom
 
   return (
     <div className="space-y-6">
-      <header>
+      <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h1 className="text-[1.75rem] leading-tight font-black">{t("title")}</h1>
-        <p className="mt-1 font-medium text-fg-muted">{t("subtitle")}</p>
+        <Link href={`/${lang}/daraja`} className="text-sm font-semibold text-primary underline">{t("placement")}</Link>
       </header>
-
-      <p className="text-sm">
-        <Link href={`/${lang}/daraja`} className="font-semibold text-brand-700 underline">{t("placement")}</Link>
-      </p>
 
       <nav aria-label={t("level")} className="flex flex-wrap gap-2">
         {[null, ...LEVELS].map((l) => (
           <Link key={l ?? "all"} href={l ? `?daraja=${l}` : `/${lang}/kitoblar`} aria-current={l === level ? "page" : undefined}
-            className={`rounded-full border px-3 py-1 text-sm font-semibold ${l === level ? "border-transparent bg-brand-600 text-white" : "bg-surface"}`}>
+            className={`grid min-h-11 min-w-11 place-items-center rounded-full border px-4 text-sm font-bold transition-colors ${l === level ? "border-primary bg-primary text-primary-fg" : "border-line bg-surface hover:border-primary"}`}>
             {l ?? t("all")}
           </Link>
         ))}
       </nav>
 
-      {books.length === 0 ? (
-        <p className="card px-5 py-10 text-center text-fg-muted">{t("empty")}</p>
-      ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {books.map((b) => (
-            <li key={b.slug}>
-              <Link href={`/${lang}/kitoblar/${b.slug}`} className="card flex h-full gap-4 p-4 transition hover:shadow-card">
-                {b.coverUrl
-                  // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={b.coverUrl} alt="" className="h-28 w-20 shrink-0 rounded-lg border object-cover" />
-                  : <div className="grid h-28 w-20 shrink-0 place-items-center rounded-lg bg-brand-50"><IconTile icon="kitoblar" tone="violet" size="lg" /></div>}
-                <div className="min-w-0 space-y-1">
-                  <h2 className="text-lg leading-snug font-extrabold">{b.title}</h2>
-                  {b.subtitle && <p className="text-sm text-fg-muted">{b.subtitle}</p>}
-                  <p className="text-xs font-semibold text-fg-muted">
-                    {b.levelFrom}–{b.levelTo} · {t("lessons", { n: b.lessonCount })}
-                  </p>
-                  {b.authors.length > 0 && <p className="truncate text-xs text-fg-muted">{t("by", { names: b.authors.join(", ") })}</p>}
-                  {b.owner && <p className="truncate text-xs text-fg-muted">{t("owner")}: {b.owner}</p>}
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {books.length === 0
+        ? <p className="card px-5 py-10 text-center text-fg-muted">{t("empty")}</p>
+        : <Shelf key={level ?? "all"} lang={lang} books={books} />}
+
+      {books.length > 1 && (
+        <section aria-labelledby="hammasi">
+          <h2 id="hammasi" className="text-xl font-extrabold">{t("list")}</h2>
+          <ul className="card mt-3 divide-y divide-line">
+            {books.map((b) => (
+              <li key={b.slug}>
+                <Link href={`/${lang}/kitoblar/${b.slug}`} className="group flex items-center gap-4 p-4">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-extrabold group-hover:text-primary">{b.title}</span>
+                    <span className="block text-sm text-fg-muted">
+                      {b.levelFrom}–{b.levelTo} · {t("lessons", { n: b.lessonCount })}
+                      {b.authors.length > 0 && <> · {t("by", { names: b.authors.join(", ") })}</>}
+                      {b.owner && <> · {t("owner")}: {b.owner}</>}
+                    </span>
+                  </span>
+                  <icons.chevronRight className="shrink-0 text-fg-subtle" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

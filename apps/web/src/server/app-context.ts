@@ -1,5 +1,7 @@
 import { prisma } from "@tilchi/db";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { LAST_LANG_COOKIE, LEARN_LANGS } from "@/i18n/routing";
 import { requireProfile } from "./auth/session";
 
 /** Profiles of the signed-in user, for the profile switcher. */
@@ -25,4 +27,12 @@ export async function ensureLearner(profileId: string, languageCode: string) {
     create: { profileId, languageCode },
     update: {},
   });
+}
+
+/** For pages without a language in their address: the one last studied here, else the profile's first. */
+export async function currentLang(profileId: string): Promise<string> {
+  const last = (await cookies()).get(LAST_LANG_COOKIE)?.value;
+  if (LEARN_LANGS.some((l) => l === last)) return last!;
+  const first = await prisma.languageLearner.findFirst({ where: { profileId }, orderBy: { id: "asc" }, select: { languageCode: true } });
+  return first?.languageCode ?? "en";
 }

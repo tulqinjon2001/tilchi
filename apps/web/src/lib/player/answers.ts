@@ -38,3 +38,17 @@ export function freeTokens(tokens: string[], sequence: string[]): number[] {
     return [i];
   });
 }
+
+/** A steady name for every word, equal words numbered in order: "и#0", "и#1". */
+export function tokenKeys(words: string[]): string[] {
+  const seen = new Map<string, number>();
+  return words.map((w) => { const n = seen.get(w) ?? 0; seen.set(w, n + 1); return `${w}#${n}`; });
+}
+
+/**
+ * Pair by tapping: a tile on the right belongs to one tile on the left, unless there are fewer
+ * right tiles than left ones and some must be shared.
+ */
+export function tapPair(pairs: [number, number][], left: number, right: number, sizes: { left: number; right: number }): [number, number][] {
+  return setPair(sizes.right < sizes.left ? pairs : pairs.filter(([, r]) => r !== right), left, right);
+}

@@ -2,12 +2,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { dayOf } from "@/lib/day";
 import { warmOfflinePages } from "@/lib/offline/caches";
-import { getDb, type EnrollmentRow } from "@/lib/offline/db";
+import { getDb, type EnrollmentRow, type LessonProgressRow } from "@/lib/offline/db";
 import { syncOnce } from "@/lib/offline/sync";
 import type { PullPayload } from "@/lib/sync/ops";
 import { useLive } from "@/lib/use-live";
 
 export type Achievements = PullPayload["achievements"];
+
+/** The lesson to continue, with its number in the book; null when every open lesson is finished. */
+function nextLesson(e: EnrollmentRow, progress: LessonProgressRow[]) {
+  const lessons = (e.outline ?? []).flatMap((c) => c.lessons);
+  const i = lessons.findIndex((l) => progress.some((p) => p.enrollmentId === e.id && p.lessonId === l.id && p.unlockedAt && !p.completedAt));
+  return i < 0 ? null : { number: i + 1, title: lessons[i]!.title };
+}
 
 /** Everything the home and progress screens show, from the device database (offline too). */
 export function useLearningData(profileId: string, lang: string) {
@@ -27,7 +34,8 @@ export function useLearningData(profileId: string, lang: string) {
       .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
     const progress = await db.lessonProgress.toArray();
     const books = enrollments.map((e) => ({
-      editionId: e.editionId, title: e.book.title, total: e.lessons ?? 0,
+      editionId: e.editionId, title: e.book.title, coverUrl: e.book.coverUrl, total: e.lessons ?? 0,
+      next: nextLesson(e, progress),
       done: progress.filter((p) => p.enrollmentId === e.id && p.completedAt).length,
       // Only chapters with a taken quiz, and only those lessons.
       results: (e.outline ?? []).flatMap((c) => {

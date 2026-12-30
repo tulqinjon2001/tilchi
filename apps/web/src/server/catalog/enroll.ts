@@ -29,8 +29,11 @@ export async function enrollProfile(profileId: string, languageCode: string, slu
   });
 }
 
-/** Edition ids this profile has started (for "Davom etish" instead of "Boshlash"). */
-export async function enrolledEditionIds(profileId: string): Promise<Set<string>> {
-  const rows = await prisma.bookEnrollment.findMany({ where: { profileId }, select: { editionId: true } });
-  return new Set(rows.map((r) => r.editionId));
+/** This profile's lesson rows in an edition, by lesson id; null when the book has not been started. */
+export async function editionProgress(profileId: string, editionId: string) {
+  const e = await prisma.bookEnrollment.findUnique({
+    where: { profileId_editionId: { profileId, editionId } },
+    select: { progress: { select: { lessonId: true, unlockedAt: true, completedAt: true, bestScore: true } } },
+  });
+  return e && new Map(e.progress.map((p) => [p.lessonId, p]));
 }

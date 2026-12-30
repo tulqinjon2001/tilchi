@@ -1,7 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ItemAnswer, ItemPublic } from "@tilchi/content-schema";
+import { celebrate } from "@/components/motion/effects";
+import { stagger } from "@/lib/stagger";
 import type { TilchiDb } from "@/lib/offline/db";
 import { recordAttempt } from "@/lib/offline/mutations";
 import { syncOnce } from "@/lib/offline/sync";
@@ -10,7 +12,7 @@ import { emptyAnswer, isComplete } from "@/lib/player/answers";
 import { useLive } from "@/lib/use-live";
 import { Item } from "./item";
 
-export type Where = { db: TilchiDb; profileId: string; enrollmentId: string; lessonId: string; stepId: string };
+export type Where = { db: TilchiDb; profileId: string; enrollmentId: string; lessonId: string; stepId: string; onAnswered?: (yes: boolean) => void };
 
 /** Send right away when possible; offline the background loop sends it later. */
 function push(w: Where) {
@@ -31,6 +33,7 @@ export function Exercise({ item, itemIndex, number, ...w }: Where & { item: Item
     const { db, enrollmentId, lessonId, stepId } = w;
     setSent(await recordAttempt(db, { enrollmentId, lessonId, stepId, itemIndex, answer: value }));
     push(w);
+    w.onAnswered?.(true);
   }
 
   return (
@@ -39,7 +42,7 @@ export function Exercise({ item, itemIndex, number, ...w }: Where & { item: Item
       {!sent && <button type="button" className="btn btn-primary w-full sm:w-auto" disabled={!isComplete(item, value)} onClick={submit}>{t("check")}</button>}
       {sent && status?.correct === undefined && !status?.rejected && <p role="status" className="text-sm text-fg-muted">{t("savedPending")}</p>}
       {status?.rejected && <p role="alert" className="text-sm text-danger">{t("notAccepted")}</p>}
-      {sent && <button type="button" className="btn btn-secondary" onClick={() => { setSent(null); setValue(emptyAnswer(item)); }}>{t("again")}</button>}
+      {sent && <button type="button" className="btn btn-secondary" onClick={() => { setSent(null); setValue(emptyAnswer(item)); w.onAnswered?.(false); }}>{t("again")}</button>}
     </div>
   );
 }
@@ -50,6 +53,7 @@ export function Quiz({ items, passScore, ...w }: Where & { items: ItemPublic[]; 
   const blank = () => items.map(emptyAnswer);
   const [values, setValues] = useState<ItemAnswer[]>(blank);
   const [busy, setBusy] = useState(false);
+  const [sentNow, setSentNow] = useState(false);
   const key = `lastRun:${w.enrollmentId}:${w.stepId}`;
   const run = useLive(async () => {
     const runId = (await w.db.meta.get(key))?.value as string | undefined;
@@ -59,6 +63,12 @@ export function Quiz({ items, passScore, ...w }: Where & { items: ItemPublic[]; 
     return { result, rejected: rejected > 0 };
   }, [key]);
 
+  // Celebrate the result that just came in, not one seen again on a later visit.
+  const passedNow = sentNow && !!run?.result?.passed;
+  const arrived = sentNow && !!run?.result;
+  useEffect(() => { if (arrived) window.scrollTo({ top: 0, behavior: "smooth" }); }, [arrived]);
+  useEffect(() => { if (passedNow) celebrate(); }, [passedNow]);
+
   if (run === undefined) return null; // still reading the device database
 
   const result = run?.result;
@@ -66,6 +76,7 @@ export function Quiz({ items, passScore, ...w }: Where & { items: ItemPublic[]; 
 
   async function submit() {
     setBusy(true);
+    setSentNow(true);
     const { db, enrollmentId, lessonId, stepId } = w;
     const runId = crypto.randomUUID();
     for (const [itemIndex, answer] of values.entries()) await recordAttempt(db, { enrollmentId, lessonId, stepId, itemIndex, runId, answer });
@@ -75,17 +86,24 @@ export function Quiz({ items, passScore, ...w }: Where & { items: ItemPublic[]; 
   }
   async function retry() {
     setValues(blank());
+    setSentNow(false);
     await w.db.meta.delete(key);
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <p className="text-sm font-semibold text-fg-muted">{t("passNeeded", { pct: Math.round(passScore * 100) })}</p>
 
       {result && (
-        <div role="status" className={`rounded-card p-5 ${result.passed ? "bg-success-soft text-success-soft-fg" : "bg-danger-soft text-danger-soft-fg"}`}>
-          <p className="text-title font-black">{t("score", { pct: Math.round(result.score * 100) })}</p>
-          <p className="font-semibold">{result.passed ? t("passed") : t("failed")}</p>
+        <div role="status" className={`pop flex flex-wrap items-end justify-between gap-5 rounded-sheet p-6 ${result.passed ? "bg-success-soft text-success-soft-fg" : "bg-danger-soft text-danger-soft-fg"}`}>
+          <div>
+            <p className="text-flashcard font-black">{t("score", { pct: Math.round(result.score * 100) })}</p>
+            <p className="font-semibold">{result.passed ? t("passed") : t("failed")}</p>
+          </div>
+          {/* One bar for each question: tall when right. */}
+          <div aria-hidden="true" className="flex h-16 items-end gap-1.5">
+            {result.correct.map((ok, i) => <span key={i} style={stagger(i)} className={`grow-up w-3 rounded-full ${ok ? "h-full bg-success" : "h-1/3 bg-danger"}`} />)}
+          </div>
         </div>
       )}
       {waiting && <p role="status" className="rounded-card bg-info-soft p-4 font-semibold text-info-soft-fg">{t("quizPending")}</p>}
