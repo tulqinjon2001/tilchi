@@ -2,153 +2,113 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { icons, type IconName } from "@/components/icons";
-import { IconTile, type Tone } from "@/components/icon-tile";
-import { buildQueue } from "@/lib/review/queue";
-import { lastDays } from "@/lib/stats";
+import { IconTile } from "@/components/icon-tile";
+import { BarField } from "@/components/motion/bar-field";
+import { Book3D } from "@/components/motion/book-3d";
+import { OpenBookLink } from "@/components/motion/open-link";
+import { Tilt } from "@/components/motion/tilt";
+import { stagger } from "@/lib/stagger";
+import { buildQueue, reviewMinutes } from "@/lib/review/queue";
+import { lastDays, type DayTotal } from "@/lib/stats";
 import { useLearningData } from "@/lib/use-learning-data";
 
-const QUICK: { key: "kitoblar" | "takrorlash" | "lugat" | "suhbat"; icon: IconName; tone: Tone }[] = [
-  { key: "kitoblar", icon: "kitoblar", tone: "violet" },
-  { key: "takrorlash", icon: "takrorlash", tone: "orange" },
-  { key: "lugat", icon: "lugat", tone: "green" },
-  { key: "suhbat", icon: "suhbat", tone: "blue" },
-];
-
+/** Bugun: one thing to do now (the next lesson), then what else is waiting, then the week. */
 export function HomeView({ lang, profileId, name, goal, newPerDay }: { lang: string; profileId: string; name: string; goal: number; newPerDay: number }) {
   const t = useTranslations("home");
-  const nav = useTranslations("nav");
   const data = useLearningData(profileId, lang);
 
-  const today = data?.learner ? lastDays(data.stats, data.learner.id, data.today, 1)[0]! : null;
-  const minutes = today?.minutes ?? 0;
-  const pct = Math.min(100, Math.round((minutes / goal) * 100));
   const queue = data ? buildQueue(data.cards, new Date(), newPerDay - data.introducedToday) : null;
   const waiting = queue ? queue.due + queue.fresh : 0;
   const book = data?.books[0];
+  const finished = !!book && book.total > 0 && book.done >= book.total;
 
   return (
-    <div className="space-y-7">
-      <header>
-        <h1 className="text-[1.75rem] leading-tight font-black">{t("greeting", { name })}</h1>
-        <p className="mt-1 font-medium text-fg-muted">{t("subtitle")}</p>
-      </header>
+    <div className="space-y-5">
+      <h1 className="text-[1.75rem] leading-tight font-black">{t("greeting", { name })}</h1>
 
-      {/* Daily goal: the reference's storage card, as a learning ring. */}
-      <section aria-labelledby="goal" className="relative overflow-hidden rounded-[1.75rem] bg-hero p-5 text-white shadow-card sm:p-6">
-        <div aria-hidden="true" className="absolute -top-16 -right-10 size-48 rounded-full bg-white/8" />
-        <div aria-hidden="true" className="absolute -bottom-20 left-24 size-40 rounded-full bg-white/6" />
-        <div className="relative flex items-center gap-5">
-          <Ring pct={pct} />
-          <div className="min-w-0">
-            <p id="goal" className="text-sm font-semibold text-brand-100">{t("goalLabel")}</p>
-            <p className="mt-0.5 text-2xl font-black">{t("goalValue", { done: minutes, goal })}</p>
-          </div>
-        </div>
-        <div className="relative mt-5 h-2 overflow-hidden rounded-full bg-white/20">
-          <div className="h-full rounded-full bg-sun-400" style={{ width: `${Math.max(pct, 2)}%` }} />
-        </div>
-        <div className="relative mt-3 flex items-center justify-between gap-3 text-sm font-semibold text-brand-50">
-          <span>{t("reviewedToday", { n: today?.cardsReviewed ?? 0 })}</span>
-          <span className="inline-flex items-center gap-1.5">
-            <icons.flame width={16} height={16} className="text-sun-300" />
-            {t("streak", { n: data?.learner?.streakDays ?? 0 })}
-          </span>
-        </div>
-      </section>
-
-      {data && !data.learner?.placed && (
-        <Link href={`/${lang}/daraja`} className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5">
-          <IconTile icon="progress" tone="blue" />
-          <span className="min-w-0 flex-1">
-            <span className="block font-extrabold">{t("placement")}</span>
-            <span className="block text-sm text-fg-muted">{t("placementHint")}</span>
-          </span>
-          <icons.arrowRight width={20} height={20} />
-        </Link>
-      )}
-
-      {waiting > 0 && (
-        <Link href={`/${lang}/takrorlash`} className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5">
-          <IconTile icon="takrorlash" tone="orange" />
-          <span className="min-w-0 flex-1 font-extrabold">{t("waiting", { n: waiting })}</span>
-          <icons.arrowRight width={20} height={20} />
-        </Link>
-      )}
-
-      <section aria-labelledby="quick">
-        <h2 id="quick" className="text-xl font-extrabold">{t("quickActions")}</h2>
-        <ul className="mt-3 grid grid-cols-4 gap-2.5 sm:gap-4">
-          {QUICK.map(({ key, icon, tone }) => (
-            <li key={key}>
-              <Link href={`/${lang}/${key}`} className="card flex h-full flex-col items-center gap-2 px-1 pt-3.5 pb-3 text-center transition hover:-translate-y-0.5">
-                <IconTile icon={icon} tone={tone} />
-                <span className="text-[0.8125rem] leading-tight font-bold">{nav(key)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="mybook">
-        <h2 id="mybook" className="text-xl font-extrabold">{t("myBook")}</h2>
-        {book ? (
-          <div className="card mt-3 space-y-3 p-5">
-            <p className="text-xl leading-snug font-black">{book.title}</p>
-            <p className="text-sm font-semibold text-fg-muted">{t("lessonsDone", { done: book.done, total: book.total })}</p>
-            <div className="h-2 overflow-hidden rounded-full bg-surface-sunken">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${book.total ? (book.done / book.total) * 100 : 0}%` }} />
-            </div>
-            {/* A plain link, so it also works offline from the cached page. */}
-            <a href={`/${lang}/oqish?nashr=${book.editionId}`} className="btn btn-primary w-full sm:w-auto">
-              {t("continueBook")}
-              <icons.arrowRight width={18} height={18} />
-            </a>
-          </div>
-        ) : data ? (
-          <div className="mt-3 flex flex-col items-center gap-5 rounded-[1.75rem] border-2 border-dashed border-brand-200 bg-surface/70 p-5 text-center sm:flex-row sm:text-left">
-            <BooksArt />
-            <div className="flex-1">
-              <p className="text-xl leading-snug font-black">{t("empty")}</p>
-              <p className="mt-1 text-sm text-fg-muted">{t("emptyHint")}</p>
-              <Link href={`/${lang}/kitoblar`} className="btn btn-primary mt-4 w-full sm:w-auto">
-                {t("chooseBook")}
-                <icons.arrowRight width={18} height={18} />
-              </Link>
+      <section data-book-scene aria-label={book?.title ?? t("empty")} className="relative min-h-80 overflow-hidden rounded-sheet bg-hero text-white">
+        <BarField />
+        {data && (
+          <div className="relative grid items-center gap-x-6 gap-y-2 p-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-9">
+            <Tilt className="order-first grid place-items-center py-3 sm:order-last sm:px-8 [--w:8.5rem] sm:[--w:11.5rem]">
+              <Book3D book={{ title: book?.title ?? "Tilchi", coverUrl: book?.coverUrl, lang }} page={book?.next?.title} />
+            </Tilt>
+            <div className="rise min-w-0">
+              {book ? (
+                <>
+                  <p className="font-semibold text-brand-100">{book.next ? t("lessonNo", { book: book.title, n: book.next.number }) : book.title}</p>
+                  <p className="mt-1 text-[2rem] leading-[1.1] font-black text-balance break-words sm:text-[2.5rem]">{book.next?.title ?? (finished ? t("bookDone") : book.title)}</p>
+                  <p className="mt-3 text-sm font-semibold text-brand-100">{t("lessonsDone", { done: book.done, total: book.total })}</p>
+                  <div className="mt-2 h-2 max-w-xs overflow-hidden rounded-full bg-white/20">
+                    <div className="h-full rounded-full bg-sun-400" style={{ width: `${book.total ? (book.done / book.total) * 100 : 0}%` }} />
+                  </div>
+                  <OpenBookLink href={`/${lang}/oqish?nashr=${book.editionId}`} className="btn btn-accent mt-6 w-full sm:w-auto">
+                    {t(finished ? "openBook" : book.done ? "continueBook" : "startLesson")}
+                    <icons.arrowRight width={18} height={18} />
+                  </OpenBookLink>
+                </>
+              ) : (
+                <>
+                  <p className="text-[1.75rem] leading-[1.15] font-black text-balance">{t("empty")}</p>
+                  <p className="mt-2 text-brand-50">{t("emptyHint")}</p>
+                  <Link href={`/${lang}/kitoblar`} className="btn btn-accent mt-6 w-full sm:w-auto">{t("chooseBook")}<icons.arrowRight width={18} height={18} /></Link>
+                </>
+              )}
             </div>
           </div>
-        ) : null}
+        )}
       </section>
+
+      {data && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {!data.learner?.placed && <Row i={1} href={`/${lang}/daraja`} icon="target" title={t("placement")} hint={t("placementHint")} />}
+          {waiting > 0 && <Row i={2} href={`/${lang}/takrorlash`} icon="takrorlash" title={t("waiting", { n: waiting })} hint={t("waitingHint", { n: reviewMinutes(waiting) })} />}
+          {book && <Row i={3} href={`/${lang}/suhbat`} icon="suhbat" title={t("talk")} hint={t("talkHint")} />}
+        </div>
+      )}
+
+      {data?.learner && <Week days={lastDays(data.stats, data.learner.id, data.today, 7)} goal={goal} />}
     </div>
   );
 }
 
-function Ring({ pct }: { pct: number }) {
-  const r = 32;
-  const c = 2 * Math.PI * r;
+function Row({ i, href, icon, title, hint }: { i: number; href: string; icon: IconName; title: string; hint: string }) {
   return (
-    <div className="relative grid size-[5.5rem] shrink-0 place-items-center">
-      <svg viewBox="0 0 80 80" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle cx="40" cy="40" r={r} fill="none" stroke="white" strokeOpacity="0.22" strokeWidth="9" />
-        <circle cx="40" cy="40" r={r} fill="none" stroke="white" strokeWidth="9" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} />
-      </svg>
-      <span className="text-lg font-black">{pct}%</span>
-    </div>
+    <Link href={href} style={stagger(i)} className="card rise group flex items-center gap-4 p-4 transition-colors last:odd:sm:col-span-2 hover:border-primary">
+      <IconTile icon={icon} />
+      <span className="min-w-0 flex-1">
+        <span className="block font-extrabold">{title}</span>
+        <span className="block text-sm text-fg-muted">{hint}</span>
+      </span>
+      <icons.arrowRight width={20} height={20} className="shrink-0 text-fg-subtle transition-transform duration-300 ease-spring group-hover:translate-x-1" />
+    </Link>
   );
 }
 
-/** Stacked books with the logo's amber bar as a bookmark (the reference's folder illustration). */
-function BooksArt() {
+/** Study minutes of the last seven days as the logo's bars. A quiet day is just a short bar. */
+function Week({ days, goal }: { days: DayTotal[]; goal: number }) {
+  const t = useTranslations("home");
+  const names = t("days").split(",");
+  const active = days.filter((d) => d.minutes > 0 || d.cardsReviewed > 0).length;
+  const today = days.at(-1)!.minutes;
+  const max = Math.max(goal, ...days.map((d) => d.minutes));
   return (
-    <svg viewBox="0 0 120 96" className="w-32 shrink-0" aria-hidden="true">
-      <rect x="10" y="70" width="100" height="20" rx="6" fill="#8b5cf6" />
-      <rect x="10" y="70" width="100" height="5" rx="2.5" fill="#a78bfa" />
-      <rect x="18" y="48" width="86" height="20" rx="6" fill="#22a6b3" />
-      <rect x="18" y="48" width="86" height="5" rx="2.5" fill="#5cc8d2" />
-      <rect x="12" y="26" width="92" height="20" rx="6" fill="#3b82f6" />
-      <rect x="12" y="26" width="92" height="5" rx="2.5" fill="#7aa7f8" />
-      <rect x="26" y="33" width="40" height="5" rx="2.5" fill="white" fillOpacity="0.7" />
-      <rect x="84" y="10" width="9" height="40" rx="3" fill="#f2a93b" />
-    </svg>
+    <section className="card rise flex flex-wrap items-end justify-between gap-x-8 gap-y-5 p-5" style={stagger(4)}>
+      <div>
+        <h2 className="text-lg font-extrabold">{active ? t("week", { n: active }) : t("weekNone")}</h2>
+        <p className="text-fg-muted">{today >= goal ? t("goalMet", { done: today }) : t("weekToday", { goal, done: today })}</p>
+      </div>
+      <div aria-hidden="true" className="flex gap-2.5">
+        {days.map((d, i) => (
+          <span key={d.day} className="flex flex-col items-center gap-1.5">
+            <span className="flex h-20 items-end">
+              <span className={`grow-up block w-5 rounded-full ${!d.minutes ? "bg-line" : i === days.length - 1 ? "bg-accent" : "bg-primary"}`}
+                style={{ ...stagger(i), height: `${Math.max(25, (d.minutes / max) * 100)}%` }} />
+            </span>
+            <span className={`text-xs ${i === days.length - 1 ? "font-extrabold" : "text-fg-muted"}`}>{names[new Date(`${d.day}T00:00:00Z`).getUTCDay()]}</span>
+          </span>
+        ))}
+      </div>
+    </section>
   );
 }

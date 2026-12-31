@@ -31,7 +31,7 @@ export async function pullState(profileId: string, since: Date | null, now = new
       include: {
         edition: {
           select: {
-            book: { select: { title: true, slug: true, languageCode: true } },
+            book: { select: { title: true, slug: true, languageCode: true, coverUrl: true } },
             chapters: {
               orderBy: { order: "asc" },
               select: { title: true, lessons: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" }, select: { id: true, title: true } } },

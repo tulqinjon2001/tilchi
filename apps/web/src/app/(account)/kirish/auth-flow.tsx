@@ -92,31 +92,31 @@ function Showcase() {
       </div>
 
       {/* floating cards */}
-      <div className="absolute top-0 right-0 flex items-center gap-2.5 rounded-2xl bg-surface py-2 pr-3.5 pl-2 shadow-card">
-        <IconTile icon="kitoblar" tone="violet" size="sm" />
+      <div className="absolute top-0 right-0 flex items-center gap-2.5 rounded-2xl border border-line bg-surface py-2 pr-3.5 pl-2 shadow-card">
+        <IconTile icon="kitoblar" size="sm" />
         <div className="leading-tight">
           <p className="text-sm font-extrabold">{t("cardBook")}</p>
           <p className="text-caption text-fg-muted">{t("cardBookSub")}</p>
         </div>
       </div>
-      <div className="absolute top-[40%] right-0 flex items-center gap-2.5 rounded-2xl bg-surface py-2 pr-3.5 pl-2 shadow-card">
-        <IconTile icon="target" tone="blue" size="sm" />
+      <div className="absolute top-[40%] right-0 flex items-center gap-2.5 rounded-2xl border border-line bg-surface py-2 pr-3.5 pl-2 shadow-card">
+        <IconTile icon="target" size="sm" />
         <div className="leading-tight">
           <p className="flex items-center gap-1.5 text-sm font-extrabold">
-            65% <span className="h-1.5 w-8 rounded-full bg-[#6366f1]" />
+            65% <span className="h-1.5 w-8 rounded-full bg-sun-400" />
           </p>
           <p className="text-caption text-fg-muted">{t("cardGoal")}</p>
         </div>
       </div>
-      <div className="absolute right-3 bottom-10 flex items-center gap-2.5 rounded-2xl bg-surface py-2 pr-3.5 pl-2 shadow-card">
-        <IconTile icon="lugat" tone="green" size="sm" />
+      <div className="absolute right-3 bottom-10 flex items-center gap-2.5 rounded-2xl border border-line bg-surface py-2 pr-3.5 pl-2 shadow-card">
+        <IconTile icon="lugat" size="sm" />
         <div className="leading-tight">
           <p className="text-sm font-extrabold">{t("cardWords")}</p>
           <p className="text-caption text-fg-muted">{t("cardWordsSub")}</p>
         </div>
       </div>
-      <div className="absolute bottom-0 left-8 flex items-center gap-2 rounded-2xl bg-surface py-2 pr-3.5 pl-2 shadow-card">
-        <IconTile icon="flame" tone="orange" size="sm" />
+      <div className="absolute bottom-0 left-8 flex items-center gap-2 rounded-2xl border border-line bg-surface py-2 pr-3.5 pl-2 shadow-card">
+        <IconTile icon="flame" size="sm" />
         <p className="text-sm font-extrabold">{t("cardStreak")}</p>
       </div>
     </div>

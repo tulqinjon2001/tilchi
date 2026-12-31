@@ -22,7 +22,7 @@ Asosiy g'oyalar:
 
 | Manzil | Vazifasi | Internetsiz |
 | --- | --- | --- |
-| `/{til}` | Bugungi maqsad, takrorlash, joriy kitob | ha |
+| `/{til}` | Bugun: keyingi dars, takrorlash, oxirgi 7 kun | ha |
 | `/{til}/kitoblar`, `/{til}/kitoblar/{slug}` | Katalog, kitobni boshlash va yuklab olish | yo'q |
 | `/{til}/daraja` | Daraja testi | yo'q |
 | `/{til}/oqish` | Dars | ha (yuklab olingan kitob) |
@@ -33,6 +33,8 @@ Asosiy g'oyalar:
 | `/profil` | Sozlamalar, profil yoki hisobni o'chirish (xodim hisobi o'zini o'chira olmaydi) | yo'q |
 | `/rozilik` | Maxfiylik shartlariga rozilik (birinchi kirishda va shartlar o'zgarsa) | yo'q |
 | `/maxfiylik` | Maxfiylik shartlari, kirmasdan ham ochiladi | yo'q |
+
+Menyuda beshta joy bor: Bugun, Kitoblar, So'zlar (`/lugat`, `/takrorlash`), Suhbat, Men (`/progress`, `/profil`). Dars va takrorlash to'liq ekranda, menyusiz ochiladi. Muqovasi yo'q kitobga muqova nomidan chiziladi (`lib/book-cover.ts`). Animatsiyalar tizimdagi "harakatni kamaytirish" sozlamasiga va `/profil` dagi "Ekrandagi harakatlar" tugmasiga bo'ysunadi.
 
 "Internetsiz" sahifalar production build'da, ilova bir marta internet bilan ochilgandan keyin ishlaydi.
 

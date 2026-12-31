@@ -47,3 +47,6 @@ export function shortDuration(ms: number): string {
   if (days < 31) return `${days} kun`;
   return days < 365 ? `${Math.round(days / 30)} oy` : `${Math.round(days / 365)} yil`;
 }
+
+/** A rough promise of how long `n` cards take: about eight seconds each. */
+export const reviewMinutes = (n: number) => Math.max(1, Math.round((n * 8) / 60));

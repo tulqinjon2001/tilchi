@@ -9,14 +9,25 @@ export function hasVoice(languageCode: string): boolean {
 
 /**
  * Browser text-to-speech in the learning language. Resolves when it has finished (or was aborted);
- * the timer covers browsers that never report the end.
+ * the timer covers browsers that never report the end. `onWord` gets the position of each word in
+ * the text as it is said; voices that do not report words are followed by an estimate.
  */
-export function speakText(text: string, languageCode: string, signal?: AbortSignal): Promise<void> {
+export function speakText(text: string, languageCode: string, signal?: AbortSignal, onWord?: (at: number) => void): Promise<void> {
   if (typeof speechSynthesis === "undefined") return Promise.resolve();
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = VOICE[languageCode] ?? languageCode;
   u.rate = 0.9;
+  const guesses: ReturnType<typeof setTimeout>[] = [];
+  if (onWord) {
+    u.onstart = () => {
+      for (const m of text.matchAll(/\S+/g)) guesses.push(setTimeout(() => onWord(m.index), m.index * 75));
+    };
+    u.onboundary = (e) => {
+      guesses.splice(0).forEach(clearTimeout);
+      if (e.name === "word") onWord(e.charIndex);
+    };
+  }
   return new Promise((resolve) => {
     const stop = () => {
       speechSynthesis.cancel();
@@ -24,6 +35,7 @@ export function speakText(text: string, languageCode: string, signal?: AbortSign
     };
     const done = () => {
       clearTimeout(timer);
+      guesses.forEach(clearTimeout);
       signal?.removeEventListener("abort", stop);
       resolve();
     };

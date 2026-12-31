@@ -1,11 +1,14 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { icons } from "@/components/icons";
 import { SpeakButton } from "@/components/player/audio";
+import { dayOf } from "@/lib/day";
 import { warmOfflinePages } from "@/lib/offline/caches";
 import { getDb, type CardRow } from "@/lib/offline/db";
 import { syncOnce } from "@/lib/offline/sync";
-import { shortDuration } from "@/lib/review/queue";
+import { buildQueue, reviewMinutes, shortDuration } from "@/lib/review/queue";
 import { useLive } from "@/lib/use-live";
 import { useOnline } from "@/lib/use-online";
 import { cardBack, cardFront, listWords, wordStatus, type WordStatus } from "@/lib/vocab/list";
@@ -19,7 +22,7 @@ const BADGE: Record<WordStatus, string> = {
 };
 
 /** Every word this learner has cards for, read from the device (so it works offline). */
-export function VocabList({ lang, profileId }: { lang: string; profileId: string }) {
+export function VocabList({ lang, profileId, newPerDay }: { lang: string; profileId: string; newPerDay: number }) {
   const t = useTranslations("vocab");
   const db = useMemo(() => getDb(profileId), [profileId]);
   const online = useOnline();
@@ -33,13 +36,18 @@ export function VocabList({ lang, profileId }: { lang: string; profileId: string
     void warmOfflinePages(lang);
   }, [db, profileId, lang]);
 
-  const cards = useLive(async () => {
+  const data = useLive(async () => {
     const learner = (await db.learners.toArray()).find((l) => l.languageCode === lang);
-    return learner ? db.cards.where("learnerId").equals(learner.id).toArray() : [];
+    if (!learner) return { cards: [], introduced: 0 };
+    const introduced = ((await db.meta.get(`new:${learner.id}:${dayOf(new Date())}`))?.value as string[] | undefined)?.length ?? 0;
+    return { cards: await db.cards.where("learnerId").equals(learner.id).toArray(), introduced };
   }, [db, lang]);
+  const cards = data?.cards;
 
   if (cards === undefined || (!synced && !cards.length)) return <p role="status" className="text-fg-muted">{t("loading")}</p>;
 
+  const queue = buildQueue(cards, new Date(), newPerDay - data!.introduced);
+  const waiting = queue.due + queue.fresh;
   const list = listWords(cards, query, filter, lang);
   const refresh = () => syncOnce(db, profileId).catch(() => {});
 
@@ -55,6 +63,16 @@ export function VocabList({ lang, profileId }: { lang: string; profileId: string
         <h1 className="text-title font-black">{t("title")}</h1>
         <p className="text-sm font-bold text-fg-muted">{t("total", { n: cards.length })}</p>
       </header>
+
+      {cards.length > 0 && (
+        <section className="rise flex flex-wrap items-center justify-between gap-4 rounded-sheet bg-hero p-6 text-white">
+          <div>
+            <p className="text-title font-black">{waiting ? t("waiting", { n: waiting }) : t("nothing")}</p>
+            {waiting > 0 && <p className="text-brand-100">{t("waitingHint", { n: reviewMinutes(waiting) })}</p>}
+          </div>
+          {waiting > 0 && <Link href={`/${lang}/takrorlash`} className="btn btn-accent w-full sm:w-auto">{t("review")}<icons.arrowRight width={18} height={18} /></Link>}
+        </section>
+      )}
 
       <AddWord profileId={profileId} lang={lang} online={online} onAdded={refresh} />
 
@@ -76,12 +94,12 @@ export function VocabList({ lang, profileId }: { lang: string; profileId: string
       {!cards.length && <p className="card p-5 text-fg-muted">{t("empty")}</p>}
       {cards.length > 0 && !list.length && <p className="card p-5 text-fg-muted">{t("noMatch")}</p>}
 
-      <ul className="space-y-2">
+      <ul className={list.length ? "card divide-y divide-line" : "hidden"}>
         {list.slice(0, shown).map((c) => {
           const status = wordStatus(c);
           const wait = Date.parse(c.due) - Date.now();
           return (
-            <li key={c.id} className="card flex items-center gap-3 p-3">
+            <li key={c.id} className="flex items-center gap-3 p-3.5">
               <SpeakButton text={cardFront(c)} audioUrl={c.word?.audioUrl} lang={lang} />
               <div className="min-w-0 flex-1">
                 <p className="break-words"><span lang={lang} className="text-lesson font-extrabold">{cardFront(c)}</span> <span className="text-fg-muted">— {cardBack(c)}</span></p>
@@ -92,6 +110,7 @@ export function VocabList({ lang, profileId }: { lang: string; profileId: string
                   {status !== "new" && <span>{wait <= 0 ? t("dueNow") : t("dueIn", { time: shortDuration(wait) })}</span>}
                 </p>
               </div>
+              <Strength status={status} />
               {(c.source === "manual" || c.source === "ai") && (
                 <button type="button" disabled={!online} onClick={() => void remove(c)} aria-label={t("delete", { word: cardFront(c) })}
                   className="grid size-11 shrink-0 place-items-center rounded-full text-fg-subtle enabled:hover:bg-danger-soft enabled:hover:text-danger-soft-fg disabled:opacity-40">✕</button>
@@ -102,6 +121,16 @@ export function VocabList({ lang, profileId }: { lang: string; profileId: string
       </ul>
       {list.length > shown && <button type="button" className="btn btn-secondary w-full" onClick={() => setShown(shown + PAGE)}>{t("more")}</button>}
     </div>
+  );
+}
+
+/** The logo's bars: one for a new word, two while learning it, three once it is known. */
+function Strength({ status }: { status: WordStatus }) {
+  const on = { new: 1, learning: 2, known: 3 }[status];
+  return (
+    <span aria-hidden="true" className="flex h-7 shrink-0 items-end gap-1">
+      {["h-2.5", "h-4.5", "h-7"].map((h, i) => <span key={h} className={`w-1.5 rounded-full ${h} ${i < on ? (status === "known" ? "bg-success" : "bg-accent") : "bg-line"}`} />)}
+    </span>
   );
 }
 

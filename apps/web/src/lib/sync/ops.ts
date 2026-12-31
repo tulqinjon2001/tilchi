@@ -72,7 +72,7 @@ export interface PullPayload {
   cursor: string;
   enrollments: {
     id: string; editionId: string; startedAt: string; completedAt: string | null;
-    book?: { title: string; slug: string; languageCode: string };
+    book?: { title: string; slug: string; languageCode: string; coverUrl?: string | null };
     lessons?: number; // published lessons in the edition
     outline?: { title: string; lessons: { id: string; title: string }[] }[];
   }[];

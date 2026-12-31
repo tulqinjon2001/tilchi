@@ -63,7 +63,7 @@ export function ProfilePicker({ initial }: { initial: P[] }) {
               onClick={() => void select(p.id)}
               disabled={pending !== null}
               aria-label={t("profileOf", { name: p.name })}
-              className="group card flex h-full min-h-40 w-full flex-col items-center justify-center gap-3 border-2 border-transparent p-4 transition hover:-translate-y-0.5 hover:border-brand-200 focus-visible:border-primary disabled:opacity-60"
+              className="group card flex h-full min-h-40 w-full flex-col items-center justify-center gap-3 border-2 p-4 transition hover:-translate-y-0.5 hover:border-primary focus-visible:border-primary disabled:opacity-60"
             >
               <Avatar id={p.id} name={p.name} className="size-20 text-3xl transition group-hover:scale-105" />
               <span className="line-clamp-2 text-center text-lg font-extrabold break-words">{p.name}</span>

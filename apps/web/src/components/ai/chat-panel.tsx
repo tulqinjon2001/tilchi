@@ -3,6 +3,7 @@ import { useEffect, useRef, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { icons } from "@/components/icons";
 import { Markdown } from "@/components/player/markdown";
+import { Typing } from "./typing";
 import { useChat } from "./use-chat";
 
 const SUGGESTIONS = ["suggestExplain", "suggestExamples", "suggestMistakes"] as const;
@@ -21,7 +22,7 @@ export function ChatPanel({ profileId, enrollmentId, lessonId }: { profileId: st
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div ref={list} aria-live="polite" className="max-h-[55dvh] min-h-24 flex-1 space-y-3 overflow-y-auto xl:max-h-none">
+      <div ref={list} aria-live="polite" className="min-h-24 flex-1 space-y-3 overflow-y-auto">
         {messages?.length === 0 && !busy && (
           <div className="space-y-2">
             <p className="text-sm text-fg-muted">{t("empty")}</p>
@@ -35,9 +36,9 @@ export function ChatPanel({ profileId, enrollmentId, lessonId }: { profileId: st
         )}
         {messages?.map((m, i) =>
           m.role === "user" ? (
-            <p key={i} className="ml-6 rounded-card bg-primary-soft p-3 text-sm font-semibold whitespace-pre-line text-primary-soft-fg">{m.content}</p>
+            <p key={i} className="from-right ml-auto w-fit max-w-[88%] rounded-card rounded-br-md bg-hero px-3.5 py-2.5 text-sm font-semibold break-words whitespace-pre-line text-white">{m.content}</p>
           ) : (
-            <div key={i} className="mr-2 space-y-2 rounded-card bg-surface-sunken p-3 break-words">
+            <div key={i} className="from-left w-fit max-w-[95%] space-y-2 rounded-card rounded-bl-md bg-surface-sunken px-3.5 py-2.5 break-words">
               {/darslikdan tashqari/i.test(m.content) && (
                 <p className="inline-block rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent-text">{t("offTextbook")}</p>
               )}
@@ -45,14 +46,14 @@ export function ChatPanel({ profileId, enrollmentId, lessonId }: { profileId: st
             </div>
           ),
         )}
-        {busy && messages?.at(-1)?.role === "user" && <p role="status" className="text-sm text-fg-muted">{t("thinking")}</p>}
+        {busy && messages?.at(-1)?.role === "user" && <Typing label={t("thinking")} />}
       </div>
 
       {!online && <p role="status" className="text-sm font-semibold text-fg-muted">{t("offline")}</p>}
       {problem && <p role="alert" className="text-sm font-semibold text-danger">{t(problem)}</p>}
 
       <form onSubmit={submit} className="flex items-end gap-2">
-        <textarea className="field min-h-12 min-w-0 flex-1 resize-none" rows={2} maxLength={1000} value={draft} disabled={!online}
+        <textarea className="field min-h-12 min-w-0 py-2.5 flex-1 resize-none" rows={2} maxLength={1000} value={draft} disabled={!online}
           aria-label={t("question")} placeholder={t("question")} onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(draft); } }} />
         <button type="submit" className="btn btn-primary shrink-0 px-3.5" aria-label={t("send")} disabled={busy || !online || !draft.trim()}>

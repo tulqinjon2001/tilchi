@@ -20,23 +20,27 @@
     "cardStreak": "7 kunlik seriya"
   },
   "home": {
-    "title": "Bugun nima qilaman?",
     "greeting": "Salom, {name}!",
-    "subtitle": "Bugun ham bir qadam oldinga",
-    "goalLabel": "Bugungi maqsad",
-    "goalValue": "{done} / {goal} daqiqa",
-    "reviewedToday": "{n} ta soʻz takrorlandi",
-    "streak": "Seriya: {n} kun",
-    "quickActions": "Tezkor harakatlar",
-    "myBook": "Mening kitobim",
     "empty": "Hali kitob tanlanmagan",
     "emptyHint": "Darajangizga mos kitobni tanlang — Tilchi har kuni nimani oʻqish va takrorlashni oʻzi aytib turadi.",
     "chooseBook": "Kitob tanlash",
-    "waiting": "{n} ta soʻz takrorlashni kutmoqda",
-    "lessonsDone": "{done} / {total} dars tugatildi",
-    "continueBook": "Davom etish",
+    "waiting": "{n} ta soʻzni takrorlash",
+    "lessonsDone": "{total} darsdan {done} tasi tugadi",
+    "continueBook": "Darsni davom ettirish",
     "placement": "Darajangizni aniqlang",
-    "placementHint": "Qisqa test, soʻng mos kitob tavsiya qilamiz."
+    "placementHint": "Qisqa test, soʻng mos kitob tavsiya qilamiz.",
+    "startLesson": "Darsni boshlash",
+    "openBook": "Kitobni ochish",
+    "lessonNo": "{book}, {n}-dars",
+    "bookDone": "Kitob tugadi",
+    "waitingHint": "Taxminan {n} daqiqa",
+    "talk": "Suhbatlashib mashq qilish",
+    "talkHint": "AI bilan yozib yoki gapirib",
+    "week": "Oxirgi 7 kunda {n} kun oʻqidingiz",
+    "weekNone": "Oxirgi 7 kunda hali oʻqimadingiz",
+    "weekToday": "Bugun {goal} daqiqadan {done} tasi oʻtdi",
+    "goalMet": "Bugungi maqsad bajarildi: {done} daqiqa",
+    "days": "Ya,Du,Se,Ch,Pa,Ju,Sh"
   },
   "nav": {
     "label": "Asosiy menyu",
@@ -44,9 +48,11 @@
     "kitoblar": "Kitoblar",
     "takrorlash": "Takrorlash",
     "lugat": "Lugʻat",
-    "suhbat": "AI suhbat",
+    "suhbat": "Suhbat",
     "progress": "Progress",
-    "profile": "Profil"
+    "profile": "Profil",
+    "sozlar": "Soʻzlar",
+    "men": "Men"
   },
   "auth": {
     "title": "Kirish",
@@ -136,7 +142,18 @@
     "dlAuth": "Qaytadan kiring.",
     "dlFail": "Yuklab boʻlmadi. Qayta urinib koʻring.",
     "dlSaved": "Yuklangan: {date}",
-    "placement": "Darajangizni bilmaysizmi? Test topshiring"
+    "placement": "Darajangizni bilmaysizmi? Test topshiring",
+    "prevBook": "Oldingi kitob",
+    "nextBook": "Keyingi kitob",
+    "shelf": "Kitoblar javoni",
+    "shelfHint": "Suring yoki bosing",
+    "open": "Kitobni ochish",
+    "list": "Barcha kitoblar",
+    "stateDone": "Tugatildi",
+    "stateScore": "Test: {pct}%",
+    "stateNow": "Boshlash uchun bosing",
+    "stateLocked": "Oldingi darsdan keyin ochiladi",
+    "doneOf": "{total} darsdan {done} tasi tugadi"
   },
   "reader": {
     "loading": "Yuklanmoqda…",
@@ -173,7 +190,6 @@
     "failed": "Hali yetarli emas. Darsni koʻrib chiqib, qayta urinib koʻring.",
     "multi": "Bir nechta javob toʻgʻri boʻlishi mumkin.",
     "typeHere": "Javobingizni yozing",
-    "choose": "Tanlang",
     "yourSentence": "Siz tuzgan gap",
     "prompt_choice": "Toʻgʻri javobni tanlang",
     "prompt_fill": "Boʻsh joyni toʻldiring",
@@ -192,12 +208,20 @@
     "state_done": "Tugatilgan",
     "state_open": "Ochiq",
     "state_locked": "Yopiq",
-    "view": "Koʻrinish",
-    "tabLesson": "Dars",
     "tabAssistant": "AI yordamchi",
     "quizNoHelp": "Yakuniy test paytida yordamchi oʻchiriladi. Testni topshirgach savol bering.",
     "helperChat": "Savol-javob",
-    "helperPractice": "Mashqlar"
+    "helperPractice": "Mashqlar",
+    "exit": "Darsdan chiqish",
+    "openContents": "Mundarijani ochish",
+    "openAssistant": "AI yordamchini ochish",
+    "close": "Yopish",
+    "playAll": "Hammasi",
+    "matchHint": "Avval chapdagini, keyin uning juftini bosing",
+    "stepOf": "{n}/{total}",
+    "lessonsDone": "{total} darsdan {done} tasi tugadi",
+    "pairedWith": "{left}, jufti: {right}",
+    "stop": "Toʻxtatish"
   },
   "review": {
     "title": "Takrorlash",
@@ -216,10 +240,14 @@
     "nextIn": "Keyingi kartochkagacha: {time}.",
     "comeTomorrow": "Ertaga yangi soʻzlar bilan qayting.",
     "fromWord": "Soʻzdan tarjimaga",
-    "fromTranslation": "Tarjimadan soʻzga"
+    "fromTranslation": "Tarjimadan soʻzga",
+    "exit": "Takrorlashdan chiqish",
+    "flipHint": "Ochish uchun bosing",
+    "swipeHint": "Oʻngga suring: yaxshi. Chapga: bilmadim.",
+    "home": "Bosh sahifaga"
   },
   "vocab": {
-    "title": "Lugʻat",
+    "title": "Soʻzlar",
     "loading": "Yuklanmoqda…",
     "total": "{n} ta soʻz",
     "search": "Soʻz yoki tarjima boʻyicha qidiring",
@@ -250,10 +278,14 @@
     "errAdd": "Soʻzni qoʻshib boʻlmadi.",
     "needOnline": "Soʻz qoʻshish va oʻchirish uchun internet kerak.",
     "delete": "{word} soʻzini oʻchirish",
-    "confirmDelete": "“{word}” lugʻatdan oʻchirilsinmi?"
+    "confirmDelete": "“{word}” lugʻatdan oʻchirilsinmi?",
+    "waiting": "{n} ta soʻz kutmoqda",
+    "waitingHint": "Taxminan {n} daqiqa",
+    "review": "Takrorlash",
+    "nothing": "Hozir takrorlanadigan soʻz yoʻq"
   },
   "progress": {
-    "title": "Progress",
+    "title": "Men",
     "loading": "Yuklanmoqda…",
     "xp": "Jami XP",
     "streak": "Seriya (kun)",
@@ -284,7 +316,8 @@
     "weakOffline": "Zaif mavzularni koʻrish uchun internet kerak.",
     "weakFailed": "Zaif mavzularni yuklab boʻlmadi.",
     "weakCount": "Oxirgi 30 kunda {n} ta xato",
-    "weakOpen": "Darsni takrorlash: {lesson}"
+    "weakOpen": "Darsni takrorlash: {lesson}",
+    "settings": "Sozlamalar"
   },
   "settings": {
     "title": "Sozlamalar",
@@ -296,7 +329,10 @@
     "save": "Saqlash",
     "saved": "Saqlandi.",
     "failed": "Saqlab boʻlmadi. Internetni tekshiring.",
-    "privacy": "Maxfiylik shartlari"
+    "privacy": "Maxfiylik shartlari",
+    "motion": "Ekrandagi harakatlar",
+    "motionHint": "Shu qurilma uchun. Oʻchirilsa, sahifalar animatsiyasiz almashadi.",
+    "back": "Natijalarga qaytish"
   },
   "placement": {
     "title": "Daraja testi",
@@ -373,7 +409,7 @@
     "practiceLimit": "Bugungi mashq tuzish chegarasiga yetdingiz. Ertaga davom eting."
   },
   "conversation": {
-    "title": "AI suhbat",
+    "title": "Suhbat",
     "new": "Yangi suhbat",
     "empty": "Oʻrganayotgan tilingizda yozing yoki mikrofonga gapiring. Boshlash uchun:",
     "message": "Xabaringizni yozing",
