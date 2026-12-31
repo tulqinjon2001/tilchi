@@ -11,6 +11,7 @@ import { Dialog } from "./dialog";
 import { Exercise, Quiz, type Where } from "./graded";
 import { Markdown } from "./markdown";
 import { SpeakCheck } from "./speak";
+import { Stressed } from "./stressed";
 
 type P = { [K in keyof typeof publicPayload]: z.infer<(typeof publicPayload)[K]> };
 
@@ -38,7 +39,7 @@ export function StepView({ content, lesson, step, where }: {
       return (
         <div className="space-y-4">
           {p.pageRef && <p className="text-sm font-semibold text-fg-muted">{t("page", { ref: p.pageRef })}</p>}
-          {p.text && <p lang={lang} className="whitespace-pre-line text-lesson">{p.text}</p>}
+          {p.text && <p lang={lang} className="whitespace-pre-line text-lesson"><Stressed text={p.text} /></p>}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {p.images?.map((img) => <img key={img.url} src={img.url} alt={img.alt ?? ""} className="w-full rounded-card border" />)}
           {p.audioUrl && <AudioPlayer src={p.audioUrl} />}
@@ -81,7 +82,7 @@ export function StepView({ content, lesson, step, where }: {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead><tr>{p.table.head.map((h, i) => <th key={i} className="border-2 border-line bg-surface-sunken p-2">{h}</th>)}</tr></thead>
-                <tbody>{p.table.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className="border-2 border-line p-2">{c}</td>)}</tr>)}</tbody>
+                <tbody>{p.table.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className="border-2 border-line p-2"><Stressed text={c} /></td>)}</tr>)}</tbody>
               </table>
             </div>
           )}

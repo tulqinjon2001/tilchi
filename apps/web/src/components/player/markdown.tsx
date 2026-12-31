@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Stressed } from "./stressed";
 
 /**
  * The small Markdown subset lesson explanations use: headings, lists, bold, italic, code.
@@ -6,10 +7,10 @@ import type { ReactNode } from "react";
  */
 function inline(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g).map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}><Stressed text={part.slice(2, -2)} /></strong>;
     if (part.startsWith("`") && part.endsWith("`")) return <code key={i} className="rounded bg-surface-sunken px-1">{part.slice(1, -1)}</code>;
-    if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) return <em key={i}>{part.slice(1, -1)}</em>;
-    return part;
+    if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) return <em key={i}><Stressed text={part.slice(1, -1)} /></em>;
+    return <Stressed key={i} text={part} />;
   });
 }
 

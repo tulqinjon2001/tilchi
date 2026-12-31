@@ -159,6 +159,14 @@ Faqat tanlangan sahifalar Google'ga (Gemini) yuboriladi; bepul kalitda Google ul
 
 Sifat bitta rus tili darsligining bitta darsida sinab ko'rilgan.
 
+### Tayyor A1 kursi (rus tili)
+
+```bash
+pnpm --filter @tilchi/db import-a1
+```
+
+12 ta darsli "Rus tili: A1" kitobini **qoralama** holatida qo'shadi: dialog, tushuntirish, so'zlar, grammatika, gapirish, mashqlar, yakuniy test va AI qo'llanma. Qayta ishga tushirilsa, mavjud kitobga tegmaydi. Matnlar `packages/db/prisma/seed/a1-data.ts` da. Nashr qilishdan oldin admin panelda muallif, huquq egasi va ruxsatni qo'shing hamda AI sinovini o'tkazing. Lokal bazada sinash uchun `publish-demo` bu kitobni ham ochadi.
+
 ## Yangi til qo'shish
 
 1. `/admin/tillar` da tilni qo'shing (kod, nom, TTS ovozi, faol).

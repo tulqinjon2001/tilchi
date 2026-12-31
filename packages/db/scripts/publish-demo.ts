@@ -1,11 +1,12 @@
 /**
- * DEVELOPMENT ONLY. Publishes the seeded demo books so the learner screens can be tried without
+ * DEVELOPMENT ONLY. Publishes the seeded demo books and the A1 course so the learner screens can be tried without
  * a real licensed textbook or an AI key. It skips the admin publish rules on purpose.
  *
  *   pnpm --filter @tilchi/db publish-demo          publish
  *   pnpm --filter @tilchi/db publish-demo --undo   back to draft
  */
 import { PrismaClient } from "@prisma/client";
+import { A1_SLUG } from "../prisma/seed/a1";
 import { en, ru } from "../prisma/seed/data";
 
 const prisma = new PrismaClient();
@@ -17,10 +18,10 @@ async function main() {
 
   const undo = process.argv.includes("--undo");
   const status = undo ? ("DRAFT" as const) : ("PUBLISHED" as const);
-  for (const { book } of [en, ru]) {
-    const found = await prisma.book.findUnique({ where: { slug: book.slug }, select: { id: true } });
+  for (const slug of [en.book.slug, ru.book.slug, A1_SLUG]) {
+    const found = await prisma.book.findUnique({ where: { slug }, select: { id: true } });
     if (!found) {
-      console.log(`${book.slug}: not found (run the seed first)`);
+      console.log(`${slug}: not found (run seed or import-a1 first)`);
       continue;
     }
     const edition = { bookId: found.id };
@@ -29,7 +30,7 @@ async function main() {
       prisma.bookEdition.updateMany({ where: edition, data: { status, publishedAt: undo ? null : new Date() } }),
       prisma.lesson.updateMany({ where: { chapter: { edition } }, data: { status } }),
     ]);
-    console.log(`${book.slug}: ${status}`);
+    console.log(`${slug}: ${status}`);
   }
 }
 

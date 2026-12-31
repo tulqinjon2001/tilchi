@@ -101,8 +101,9 @@ export function itemToPublic(item: ItemPrivate): ItemPublic {
 }
 
 // ---- grading (server only) ----
+// NFC first: letters such as é stay whole, so only loose stress marks (приве́т) are dropped.
 const norm = (s: string) =>
-  s.normalize("NFC").toLowerCase().replace(/[’‘`ʻʼ]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?,;]+$/g, "").trim();
+  s.normalize("NFC").replace(/\u0301/g, "").toLowerCase().replace(/[’‘`ʻʼ]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?,;]+$/g, "").trim();
 
 export type ItemAnswer =
   | { kind: "choice"; selected: number[] }
