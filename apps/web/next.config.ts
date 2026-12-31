@@ -21,6 +21,8 @@ const withSerwist = withSerwistInit({
 export default withSerwist(
   withNextIntl({
     transpilePackages: ["@tilchi/db", "@tilchi/content-schema", "@tilchi/lang-en", "@tilchi/lang-ru"],
+    // Prisma loads its query engine at runtime, so Next does not trace the file into the server bundle by itself.
+    outputFileTracingIncludes: { "/**": ["../../node_modules/.pnpm/@prisma+client*/node_modules/.prisma/client/*.node"] },
     // The floating "N" button of `next dev` covers the profile switcher. Errors still show as before.
     devIndicators: false,
     async redirects() {
