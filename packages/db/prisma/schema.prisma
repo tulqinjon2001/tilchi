@@ -125,6 +125,7 @@ model LanguageLearner {
   lastActiveOn DateTime?
   cards        UserCard[]
   dailyStats   DailyStat[]
+  drills       DrillRun[]
   achievements UserAchievement[]
 
   @@unique([profileId, languageCode])
@@ -406,6 +407,19 @@ model DailyStat {
   minutes       Int             @default(0)
 
   @@id([learnerId, day])
+}
+
+/// Bitta tugallangan grammatika mashqi (feʼl yoki kelishik); kunlik XP chegarasi shundan hisoblanadi
+model DrillRun {
+  id        String          @id // klient op UUID
+  learnerId String
+  learner   LanguageLearner @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  day       DateTime        @db.Date
+  correct   Int
+  total     Int
+  xp        Int
+
+  @@index([learnerId, day])
 }
 
 model Achievement {

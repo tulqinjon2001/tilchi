@@ -4,5 +4,18 @@
   "private": true,
   "type": "module",
   "main": "src/index.ts",
-  "scripts": { "typecheck": "tsc --noEmit", "test": "echo \"no tests yet\"" }
+  "exports": {
+    ".": "./src/index.ts",
+    "./cases": "./src/cases.ts",
+    "./drill": "./src/drill.ts",
+    "./rules": "./src/rules.ts",
+    "./verbs": "./src/verbs.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8"
+  }
 }

@@ -64,6 +64,12 @@ export async function recordReview(db: TilchiDb, cardId: string, rating: RatingV
   });
 }
 
+/** One finished grammar drill. Its XP has a daily limit that only the server knows, so none is predicted here. */
+export async function recordDrill(db: TilchiDb, learnerId: string, answers: Extract<SyncOpInput, { type: "drill" }>["answers"], now = new Date()) {
+  const op: SyncOpInput = { id: uuid(), type: "drill", createdAt: nowIso(now), learnerId, answers };
+  await db.outbox.add(outboxRow(op, now));
+}
+
 /** Study time only: XP and review counters come from the server (and recordReview's prediction). */
 export async function recordDaily(db: TilchiDb, learnerId: string, minutes: number, now = new Date()) {
   const day = dayOf(now);

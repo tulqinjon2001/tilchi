@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { icons, type IconName } from "@/components/icons";
-import { IconTile } from "@/components/icon-tile";
+import { icons } from "@/components/icons";
+import { LinkRow } from "@/components/link-row";
 import { BarField } from "@/components/motion/bar-field";
 import { Book3D } from "@/components/motion/book-3d";
 import { OpenBookLink } from "@/components/motion/open-link";
@@ -61,27 +61,15 @@ export function HomeView({ lang, profileId, name, goal, newPerDay }: { lang: str
 
       {data && (
         <div className="grid gap-3 sm:grid-cols-2">
-          {!data.learner?.placed && <Row i={1} href={`/${lang}/daraja`} icon="target" title={t("placement")} hint={t("placementHint")} />}
-          {waiting > 0 && <Row i={2} href={`/${lang}/takrorlash`} icon="takrorlash" title={t("waiting", { n: waiting })} hint={t("waitingHint", { n: reviewMinutes(waiting) })} />}
-          {book && <Row i={3} href={`/${lang}/suhbat`} icon="suhbat" title={t("talk")} hint={t("talkHint")} />}
+          {!data.learner?.placed && <LinkRow i={1} href={`/${lang}/daraja`} icon="target" title={t("placement")} hint={t("placementHint")} />}
+          {waiting > 0 && <LinkRow i={2} href={`/${lang}/takrorlash`} icon="takrorlash" title={t("waiting", { n: waiting })} hint={t("waitingHint", { n: reviewMinutes(waiting) })} />}
+          {book && <LinkRow i={3} href={`/${lang}/suhbat`} icon="suhbat" title={t("talk")} hint={t("talkHint")} />}
+          {lang === "ru" && <LinkRow i={4} href="/ru/grammatika" icon="list" title={t("grammar")} hint={t("grammarHint")} />}
         </div>
       )}
 
       {data?.learner && <Week days={lastDays(data.stats, data.learner.id, data.today, 7)} goal={goal} />}
     </div>
-  );
-}
-
-function Row({ i, href, icon, title, hint }: { i: number; href: string; icon: IconName; title: string; hint: string }) {
-  return (
-    <Link href={href} style={stagger(i)} className="card rise group flex items-center gap-4 p-4 transition-colors last:odd:sm:col-span-2 hover:border-primary">
-      <IconTile icon={icon} />
-      <span className="min-w-0 flex-1">
-        <span className="block font-extrabold">{title}</span>
-        <span className="block text-sm text-fg-muted">{hint}</span>
-      </span>
-      <icons.arrowRight width={20} height={20} className="shrink-0 text-fg-subtle transition-transform duration-300 ease-spring group-hover:translate-x-1" />
-    </Link>
   );
 }
 

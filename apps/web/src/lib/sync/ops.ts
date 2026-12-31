@@ -3,7 +3,7 @@ import { itemAnswer } from "@tilchi/content-schema";
 
 /**
  * Operations a client may push. This is the whole write surface of /api/sync:
- * attempts, reviews, step position and daily stats. There is deliberately no
+ * attempts, reviews, step position, daily stats and grammar drills. There is deliberately no
  * way to say "unlocked" or "completed" or to submit a grade: the server decides.
  */
 const base = { id: z.string().uuid(), createdAt: z.string().datetime() };
@@ -45,7 +45,24 @@ export const dailyOp = z.object({
   minutes: z.number().int().min(0).max(1440).default(0),
 });
 
-export const syncOp = z.discriminatedUnion("type", [attemptOp, stepOp, reviewOp, dailyOp]);
+/** A finished grammar drill: which generated questions were asked and what was answered. The server checks them again. */
+const verbRef = z.object({
+  k: z.literal("verb"), verb: z.string().max(40), tense: z.enum(["present", "past", "future"]),
+  subject: z.number().int().min(0).max(100), ask: z.enum(["type", "choice", "pronoun"]),
+});
+const caseRef = z.object({
+  k: z.literal("case"), noun: z.string().max(40), adj: z.string().max(40).optional(), case: z.enum(["nom", "gen", "dat", "acc", "ins", "prep"]),
+  num: z.enum(["sg", "pl"]), sentence: z.number().int().min(0).max(100), ask: z.enum(["type", "choice", "which"]),
+});
+export const MAX_DRILL_QUESTIONS = 30;
+export const drillOp = z.object({
+  ...base,
+  type: z.literal("drill"),
+  learnerId: z.string().min(1),
+  answers: z.array(z.object({ ref: z.discriminatedUnion("k", [verbRef, caseRef]), text: z.string().max(200) })).min(1).max(MAX_DRILL_QUESTIONS),
+});
+
+export const syncOp = z.discriminatedUnion("type", [attemptOp, stepOp, reviewOp, dailyOp, drillOp]);
 export type SyncOp = z.infer<typeof syncOp>;
 export type SyncOpInput = z.input<typeof syncOp>;
 

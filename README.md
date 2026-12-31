@@ -167,6 +167,10 @@ pnpm --filter @tilchi/db import-a1
 
 12 ta darsli "Rus tili: A1" kitobini **qoralama** holatida qo'shadi: dialog, tushuntirish, so'zlar, grammatika, gapirish, mashqlar, yakuniy test va AI qo'llanma. Qayta ishga tushirilsa, mavjud kitobga tegmaydi. Matnlar `packages/db/prisma/seed/a1-data.ts` da. Nashr qilishdan oldin admin panelda muallif, huquq egasi va ruxsatni qo'shing hamda AI sinovini o'tkazing. Lokal bazada sinash uchun `publish-demo` bu kitobni ham ochadi.
 
+### Grammatika mashqlari (rus tili)
+
+`/ru/grammatika`: 49 ta fe'l (hozirgi, o'tgan, kelasi zamon, buyruq mayli) va 6 ta kelishik (30 ta ot, 17 ta sifat) jadvallari, qoidalari va mashqlari. So'zlar, qoidalar va savol generatori `packages/lang-packs/ru/src` da, kitob yoki bazaga bog'liq emas va oflayn ishlaydi. Tugagan mashq javoblarini server o'zi qayta tekshiradi: har bir to'g'ri javob 1 XP, kuniga ko'pi bilan 20 XP (`DRILL_XP_PER_DAY`), shu bilan seriya ham davom etadi. Zaif fe'l va kelishiklar ro'yxati har bir qurilmada alohida.
+
 ## Yangi til qo'shish
 
 1. `/admin/tillar` da tilni qo'shing (kod, nom, TTS ovozi, faol).
