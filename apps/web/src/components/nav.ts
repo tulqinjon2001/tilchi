@@ -15,7 +15,7 @@ export type NavItem = {
 export const NAV: NavItem[] = [
   { key: "home", icon: "home", href: (l) => `/${l}`, owns: () => [] },
   { key: "kitoblar", icon: "kitoblar", href: (l) => `/${l}/kitoblar`, owns: (l) => [`/${l}/kitoblar`] },
-  { key: "sozlar", icon: "lugat", href: (l) => `/${l}/lugat`, owns: (l) => [`/${l}/lugat`, `/${l}/takrorlash`] },
+  { key: "sozlar", icon: "lugat", href: (l) => `/${l}/lugat`, owns: (l) => [`/${l}/lugat`, `/${l}/takrorlash`, `/${l}/grammatika`] },
   { key: "suhbat", icon: "suhbat", href: (l) => `/${l}/suhbat`, owns: (l) => [`/${l}/suhbat`] },
   { key: "men", icon: "profile", href: (l) => `/${l}/progress`, owns: (l) => [`/${l}/progress`, "/profil"] },
 ];
@@ -26,5 +26,5 @@ const inside = (pathname: string, base: string) => pathname === base || pathname
 export const activeIndex = (pathname: string, lang: string) =>
   NAV.findIndex((n) => pathname === n.href(lang) || n.owns(lang).some((p) => inside(pathname, p)));
 
-/** A lesson and a review fill the screen on their own: no menu to wander off to. */
-export const isFocusPage = (pathname: string) => /^\/[^/]+\/(oqish|takrorlash)\/?$/.test(pathname);
+/** A lesson, a review and a drill fill the screen on their own: no menu to wander off to. */
+export const isFocusPage = (pathname: string) => /^\/[^/]+\/(oqish|takrorlash|mashq)\/?$/.test(pathname);

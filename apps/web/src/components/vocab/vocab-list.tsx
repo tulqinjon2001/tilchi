@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { icons } from "@/components/icons";
+import { LinkRow } from "@/components/link-row";
 import { SpeakButton } from "@/components/player/audio";
 import { dayOf } from "@/lib/day";
 import { warmOfflinePages } from "@/lib/offline/caches";
@@ -73,6 +74,8 @@ export function VocabList({ lang, profileId, newPerDay }: { lang: string; profil
           {waiting > 0 && <Link href={`/${lang}/takrorlash`} className="btn btn-accent w-full sm:w-auto">{t("review")}<icons.arrowRight width={18} height={18} /></Link>}
         </section>
       )}
+
+      {lang === "ru" && <LinkRow i={1} href="/ru/grammatika" icon="list" title={t("grammar")} hint={t("grammarHint")} />}
 
       <AddWord profileId={profileId} lang={lang} online={online} onAdded={refresh} />
 

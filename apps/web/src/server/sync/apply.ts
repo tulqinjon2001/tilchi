@@ -1,5 +1,6 @@
 import { prisma, type Prisma } from "@tilchi/db";
 import { gradeItem, privatePayload, type ItemPrivate, type StepType } from "@tilchi/content-schema";
+import { checkDrill } from "@tilchi/lang-ru/drill";
 import { replayCard } from "@tilchi/srs";
 import { syncOp, type OpResult, type SyncOp } from "@/lib/sync/ops";
 import { dayBounds, dayDate, dayOf } from "@/lib/day";
@@ -167,6 +168,25 @@ async function applyDaily(tx: Tx, profileId: string, op: Op<"daily">, now: Date)
   await addActivity(tx, learner.id, op.day, { minutes: op.minutes }); // XP is never taken from the client
 }
 
+/** XP a learner can earn from grammar drills in one day, so that repeating them cannot farm XP. */
+export const DRILL_XP_PER_DAY = 20;
+
+async function applyDrill(tx: Tx, profileId: string, op: Op<"drill">, now: Date, touched: Set<string>) {
+  const learner = await tx.languageLearner.findFirst({ where: { id: op.learnerId, profileId, languageCode: "ru" }, select: { id: true } });
+  if (!learner) throw new Reject("learner_not_found");
+  // The same question answered twice counts once.
+  const right = new Set(op.answers.filter((a) => checkDrill(a.ref, a.text)).map((a) => JSON.stringify(a.ref)));
+  const day = dayOf(clampPast(op.createdAt, now));
+
+  // Serialize this learner's drills, so two devices cannot both spend the same allowance.
+  await tx.$queryRaw`SELECT id FROM "LanguageLearner" WHERE id = ${learner.id} FOR UPDATE`;
+  const spent = (await tx.drillRun.aggregate({ where: { learnerId: learner.id, day: dayDate(day) }, _sum: { xp: true } }))._sum.xp ?? 0;
+  const xp = Math.max(0, Math.min(right.size, DRILL_XP_PER_DAY - spent));
+  await tx.drillRun.create({ data: { id: op.id, learnerId: learner.id, day: dayDate(day), correct: right.size, total: op.answers.length, xp } });
+  await addActivity(tx, learner.id, day, { xp });
+  touched.add(learner.id);
+}
+
 /**
  * Apply client ops one by one, each in its own transaction together with its SyncOp
  * claim: an op is applied at most once (replays return "duplicate"), and a rejected op
@@ -193,6 +213,7 @@ export async function applyOps(profileId: string, rawOps: unknown[], now = new D
             case "step": await applyStep(tx, profileId, op, now); break;
             case "review": await applyReview(tx, profileId, op, now, touched); break;
             case "daily": await applyDaily(tx, profileId, op, now); break;
+            case "drill": await applyDrill(tx, profileId, op, now, touched); break;
           }
           return "applied" as const;
         },
